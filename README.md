@@ -249,6 +249,8 @@ python tools/convert_mvsec_raw.py --src /scratch/izar/umetsu/mvsec_raw/outdoor_d
 # 検証用の塊(500k events × 8)は submit_step5.sh が無ければ作る
 ```
 
+投入スクリプトは、同じ名前の古いrun(失敗した試行など)を `~/mlruns_archive` に移してから投入する(消さない)。runを手で片付けるときも `mlruns/.trash` には置かず、`python experiments/preflight_mlruns.py --archive_only <run名>` を使う(`.trash` はMLflowの削除済み実験用で、runを置くと全ジョブがMLflowのエラーで落ちる)。学習ジョブの時間制限は20時間(`TRAIN_TIME` で変更可)。
+
 チェックポイントの結果は `results/runs.csv` に `MVSEC_dt1_ckpt-epoch_0002` のようなsuite名で入る(summary.mdには `val_best` だけ載せる)。MVSECはテストデータなので、ここで選んだ重みを論文の数値として報告しない。
 
 ### AffineObjects(初期設定のみ)

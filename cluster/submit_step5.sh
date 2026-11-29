@@ -6,6 +6,8 @@
 # 1. cuts the MVSEC validation chunks once (experiments/make_val_chunks.py), if they are missing
 # 2. submits one training job per config (100 epochs, training + validation loss every epoch)
 # 3. chains an MVSEC evaluation (dt=1 and dt=4) after each training job
+# Before submitting: earlier runs with the same names are moved to ~/mlruns_archive (nothing is deleted) and
+# the MLflow folder is checked (experiments/preflight_mlruns.py). Training time limit: TRAIN_TIME (20 h).
 set -eo pipefail
 source cluster/env.sh
 set -u
@@ -40,20 +42,32 @@ PY
     echo "validation chunks (outdoor_day2): $(ls "$od2_dir"/*.h5 | wc -l) files in $od2_dir"
 fi
 
-mkdir -p logs
+names=()
 for config in "${configs[@]}"; do
     [[ -f "$config" ]] || { echo "Missing config: $config" >&2; exit 2; }
     name="$(basename "$config" .yml)"
-    train=$(sbatch --parsable --job-name="$name" --export=ALL,CONFIG="$config" cluster/train.sbatch)
+    if squeue -u "$USER" -h -o "%j" | grep -x -e "$name" -e "eval-$name" -e "ckpt-$name" -e "valbest-$name" >/dev/null; then
+        echo "$name is already queued or running (squeue); cancel it first or wait" >&2; exit 2
+    fi
+    names+=("$name")
+done
+"$BENCHMARK_PYTHON" experiments/preflight_mlruns.py --mlruns "$EVFLOW_MLRUNS" --replace "${names[@]}"
+
+mkdir -p logs
+for config in "${configs[@]}"; do
+    name="$(basename "$config" .yml)"
+    train=$(sbatch --parsable --time="${TRAIN_TIME:-20:00:00}" --job-name="$name" --export=ALL,CONFIG="$config" \
+        cluster/train.sbatch)
     evaluation=$(sbatch --parsable --dependency=afterok:"$train" --kill-on-invalid-dep=yes \
         --job-name="eval-$name" --export=ALL,SUITES="mvsec_dt1 mvsec_dt4",RUNS="$name" cluster/eval.sbatch)
     echo "$name: training $train, evaluation $evaluation (after the training)"
     if grep -q "^checkpoints:" "$config"; then
-        ckpt=$(sbatch --parsable --dependency=afterany:"$evaluation" \
+        # only if the training finished; after the evaluation (both write into the same results folder)
+        ckpt=$(sbatch --parsable --dependency=afterok:"$train",afterany:"$evaluation" --kill-on-invalid-dep=yes \
             --job-name="ckpt-$name" --export=ALL,SUITES="mvsec_dt1",RUNS="$name",CHECKPOINTS="epoch_000? epoch_00?9 val_*" cluster/eval.sbatch)
         echo "$name: checkpoint evaluation $ckpt (after the evaluation)"
         # weights chosen by the validation losses, also on dt=4
-        best=$(sbatch --parsable --dependency=afterany:"$ckpt" \
+        best=$(sbatch --parsable --dependency=afterok:"$train",afterany:"$ckpt" --kill-on-invalid-dep=yes \
             --job-name="valbest-$name" --export=ALL,SUITES="mvsec_dt4",RUNS="$name",CHECKPOINTS="val_*" \
             cluster/eval.sbatch)
         echo "$name: dt=4 evaluation of the validation-selected weights $best (after that)"
