@@ -31,13 +31,26 @@ class BaseDataLoader(torch.utils.data.Dataset):
                 if np.random.random() < self.config["loader"]["augment_prob"][i]:
                     self.batch_augmentation[mechanism][batch] = True
 
-        # time surfaces: per-pixel time and polarity of the most recent event, kept across windows
-        # of the same sequence (one entry per batch slot)
+        # time surfaces: per-pixel time and polarity of the most recent event (one entry per batch slot),
+        # kept across the windows of a sequence (model.ts_memory, default) or rebuilt in every window.
+        # model.ts_mode: "exp" (exp(-age / tau), one channel per tau) or "norm" (no decay: time of the last
+        # event normalized to the window, [0, 1]; needs ts_memory false, no ts_taus)
         self.ts_taus = None
         self.ts_split = False
+        self.ts_memory = True
+        self.ts_mode = "exp"
         if self.config["model"].get("encoding", None) == "ts":
-            self.ts_taus = np.asarray(self.config["model"]["ts_taus"], dtype=np.float64)
+            self.ts_mode = self.config["model"].get("ts_mode", "exp")
+            self.ts_memory = bool(self.config["model"].get("ts_memory", True))
             self.ts_split = bool(self.config["model"].get("ts_split_polarity", False))
+            if self.ts_mode == "norm":
+                if self.ts_memory:
+                    raise ValueError("model.ts_mode norm (no decay) is defined within the window: set model.ts_memory false")
+                self.ts_taus = np.asarray([np.inf])
+            elif self.ts_mode == "exp":
+                self.ts_taus = np.asarray(self.config["model"]["ts_taus"], dtype=np.float64)
+            else:
+                raise ValueError("model.ts_mode must be exp or norm")
             if len(self.ts_taus) * (2 if self.ts_split else 1) != num_bins:
                 raise ValueError("model.num_bins must equal the number of model.ts_taus (x2 if ts_split_polarity)")
         self.ts_last = [None for i in range(self.config["loader"]["batch_size"])]
@@ -66,9 +79,7 @@ class BaseDataLoader(torch.utils.data.Dataset):
         """
 
         self.seq_num += 1
-        self.ts_last[batch] = None
-        self.ts_pol[batch] = None
-        self.ts_tref[batch] = None
+        self.reset_ts(batch)
         if self.config["hot_filter"]["enabled"]:
             self.hot_idx[batch] = 0
             self.hot_events[batch] = torch.zeros(self.config["loader"]["resolution"])
@@ -210,10 +221,16 @@ class BaseDataLoader(torch.utils.data.Dataset):
             round_ts=self.round_encoding,
         )
 
+    def reset_ts(self, batch):
+        self.ts_last[batch] = None
+        self.ts_pol[batch] = None
+        self.ts_tref[batch] = None
+
     def create_ts_encoding(self, xs, ys, ts_raw, ps, batch):
         """
         Multi time-constant time surface ("last event only"). Every pixel keeps the time (and polarity)
-        of its most recent event over all the windows of the current sequence; at the end of each
+        of its most recent event over all the windows of the current sequence (model.ts_memory false:
+        of the current window only; model.ts_mode norm: no decay, see __init__); at the end of each
         window, t_end = time of the last event of the window, and for every time constant tau:
         - signed (default): one channel, p_last * exp(-(t_end - t_last) / tau), in [-1, 1]
         - model.ts_split_polarity: two channels, exp(-(t_end - t_last_pos) / tau) and the same for the
@@ -229,6 +246,8 @@ class BaseDataLoader(torch.utils.data.Dataset):
 
         height, width = self.config["loader"]["resolution"]
         planes = 2 if self.ts_split else 1
+        if not self.ts_memory:
+            self.reset_ts(batch)  # only the events of this window
         if self.ts_last[batch] is None:
             self.ts_last[batch] = np.full((planes, height * width), -np.inf)
             self.ts_pol[batch] = np.zeros(height * width, dtype=np.float32)
@@ -255,8 +274,17 @@ class BaseDataLoader(torch.utils.data.Dataset):
         channels = len(self.ts_taus) * planes
         if not np.isfinite(self.ts_tref[batch]):
             return torch.zeros((channels, height, width))
-        age = self.ts_tref[batch] - self.ts_last[batch]  # [planes, H*W], inf for pixels without events
-        surface = np.exp(-age[:, None, :] / self.ts_taus[None, :, None])  # [planes, K, H*W]
+        if self.ts_mode == "norm":
+            # no decay: (t_last - t_start) / (t_end - t_start) of this window; pixels without events: 0
+            t_start = ts_raw[0] if num_events > 0 else self.ts_tref[batch]
+            span = self.ts_tref[batch] - t_start
+            seen = np.isfinite(self.ts_last[batch])
+            rel = np.zeros_like(self.ts_last[batch])
+            rel[seen] = (self.ts_last[batch][seen] - t_start) / span if span > 0 else 1.0
+            surface = rel[:, None, :]  # [planes, 1, H*W]
+        else:
+            age = self.ts_tref[batch] - self.ts_last[batch]  # [planes, H*W], inf for pixels without events
+            surface = np.exp(-age[:, None, :] / self.ts_taus[None, :, None])  # [planes, K, H*W]
         if not self.ts_split:
             surface = surface * self.ts_pol[batch][None, None, :]
         return torch.from_numpy(surface.astype(np.float32).reshape(channels, height, width))

@@ -162,6 +162,53 @@ def checkpoint_epoch(epoch, config):
     return epoch < dense or (every > 0 and (epoch + 1) % every == 0) or last
 
 
+def save_train_state(model, optimizer, epoch, best_loss, best_val_loss):
+    """
+    Full training state after `epoch` (overwritten every epoch), so that a run can be continued with
+    --resume (e.g. from 100 to 200 epochs): weights, optimizer moments, epoch, best losses, RNG states.
+    """
+
+    path = os.path.join(mlflow.get_artifact_uri().replace("file://", ""), "checkpoints")
+    os.makedirs(path, exist_ok=True)
+    state = {
+        "epoch": epoch,
+        "model": model.state_dict(),
+        "optimizer": optimizer.state_dict(),
+        "best_loss": best_loss,
+        "best_val_loss": best_val_loss,
+        "rng": {
+            "python": random.getstate(),
+            "numpy": np.random.get_state(),
+            "torch": torch.get_rng_state(),
+            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+        },
+    }
+    tmp = os.path.join(path, "last_state.pth.tmp")
+    torch.save(state, tmp)
+    os.replace(tmp, os.path.join(path, "last_state.pth"))
+
+
+def find_resume_run(path_mlflow, key):
+    """
+    :return: (run_id, run folder) of the run with this id or name (the most recent one if several)
+    """
+
+    import glob
+
+    root = path_mlflow.replace("file://", "") if path_mlflow else "mlruns"
+    found = []
+    for tag in glob.glob(os.path.join(root, "*", "*", "tags", "mlflow.runName")):
+        run_dir = os.path.dirname(os.path.dirname(tag))
+        if os.path.basename(os.path.dirname(run_dir)) in (".trash", "models"):
+            continue
+        if os.path.basename(run_dir) == key or open(tag).read().strip() == key:
+            found.append(run_dir)
+    if not found:
+        raise SystemExit("--resume: no run {} in {}".format(key, root))
+    run_dir = max(found, key=lambda d: os.path.getmtime(os.path.join(d, "meta.yaml")))
+    return os.path.basename(run_dir), run_dir
+
+
 def update_ts_stats(stats, inputs, config, num_passes=500):
     """
     Accumulates, per time constant, the mean |value| and the share of pixels above 0.05 and 0.95 over
@@ -180,9 +227,10 @@ def update_ts_stats(stats, inputs, config, num_passes=500):
     stats["dt_input"] = stats.get("dt_input", 0) + inputs["dt_input"].float().mean().item()
     stats["passes"] += 1
     if stats["passes"] == num_passes:
-        print("time surface statistics over {} passes (pixels with events so far):".format(num_passes))
+        print("time surface statistics over {} passes (pixels with events so far; mode {}, memory {}):".format(
+            num_passes, config["model"].get("ts_mode", "exp"), config["model"].get("ts_memory", True)))
         print("  input window: {:.2f} ms on average".format(1000 * stats["dt_input"] / num_passes))
-        taus = config["model"]["ts_taus"]
+        taus = config["model"].get("ts_taus", None) or [float("inf")]  # ts_mode norm: no decay, no tau
         split = config["model"].get("ts_split_polarity", False)
         labels = (["pos"] * len(taus) + ["neg"] * len(taus)) if split else [""] * len(taus)
         for i, (tau, label) in enumerate(zip(list(taus) * (2 if split else 1), labels)):
@@ -209,10 +257,23 @@ def train(args, config_parser):
         raise AttributeError
 
     # log config
-    mlflow.set_experiment(config["experiment"])
-    mlflow.start_run(run_name=args.run_name if args.run_name else None)
-    mlflow.log_params(config)
-    mlflow.log_param("prev_runid", args.prev_runid)
+    resume_dir = None
+    if args.n_epochs:
+        config["loader"]["n_epochs"] = args.n_epochs
+    if args.resume:
+        # continue a run in place: same MLflow run, metrics continue at the next epoch
+        resume_id, resume_dir = find_resume_run(args.path_mlflow, args.resume)
+        loss_file = os.path.join(resume_dir, "metrics", "loss")
+        logged = [int(line.split()[2]) for line in open(loss_file) if line.strip()] if os.path.isfile(loss_file) else []
+        if logged and max(logged) + 1 >= config["loader"]["n_epochs"]:
+            raise SystemExit("--resume: {} already has {} epochs; set --n_epochs higher".format(args.resume, max(logged) + 1))
+        mlflow.start_run(run_id=resume_id)
+        mlflow.set_tag("resumed_to_epochs", str(config["loader"]["n_epochs"]))
+    else:
+        mlflow.set_experiment(config["experiment"])
+        mlflow.start_run(run_name=args.run_name if args.run_name else None)
+        mlflow.log_params(config)
+        mlflow.log_param("prev_runid", args.prev_runid)
     config = config_parser.combine_entries(config)
     print("MLflow dir:", mlflow.active_run().info.artifact_uri[:-9])
     print("MLflow run ID:", mlflow.active_run().info.run_id, flush=True)
@@ -255,7 +316,8 @@ def train(args, config_parser):
     # model initialization and settings
     model = eval(config["model"]["name"])(config["model"].copy()).to(device)
     model = load_model(args.prev_runid, model, device, strict=args.prev_runid != "")
-    mlflow.log_param("n_params", sum(p.numel() for p in model.parameters() if p.requires_grad))
+    if not args.resume:
+        mlflow.log_param("n_params", sum(p.numel() for p in model.parameters() if p.requires_grad))
     model.train()
 
     # optimizers
@@ -266,6 +328,43 @@ def train(args, config_parser):
     train_loss = 0
     best_loss = 1.0e6
     best_val_loss = {metric: 1.0e6 for metric, _, _ in val_sets}
+
+    if resume_dir is not None:
+        ckpt_dir = os.path.join(resume_dir, "artifacts", "checkpoints")
+        state_file = os.path.join(ckpt_dir, "last_state.pth")
+        if os.path.isfile(state_file):
+            state = torch.load(state_file, map_location=device, weights_only=False)
+            model.load_state_dict(state["model"])
+            optimizer.load_state_dict(state["optimizer"])
+            best_loss = state["best_loss"]
+            best_val_loss.update(state["best_val_loss"])
+            random.setstate(state["rng"]["python"])
+            np.random.set_state(state["rng"]["numpy"])
+            torch.set_rng_state(state["rng"]["torch"].cpu())
+            if state["rng"]["cuda"] is not None and torch.cuda.is_available():
+                torch.cuda.set_rng_state_all([r.cpu() for r in state["rng"]["cuda"]])
+            done_epoch = state["epoch"]
+            print("resumed {} after epoch {} (full state)".format(args.resume, done_epoch), flush=True)
+        else:
+            # runs from before the full state was saved: last epoch checkpoint, new optimizer moments
+            ckpts = sorted(f for f in os.listdir(ckpt_dir) if f.startswith("epoch_")) if os.path.isdir(ckpt_dir) else []
+            if not ckpts:
+                raise SystemExit("--resume: neither last_state.pth nor epoch checkpoints in " + ckpt_dir)
+            done_epoch = int(ckpts[-1][len("epoch_"):-4])
+            model.load_state_dict(torch.load(os.path.join(ckpt_dir, ckpts[-1]), map_location=device, weights_only=True))
+            print("WARNING: no last_state.pth; resumed {} from {} with a new optimizer state".format(args.resume, ckpts[-1]))
+            mlflow.set_tag("resumed_without_optimizer_state", ckpts[-1])
+            loss_file = os.path.join(resume_dir, "metrics", "loss")
+            if os.path.isfile(loss_file):
+                best_loss = min(float(line.split()[1]) for line in open(loss_file) if line.strip())
+            for metric in best_val_loss:
+                vfile = os.path.join(resume_dir, "metrics", metric)
+                if os.path.isfile(vfile):
+                    vals = [float(line.split()[1]) for line in open(vfile) if line.strip()]
+                    best_val_loss[metric] = min(v for v in vals if v == v)
+        data.epoch = done_epoch + 1
+        if data.epoch >= config["loader"]["n_epochs"]:
+            raise SystemExit("--resume: run already has {} epochs; set --n_epochs higher".format(data.epoch))
     end_train = False
     grads_w = []
     t_epoch = time.time()
@@ -314,6 +413,7 @@ def train(args, config_parser):
                         best_loss = train_loss / (data.samples + 1)
                     if checkpoint_epoch(data.epoch, config):
                         save_model(model, "epoch_{:04d}".format(data.epoch))
+                    save_train_state(model, optimizer, data.epoch, best_loss, best_val_loss)
 
                 data.epoch += 1
                 data.samples = 0
@@ -419,6 +519,12 @@ if __name__ == "__main__":
         default="",
         help="pre-trained model to use as starting point",
     )
+    parser.add_argument(
+        "--resume",
+        default="",
+        help="name or id of a run to continue in place (with --n_epochs higher than its current count)",
+    )
+    parser.add_argument("--n_epochs", type=int, default=0, help="override loader.n_epochs (e.g. 200 with --resume)")
     parser.add_argument(
         "--run_name",
         default="",

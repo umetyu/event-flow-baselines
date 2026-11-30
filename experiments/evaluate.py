@@ -27,6 +27,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from experiments.common import ROOT, data_field, list_runs, select_runs  # noqa: E402
 
+
+def checkpoint_relpath(checkpoint=None):
+    """Weights inside the artifacts of a run (same as utils.utils.checkpoint_relpath)."""
+
+    return os.path.join("model", "data", "model.pth") if not checkpoint else os.path.join("checkpoints", checkpoint + ".pth")
+
 FIXED = {"mvsec_dt1": "eval_mvsec_dt1", "mvsec_dt4": "eval_mvsec_dt4", "ecd": "eval_ecd", "hqf": "eval_hqf"}
 
 
@@ -45,7 +51,11 @@ def suite_config(suite, run):
     raise ValueError("Unknown suite: " + suite)
 
 
-def already_done(path_results, run_id, config):
+def already_done(path_results, run_id, config, weights=None):
+    """
+    True if this suite was evaluated with the same settings, after the weights were last written
+    (a run continued with train_flow.py --resume has new weights and is evaluated again).
+    """
     with open(config) as fid:
         wanted = yaml.safe_load(fid)["data"]
     stride = int(os.environ.get("EVFLOW_EVAL_STRIDE", "1"))
@@ -65,7 +75,10 @@ def already_done(path_results, run_id, config):
             and done.get("window") == wanted["window"]
             and done.get("window_eval") == wanted["window_eval"]
         )
-        if same and os.path.isfile(os.path.join(path_results, run_id, "metrics_{}.yml".format(eval_id))):
+        metrics = os.path.join(path_results, run_id, "metrics_{}.yml".format(eval_id))
+        if same and os.path.isfile(metrics):
+            if weights and os.path.isfile(weights) and os.path.getmtime(weights) > os.path.getmtime(metrics):
+                continue
             return True
     return False
 
@@ -118,7 +131,8 @@ def main():
                 print("SKIP {} / {}: {} does not exist (add the window to experiments/matrix.py)".format(label, suite, config))
                 failed.append((label, suite))
                 continue
-            if not args.force and already_done(args.path_results, run["run_id"], config):
+            weights = os.path.join(run["dir"], "artifacts", checkpoint_relpath(checkpoint))
+            if not args.force and already_done(args.path_results, run["run_id"], config, weights):
                 print("done {} / {}".format(label, suite), flush=True)
                 continue
             print("eval {} / {} ({})".format(label, suite, config_name), flush=True)

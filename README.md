@@ -290,3 +290,19 @@ python experiments/collect.py --runs step2
 
 - 記憶なし・カウント入力のモデルは、1,000イベントの画像1枚からフローを当てることになり、ほぼ情報がありません。下限として置いています。
 - MVSECは系列が少なく差が小さく出ます。seed間のばらつきより小さい差は差として扱わないでください。
+
+### step 6: 3×3の表（2026-11-27のミーティング）
+
+行：最適化（Gallego 2018）、EV-FlowNet、ConvGRU EV-FlowNet（C-Max、Hagenaars 2021）。列：voxel（5ビン）、イベントカウント画像、time surface。
+
+- time surfaceは極性ごとに2ch。`tsn`＝減衰なし（窓の中の最後のイベント時刻を窓で0〜1に正規化、Zhu 2018の時刻チャンネルと同じ、窓だけから作る）、`tsw5/20/80`＝exp(−経過時間/τ)、τ = 5, 20, 80 ms、窓をまたいで持ち越す（HOTS型）
+- 既にあるもの：EV-FlowNet voxel5 / cnt（s5b）、ConvGRU cnt（作者の重み）。ConvGRU cntをこちらで学習したもの（`s6_gru-evflownet-cnt`）は優先度低（`--all` で投入）
+- 最適化：`gallego` プリセット＝32 pxの区画ごとに一定のflow、IWEの分散、平滑化なし。GTの50枚に1枚、dt1のみ
+- 学習・検証はs5bと同じ。毎epoch、続きから再開するための状態（`checkpoints/last_state.pth`、約170 MB）を上書き保存
+
+```bash
+bash cluster/submit_step6.sh                 # 学習9本 + Gallego
+bash cluster/submit_extend.sh 200 <run名>    # 損失がまだ下がっているrunを200 epochまで続ける（評価もやり直す）
+```
+
+`submit_extend.sh` は同じMLflowのrunの続きとして学習する（metricsは101 epoch目から続く）。`last_state.pth` のない古いrun（s5bなど）は、最後のepochの重みから、optimizerの状態なしで続ける（ログに警告）。重みが評価より新しくなったrunは、評価が自動でやり直される。

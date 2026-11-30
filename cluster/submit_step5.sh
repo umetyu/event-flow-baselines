@@ -58,17 +58,18 @@ for config in "${configs[@]}"; do
     name="$(basename "$config" .yml)"
     train=$(sbatch --parsable --time="${TRAIN_TIME:-20:00:00}" --job-name="$name" --export=ALL,CONFIG="$config" \
         cluster/train.sbatch)
-    evaluation=$(sbatch --parsable --dependency=afterok:"$train" --kill-on-invalid-dep=yes \
+    evaluation=$(sbatch --parsable --dependency=afterok:"$train" --kill-on-invalid-dep=yes --time=2:00:00 \
         --job-name="eval-$name" --export=ALL,SUITES="mvsec_dt1 mvsec_dt4",RUNS="$name" cluster/eval.sbatch)
     echo "$name: training $train, evaluation $evaluation (after the training)"
     if grep -q "^checkpoints:" "$config"; then
         # only if the training finished; after the evaluation (both write into the same results folder)
         ckpt=$(sbatch --parsable --dependency=afterok:"$train",afterany:"$evaluation" --kill-on-invalid-dep=yes \
-            --job-name="ckpt-$name" --export=ALL,SUITES="mvsec_dt1",RUNS="$name",CHECKPOINTS="epoch_000? epoch_00?9 val_*" cluster/eval.sbatch)
+            --time=4:00:00 --job-name="ckpt-$name" \
+            --export=ALL,SUITES="mvsec_dt1",RUNS="$name",CHECKPOINTS="epoch_000? epoch_0??9 val_*" cluster/eval.sbatch)
         echo "$name: checkpoint evaluation $ckpt (after the evaluation)"
         # weights chosen by the validation losses, also on dt=4
         best=$(sbatch --parsable --dependency=afterok:"$train",afterany:"$ckpt" --kill-on-invalid-dep=yes \
-            --job-name="valbest-$name" --export=ALL,SUITES="mvsec_dt4",RUNS="$name",CHECKPOINTS="val_*" \
+            --time=2:00:00 --job-name="valbest-$name" --export=ALL,SUITES="mvsec_dt4",RUNS="$name",CHECKPOINTS="val_*" \
             cluster/eval.sbatch)
         echo "$name: dt=4 evaluation of the validation-selected weights $best (after that)"
     fi

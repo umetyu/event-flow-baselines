@@ -18,5 +18,6 @@ set -u
 : "${CONFIG:?Launch through cluster/submit_train.sh}"
 nvidia-smi
 echo "config: $CONFIG | commit: $(git rev-parse HEAD) | data: $EVFLOW_DATA"
+# RESUME=<run name> continues that run in place up to N_EPOCHS (cluster/submit_extend.sh)
 "$BENCHMARK_PYTHON" -u train_flow.py --config "$CONFIG" --path_mlflow "$EVFLOW_MLRUNS" \
-    --run_name "$(basename "$CONFIG" .yml)"
+    --run_name "$(basename "$CONFIG" .yml)" ${RESUME:+--resume "$RESUME"} ${N_EPOCHS:+--n_epochs "$N_EPOCHS"}

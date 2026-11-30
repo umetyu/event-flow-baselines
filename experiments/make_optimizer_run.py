@@ -4,6 +4,7 @@ evaluated and tabulated with the same tools as the networks.
 
     python experiments/make_optimizer_run.py cmax-timestamp
     python experiments/make_optimizer_run.py cmax-variance
+    python experiments/make_optimizer_run.py gallego        # one flow per 32 px patch, variance, no smoothness
     python experiments/make_optimizer_run.py shiba          # needs cluster/setup_shiba.sh
     python experiments/make_optimizer_run.py cmax-timestamp --num_events 15000 --name my-run
 
@@ -27,6 +28,12 @@ PRESETS = {
     "cmax-timestamp": {"name": "CMaxOptimizer", "objective": "timestamp", "regul_weight": 0.001},
     # own implementation, objective = variance of the image of warped events (Gallego et al. 2018)
     "cmax-variance": {"name": "CMaxOptimizer", "objective": "variance", "regul_weight": 0.001},
+    # Gallego et al. (CVPR 2018) as in the paper: one constant flow vector per patch (8 x 8 patches = 32 px at
+    # 256 x 256), variance of the image of warped events, no smoothness term. The patch vectors are
+    # parameterized as the sum of piecewise-constant 1x1, 2x2, 4x4 and 8x8 grids (still one vector per 32 px
+    # patch): with the 8x8 grid alone, patches stay in the local maximum of zero flow (toy test).
+    "gallego": {"name": "CMaxOptimizer", "objective": "variance", "regul_weight": 0.0, "scales": [1, 2, 4, 8],
+                "upsample": "nearest"},
     # public code of Shiba et al. (ECCV 2022), their MVSEC configuration without time-aware flow
     "shiba": {"name": "ExternalCMax", "config": "configs/mvsec_indoor_no_timeaware.yaml"},
 }
@@ -47,7 +54,7 @@ def main():
     model.update({"num_events": args.num_events, "encoding": "cnt", "round_encoding": False, "norm_input": False,
                   "num_bins": 2, "mask_output": True})
     if model["name"] == "CMaxOptimizer":
-        model.update({"scales": [1, 2, 4, 8, 16], "iters": 40, "iters_first": 200, "lr": 0.2})
+        model = {**{"scales": [1, 2, 4, 8, 16], "iters": 40, "iters_first": 200, "lr": 0.2}, **model}
         if args.iters is not None:
             model["iters"] = args.iters
         if args.regul_weight is not None:

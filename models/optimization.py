@@ -128,6 +128,7 @@ class CMaxOptimizer(EventOptimizer):
         averaged timestamps, forward and backward, plus smoothness), optimized directly.
     objective = "variance": variance of the image of warped events as in Gallego et al. 2018,
         relative to the variance without warping, plus smoothness.
+    upsample = "nearest" with a single scale: one constant flow vector per patch (preset "gallego").
     """
 
     def __init__(self, kwargs):
@@ -138,6 +139,9 @@ class CMaxOptimizer(EventOptimizer):
         self.iters_first = int(kwargs.get("iters_first", 200))
         self.lr = float(kwargs.get("lr", 0.2))  # px, in units of displacement over the buffer
         self.regul_weight = float(kwargs.get("regul_weight", 0.001))
+        # "bilinear": smooth sum over the scales; "nearest": piecewise constant (one vector per patch)
+        self.upsample = kwargs.get("upsample", "bilinear")
+        assert self.upsample in ["bilinear", "nearest"]
         super().__init__(kwargs)
 
     def reset_solver(self):
@@ -148,7 +152,10 @@ class CMaxOptimizer(EventOptimizer):
     def dense(self, params, res):
         flow = 0
         for p in params:
-            flow = flow + F.interpolate(p, size=(res[0], res[1]), mode="bilinear", align_corners=False)
+            if self.upsample == "nearest":
+                flow = flow + F.interpolate(p, size=(res[0], res[1]), mode="nearest")
+            else:
+                flow = flow + F.interpolate(p, size=(res[0], res[1]), mode="bilinear", align_corners=False)
         return flow
 
     def solve(self, buffer, duration, res, device):

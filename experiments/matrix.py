@@ -123,6 +123,35 @@ VALIDATION_OD2 = {"enabled": True, "path": "${EVFLOW_DATA}/validation_od2/", "re
 CHECKPOINTS = {"dense": 10, "every": 10}
 
 
+# Step 6: the 3 x 3 table of the meeting of 2026-11-27. Networks: EV-FlowNet (no memory) and the ConvGRU
+# EV-FlowNet of Hagenaars et al. (C-Max row). Inputs: voxel (5 bins), event count image, time surface.
+# Time surfaces, one per polarity (2 channels):
+#   "tsn"    no decay: time of the last event in the window, normalized to the window ([0, 1]), as the
+#            timestamp channels of Zhu et al. 2018; built from the window only
+#   "tsw<ms>" exp(-(t_end - t_last) / tau) with one tau, kept across the windows of a sequence
+#            (classic time surface, HOTS); tau in ms
+# Same training and validation as step 5b (two validation sets, intermediate checkpoints, full state for
+# cluster/submit_extend.sh). Already covered: EV-FlowNet voxel5 / cnt (s5b), ConvGRU cnt (authors' weights).
+STEP6_NETS = {"evflownet": "evflownet-cnt", "gru-evflownet": "gru-evflownet-cnt"}
+STEP6_TAUS_MS = [5, 20, 80]
+STEP6_LOW_PRIORITY = ["s6_gru-evflownet-cnt_w1000_seed0"]  # ConvGRU count, trained here instead of the authors' weights
+
+
+def step6_input(config, kind):
+    model = config["model"]
+    if kind == "voxel5":
+        model.update(encoding="voxel", num_bins=5)
+    elif kind == "cnt":
+        model.update(encoding="cnt", num_bins=2)
+    elif kind == "tsn":
+        model.update(encoding="ts", num_bins=2, ts_mode="norm", ts_memory=False, ts_split_polarity=True)
+    elif kind.startswith("tsw"):
+        tau = float(kind[3:]) / 1000.0
+        model.update(encoding="ts", num_bins=2, ts_mode="exp", ts_memory=True, ts_split_polarity=True, ts_taus=[tau])
+    else:
+        raise ValueError(kind)
+
+
 def train_config(tag, window, seed, experiment):
     name, encoding, num_bins, lr, _ = MODELS[tag]
     config = copy.deepcopy(BASE)
@@ -192,6 +221,18 @@ def build():
         config["checkpoints"] = copy.deepcopy(CHECKPOINTS)
         config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
         train[name.replace("s5_", "s5b_", 1)] = config
+
+    for net, base_tag in STEP6_NETS.items():
+        kinds = ["tsn"] + ["tsw{}".format(t) for t in STEP6_TAUS_MS]
+        if net == "gru-evflownet":
+            kinds = ["voxel5", "cnt"] + kinds
+        for kind in kinds:
+            config = train_config(base_tag, 1000, 0, "step6")
+            step6_input(config, kind)
+            config["validation"] = copy.deepcopy(VALIDATION)
+            config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+            config["checkpoints"] = copy.deepcopy(CHECKPOINTS)
+            train["s6_{}-{}_w1000_seed0".format(net, kind)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.
