@@ -68,8 +68,8 @@ def main():
             path = os.path.join(trash, entry)
             if os.path.isdir(path) and not is_experiment(path):
                 move(path, archive, "not an experiment, breaks MLflow inside .trash")
-        if not os.listdir(trash):
-            os.rmdir(trash)
+    # MLflow lists .trash whenever a running job looks up its run (e.g. to save weights): never remove it
+    os.makedirs(trash, exist_ok=True)
     for entry in sorted(os.listdir(mlruns)):
         path = os.path.join(mlruns, entry)
         if os.path.isdir(path) and entry not in (".trash", "models") and not is_experiment(path):
