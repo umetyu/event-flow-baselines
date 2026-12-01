@@ -416,14 +416,16 @@ def train(args, config_parser):
                         best_loss = train_loss / (data.samples + 1)
                     if checkpoint_epoch(data.epoch, config):
                         save_model(model, "epoch_{:04d}".format(data.epoch))
-                    save_train_state(model, optimizer, data.epoch, best_loss, best_val_loss)
-
                     # collapse: CMax training can end in a state where every input gets the same large flow,
                     # events leave the image and the gradients vanish (loss stuck far above its minimum,
                     # identical validation loss). Stop instead of training on for hours (config "collapse").
+                    # The full state of such epochs is not saved, so that --resume restarts from the last
+                    # epoch before the collapse.
                     collapse = config.get("collapse", None)
+                    bad = bool(collapse) and data.epoch > 0 and epoch_loss > float(collapse.get("factor", 1.5)) * best_loss
+                    if not bad:
+                        save_train_state(model, optimizer, data.epoch, best_loss, best_val_loss)
                     if collapse and data.epoch > 0:
-                        bad = epoch_loss > float(collapse.get("factor", 1.5)) * best_loss
                         collapsed_epochs = collapsed_epochs + 1 if bad else 0
                         if collapsed_epochs >= int(collapse.get("epochs", 2)):
                             mlflow.set_tag("collapsed", "epoch {}".format(data.epoch))
