@@ -34,6 +34,9 @@ PRESETS = {
     # patch): with the 8x8 grid alone, patches stay in the local maximum of zero flow (toy test).
     "gallego": {"name": "CMaxOptimizer", "objective": "variance", "regul_weight": 0.0, "scales": [1, 2, 4, 8],
                 "upsample": "nearest"},
+    # reference: zero flow everywhere (no optimization), scored with the same masks and windows
+    "zero": {"name": "CMaxOptimizer", "objective": "variance", "regul_weight": 0.0, "scales": [1],
+             "iters": 0, "iters_first": 0},
     # public code of Shiba et al. (ECCV 2022), their MVSEC configuration without time-aware flow
     "shiba": {"name": "ExternalCMax", "config": "configs/mvsec_indoor_no_timeaware.yaml"},
 }
