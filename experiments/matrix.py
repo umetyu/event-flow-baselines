@@ -134,6 +134,9 @@ CHECKPOINTS = {"dense": 10, "every": 10}
 # cluster/submit_extend.sh). Already covered: EV-FlowNet voxel5 / cnt (s5b), ConvGRU cnt (authors' weights).
 STEP6_NETS = {"evflownet": "evflownet-cnt", "gru-evflownet": "gru-evflownet-cnt"}
 STEP6_TAUS_MS = [5, 20, 80]
+# ConvGRU with the learning rate of 2e-4 collapsed in 5 of 8 runs within 5 epochs (voxel / time surface inputs);
+# the ConvGRU row is trained again with 5e-5 (learning rate of the recurrent networks in configs/train_ANN.yml)
+STEP6_GRU_LRS = [5e-5]
 STEP6_LOW_PRIORITY = ["s6_gru-evflownet-cnt_w1000_seed0"]  # ConvGRU count, trained here instead of the authors' weights
 # fewer stored weights than step 5b (home quota): epochs 0-4, 9, 19, 49 and every 50th (99, 149, 199)
 STEP6_CHECKPOINTS = {"epochs": [0, 1, 2, 3, 4, 9, 19, 49], "every": 50}
@@ -238,6 +241,11 @@ def build():
             config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
             config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
             train["s6_{}-{}_w1000_seed0".format(net, kind)] = config
+            if net == "gru-evflownet":
+                for lr in STEP6_GRU_LRS:
+                    config_lr = copy.deepcopy(config)
+                    config_lr["optimizer"]["lr"] = lr
+                    train["s6_{}-{}-lr{:g}_w1000_seed0".format(net, kind, lr)] = config_lr
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

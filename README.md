@@ -307,3 +307,9 @@ bash cluster/submit_extend.sh 200 <run名>    # 損失がまだ下がってい�
 ```
 
 `submit_extend.sh` は同じMLflowのrunの続きとして学習する（metricsは101 epoch目から続く）。`last_state.pth` のない古いrun（s5bなど）は、最後のepochの重みから、optimizerの状態なしで続ける（ログに警告）。重みが評価より新しくなったrunは、評価が自動でやり直される。
+
+ConvGRUは学習率2e-4だと8本中5本が5 epoch以内に崩れたため、ConvGRUの行を学習率5e-5（`configs/train_ANN.yml` で再帰型に使われている値）で学習し直す:
+
+```bash
+bash cluster/submit_step5.sh configs/exp/s6_gru-evflownet-*-lr5e-05_w1000_seed0.yml
+```
