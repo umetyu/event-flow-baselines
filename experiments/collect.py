@@ -133,7 +133,9 @@ def main():
         writer.writerows(table)
 
     # per-epoch checkpoints are only in runs.csv (experiments/plot_ckpt_aee.py), not in the table
-    columns = sorted({(suite, metric) for (_, suite, metric) in groups if "_ckpt-epoch_" not in suite})
+    # diagnostics (diag_*) only in runs.csv (experiments/diagnose.py)
+    columns = sorted({(suite, metric) for (_, suite, metric) in groups
+                      if "_ckpt-epoch_" not in suite and not metric.startswith("diag_")})
     lines = ["# Results", "", "Mean over sequences per run; `±` is the standard deviation over seeds.", ""]
     lines.append("| config | model | input | window | params | " + " | ".join("{} {}".format(*c) for c in columns) + " |")
     lines.append("|" + "---|" * (5 + len(columns)))

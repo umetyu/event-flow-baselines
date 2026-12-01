@@ -275,6 +275,11 @@ def test(args, config_parser):
                                 if metric == "AEE":
                                     val_results[filename][metric]["metric"] += val_metric[0][batch].cpu().numpy()
                                     val_results[filename][metric]["percent"] += val_metric[1][batch].cpu().numpy()
+                                    diag = getattr(criteria[i], "diag", None)
+                                    if diag is not None:
+                                        acc = val_results[filename][metric].setdefault("diag", {})
+                                        for key, value in diag.items():
+                                            acc[key] = acc.get(key, 0.0) + float(value[batch])
                                 else:
                                     val_results[filename][metric]["metric"] += val_metric[batch].cpu().numpy()
 
@@ -335,6 +340,14 @@ def test(args, config_parser):
                     results[metric + "_percent"][key] = str(
                         val_results[key][metric]["percent"] / val_results[key][metric]["it"]
                     )
+                    # diagnostics: frame averages; diag_scale = best global scale over the sequence
+                    diag = val_results[key][metric].get("diag", None)
+                    if diag:
+                        it = val_results[key][metric]["it"]
+                        values = {name: diag[name] / it for name in ["pred_mag", "gt_mag", "cos", "ae_deg", "aee_scaled"]}
+                        values["scale"] = diag["sum_pg"] / (diag["sum_pp"] + 1e-9)
+                        for name, value in values.items():
+                            results.setdefault("diag_" + name, {})[key] = str(value)
             log_results(args.runid, results, path_results, eval_id)
 
 

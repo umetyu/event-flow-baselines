@@ -625,4 +625,29 @@ class AEE(BaseValidationLoss):
         outliers = (error > 3.0) * (error > 0.05 * flow_mag)  # AEE larger than 3px and 5% of the flow magnitude
         percent_AEE = outliers.sum() / (num_valid_px + 1e-9)
 
+        # diagnostics (per sample, over the same pixels): magnitude and direction of the prediction
+        # against the ground truth, the scale that fits the prediction best to the ground truth in this
+        # frame, and the AEE after that scaling (what a pure magnitude error would leave)
+        B = flow.shape[0]
+        maskf = mask.float()
+        p = flow.view(B, 2, -1)
+        g = self._gtflow.view(B, 2, -1)
+        gt_mag = g.pow(2).sum(1).sqrt()
+        pg = (p * g).sum(1)
+        pp = p.pow(2).sum(1)
+        cos = pg / (flow_mag * gt_mag + 1e-9)
+        n = num_valid_px + 1e-9
+        sum_pg, sum_pp = (pg * maskf).sum(1), (pp * maskf).sum(1)
+        s_frame = (sum_pg / (sum_pp + 1e-9)).clamp(min=0.0)
+        err_scaled = (p * s_frame.view(B, 1, 1) - g).pow(2).sum(1).sqrt()
+        self.diag = {
+            "pred_mag": (flow_mag * maskf).sum(1) / n,
+            "gt_mag": (gt_mag * maskf).sum(1) / n,
+            "cos": (cos.clamp(-1, 1) * maskf).sum(1) / n,
+            "ae_deg": (torch.rad2deg(torch.acos(cos.clamp(-1, 1))) * maskf).sum(1) / n,
+            "aee_scaled": (err_scaled * maskf).sum(1) / n,
+            "sum_pg": sum_pg,
+            "sum_pp": sum_pp,
+        }
+
         return AEE, percent_AEE

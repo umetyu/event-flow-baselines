@@ -12,3 +12,4 @@ results_inference/
 .DS_Store
 cluster/local.env
 third_party/
+results_diag/

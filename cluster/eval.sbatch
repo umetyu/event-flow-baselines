@@ -18,6 +18,8 @@
 # STRIDE=n scores only every n-th ground-truth map (to compare with strided optimizer runs).
 # FLOW_DT_REF=s (seconds) rescales the output by dt_input / s (time-surface diagnostic, separate suite).
 # CHECKPOINTS="all" (or names such as "epoch_0002 val_best") evaluates intermediate weights (step 5b).
+# RESULTS_DIR=dir keeps the evaluation apart from the main tables (dir/inference, dir/runs.csv), e.g. for
+# the magnitude / direction diagnostics (cluster/submit_diag.sh).
 set -eo pipefail
 cd "${SLURM_SUBMIT_DIR:?}"
 source cluster/env.sh
@@ -30,8 +32,10 @@ status=0
 set -f  # checkpoint patterns such as epoch_000? must reach evaluate.py unexpanded
 # shellcheck disable=SC2086
 "$BENCHMARK_PYTHON" -u experiments/evaluate.py --suites $SUITES --runs ${RUNS:-} --models ${MODELS:-} \
-    ${CHECKPOINTS:+--checkpoints $CHECKPOINTS} --path_mlflow "$EVFLOW_MLRUNS" || status=$?
+    ${CHECKPOINTS:+--checkpoints $CHECKPOINTS} ${RESULTS_DIR:+--path_results "$RESULTS_DIR/inference/"} \
+    --path_mlflow "$EVFLOW_MLRUNS" || status=$?
 # shellcheck disable=SC2086
 # the tables always cover every run, so that jobs for different runs do not overwrite each other's rows
-"$BENCHMARK_PYTHON" experiments/collect.py --path_mlflow "$EVFLOW_MLRUNS" ${REFERENCE:+--reference}
+"$BENCHMARK_PYTHON" experiments/collect.py --path_mlflow "$EVFLOW_MLRUNS" ${REFERENCE:+--reference} \
+    ${RESULTS_DIR:+--path_results "$RESULTS_DIR/inference/" --out "$RESULTS_DIR"}
 exit $status
