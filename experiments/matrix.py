@@ -135,6 +135,10 @@ CHECKPOINTS = {"dense": 10, "every": 10}
 STEP6_NETS = {"evflownet": "evflownet-cnt", "gru-evflownet": "gru-evflownet-cnt"}
 STEP6_TAUS_MS = [5, 20, 80]
 STEP6_LOW_PRIORITY = ["s6_gru-evflownet-cnt_w1000_seed0"]  # ConvGRU count, trained here instead of the authors' weights
+# fewer stored weights than step 5b (home quota): epochs 0-4, 9, 19, 49 and every 50th (99, 149, 199)
+STEP6_CHECKPOINTS = {"epochs": [0, 1, 2, 3, 4, 9, 19, 49], "every": 50}
+# stop a run whose loss stays above 1.5 x its best for 2 epochs (collapsed CMax training)
+STEP6_COLLAPSE = {"factor": 1.5, "epochs": 2}
 
 
 def step6_input(config, kind):
@@ -231,7 +235,8 @@ def build():
             step6_input(config, kind)
             config["validation"] = copy.deepcopy(VALIDATION)
             config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
-            config["checkpoints"] = copy.deepcopy(CHECKPOINTS)
+            config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+            config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
             train["s6_{}-{}_w1000_seed0".format(net, kind)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).

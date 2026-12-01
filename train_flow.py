@@ -150,8 +150,8 @@ def validate(model, config_val, device):
 
 def checkpoint_epoch(epoch, config):
     """
-    Whether to keep the weights after this epoch (config "checkpoints": every epoch below `dense`, then
-    every `every` epochs, and the last epoch). Off without the config block.
+    Whether to keep the weights after this epoch (config "checkpoints": every epoch below `dense`, the
+    epochs in `epochs`, every `every` epochs, and the last epoch). Off without the config block.
     """
 
     ckpt = config.get("checkpoints", None)
@@ -159,7 +159,8 @@ def checkpoint_epoch(epoch, config):
         return False
     dense, every = int(ckpt.get("dense", 0)), int(ckpt.get("every", 0))
     last = epoch == config["loader"]["n_epochs"] - 1
-    return epoch < dense or (every > 0 and (epoch + 1) % every == 0) or last
+    listed = epoch in [int(e) for e in ckpt.get("epochs", [])]
+    return epoch < dense or listed or (every > 0 and (epoch + 1) % every == 0) or last
 
 
 def save_train_state(model, optimizer, epoch, best_loss, best_val_loss):
@@ -328,6 +329,7 @@ def train(args, config_parser):
     train_loss = 0
     best_loss = 1.0e6
     best_val_loss = {metric: 1.0e6 for metric, _, _ in val_sets}
+    collapsed_epochs = 0
 
     if resume_dir is not None:
         ckpt_dir = os.path.join(resume_dir, "artifacts", "checkpoints")
@@ -385,7 +387,8 @@ def train(args, config_parser):
 
             if data.seq_num >= len(data.files):
                 epoch_time = time.time() - t_epoch
-                mlflow.log_metric("loss", train_loss / (data.samples + 1), step=data.epoch)
+                epoch_loss = train_loss / (data.samples + 1)
+                mlflow.log_metric("loss", epoch_loss, step=data.epoch)
                 mlflow.log_metric("epoch_time_s", epoch_time, step=data.epoch)
                 val_text = ""
                 for metric, ckpt_name, config_val in val_sets:
@@ -414,6 +417,19 @@ def train(args, config_parser):
                     if checkpoint_epoch(data.epoch, config):
                         save_model(model, "epoch_{:04d}".format(data.epoch))
                     save_train_state(model, optimizer, data.epoch, best_loss, best_val_loss)
+
+                    # collapse: CMax training can end in a state where every input gets the same large flow,
+                    # events leave the image and the gradients vanish (loss stuck far above its minimum,
+                    # identical validation loss). Stop instead of training on for hours (config "collapse").
+                    collapse = config.get("collapse", None)
+                    if collapse and data.epoch > 0:
+                        bad = epoch_loss > float(collapse.get("factor", 1.5)) * best_loss
+                        collapsed_epochs = collapsed_epochs + 1 if bad else 0
+                        if collapsed_epochs >= int(collapse.get("epochs", 2)):
+                            mlflow.set_tag("collapsed", "epoch {}".format(data.epoch))
+                            print("COLLAPSED: loss {:.4f} > {} x best {:.4f} for {} epochs; stopping".format(
+                                epoch_loss, collapse.get("factor", 1.5), best_loss, collapsed_epochs), flush=True)
+                            raise SystemExit(3)
 
                 data.epoch += 1
                 data.samples = 0

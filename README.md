@@ -298,7 +298,8 @@ python experiments/collect.py --runs step2
 - time surfaceは極性ごとに2ch。`tsn`＝減衰なし（窓の中の最後のイベント時刻を窓で0〜1に正規化、Zhu 2018の時刻チャンネルと同じ、窓だけから作る）、`tsw5/20/80`＝exp(−経過時間/τ)、τ = 5, 20, 80 ms、窓をまたいで持ち越す（HOTS型）
 - 既にあるもの：EV-FlowNet voxel5 / cnt（s5b）、ConvGRU cnt（作者の重み）。ConvGRU cntをこちらで学習したもの（`s6_gru-evflownet-cnt`）は優先度低（`--all` で投入）
 - 最適化：`gallego` プリセット＝32 pxの区画ごとに一定のflow、IWEの分散、平滑化なし。GTの50枚に1枚、dt1のみ
-- 学習・検証はs5bと同じ。毎epoch、続きから再開するための状態（`checkpoints/last_state.pth`、約170 MB）を上書き保存
+- 学習・検証はs5bと同じ。ただし途中の重みはepoch 0〜4、9、19、49と50 epochごと（ホームの容量のため。ConvGRUは1つ約130 MB）。毎epoch、続きから再開するための状態（`checkpoints/last_state.pth`、EV-FlowNet約170 MB、ConvGRU約400 MB）を上書き保存
+- 損失が最良値の1.5倍を超えた状態が2 epoch続いたら、学習が崩れた（全入力に同じ大きなflowを出す状態）とみなして止める（`collapse`）
 
 ```bash
 bash cluster/submit_step6.sh                 # 学習9本 + Gallego

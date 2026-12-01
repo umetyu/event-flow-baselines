@@ -67,5 +67,16 @@ validation_extra:
     - 256
     batch_size: 8
 checkpoints:
-  dense: 10
-  every: 10
+  epochs:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 9
+  - 19
+  - 49
+  every: 50
+collapse:
+  factor: 1.5
+  epochs: 2

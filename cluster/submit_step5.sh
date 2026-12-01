@@ -6,7 +6,7 @@
 # 1. cuts the MVSEC validation chunks once (experiments/make_val_chunks.py), if they are missing
 # 2. submits one training job per config (100 epochs, training + validation loss every epoch)
 # 3. chains an MVSEC evaluation (dt=1 and dt=4) after each training job
-# Before submitting: earlier runs with the same names are moved to ~/mlruns_archive (nothing is deleted) and
+# Before submitting: earlier runs with the same names are moved to /scratch/.../mlruns_archive and
 # the MLflow folder is checked (experiments/preflight_mlruns.py). Training time limit: TRAIN_TIME (20 h).
 set -eo pipefail
 source cluster/env.sh
@@ -51,7 +51,9 @@ for config in "${configs[@]}"; do
     fi
     names+=("$name")
 done
-"$BENCHMARK_PYTHON" experiments/preflight_mlruns.py --mlruns "$EVFLOW_MLRUNS" --replace "${names[@]}"
+# earlier runs of the same names go to scratch (not counted in the home quota; scratch removes them after 30 days)
+"$BENCHMARK_PYTHON" experiments/preflight_mlruns.py --mlruns "$EVFLOW_MLRUNS" \
+    --archive "$(dirname "$EVFLOW_DATA")/mlruns_archive" --replace "${names[@]}"
 
 mkdir -p logs
 for config in "${configs[@]}"; do
