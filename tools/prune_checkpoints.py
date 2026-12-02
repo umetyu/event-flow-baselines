@@ -58,8 +58,8 @@ def main():
     parser.add_argument("--keep", type=int, nargs="*", default=[], help="epochs to keep in every run")
     parser.add_argument("--active", nargs="*", default=None,
                         help="run names to leave alone (default: names in squeue; 'none' for no run)")
-    parser.add_argument("--min_suites", type=int, default=2,
-                        help="evaluations needed before a checkpoint may go (default 2: MVSEC dt1 and dt4)")
+    parser.add_argument("--min_suites", type=int, default=1,
+                        help="evaluations needed before a checkpoint may go (default 1: the ckpt jobs run MVSEC dt1)")
     parser.add_argument("--delete", action="store_true", help="delete (default: dry run)")
     args = parser.parse_args()
 
@@ -67,6 +67,7 @@ def main():
         active = queued_names()
     else:
         active = set() if args.active == ["none"] else set(args.active)
+    print("left alone (in the queue): " + (" ".join(sorted(active)) or "none") + "\n")
 
     total, kept_unevaluated = 0, 0
     for run in sorted(list_runs(args.path_mlflow), key=lambda r: r["name"]):
