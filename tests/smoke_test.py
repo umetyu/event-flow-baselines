@@ -90,6 +90,8 @@ def train_config(data_dir, name, encoding, num_bins):
         },
         "vis": {"verbose": False, "enabled": False, "px": 400, "store_grads": False},
         "hot_filter": {"enabled": False, "max_px": 100, "min_obvs": 5, "max_rate": 0.8},
+        # one validation pass after the epoch (train_flow.validate), on the training sequences
+        "validation": {"enabled": True, "path": data_dir, "resolution": [64, 64], "batch_size": 2},
     }
     if encoding == "tsnorm":  # no decay, within the window (step 6)
         config["model"].update(encoding="ts", ts_mode="norm", ts_memory=False, ts_split_polarity=True)
@@ -184,6 +186,7 @@ def main():
             assert len(epoch) == 1, "training did not finish its epoch"
             loss = float(epoch[0].split("loss")[1].split("|")[0])
             assert math.isfinite(loss), "training loss is not finite"
+            assert "val_loss" in epoch[0], "no validation loss after the epoch"
 
             # the checkpoint exists, is a state dict and differs from a fresh initialization
             import mlflow
