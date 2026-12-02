@@ -33,7 +33,8 @@ class BaseDataLoader(torch.utils.data.Dataset):
 
         # time surfaces: per-pixel time and polarity of the most recent event (one entry per batch slot),
         # kept across the windows of a sequence (model.ts_memory, default) or rebuilt in every window.
-        # model.ts_mode: "exp" (exp(-age / tau), one channel per tau) or "norm" (no decay: time of the last
+        # model.ts_mode: "exp" (exp(-age / tau), one channel per tau), "rel" (tau = ts_taus x window length) or
+        # "norm" (no decay: time of the last
         # event normalized to the window, [0, 1]; needs ts_memory false, no ts_taus)
         self.ts_taus = None
         self.ts_split = False
@@ -47,10 +48,14 @@ class BaseDataLoader(torch.utils.data.Dataset):
                 if self.ts_memory:
                     raise ValueError("model.ts_mode norm (no decay) is defined within the window: set model.ts_memory false")
                 self.ts_taus = np.asarray([np.inf])
-            elif self.ts_mode == "exp":
+            elif self.ts_mode in ("exp", "rel"):
+                # rel: ts_taus are fractions of the window length (tau = r * (t_end - t_start)), so that the
+                # decay has the same shape in windows of any length; defined within the window only
+                if self.ts_mode == "rel" and self.ts_memory:
+                    raise ValueError("model.ts_mode rel is defined within the window: set model.ts_memory false")
                 self.ts_taus = np.asarray(self.config["model"]["ts_taus"], dtype=np.float64)
             else:
-                raise ValueError("model.ts_mode must be exp or norm")
+                raise ValueError("model.ts_mode must be exp, rel or norm")
             if len(self.ts_taus) * (2 if self.ts_split else 1) != num_bins:
                 raise ValueError("model.num_bins must equal the number of model.ts_taus (x2 if ts_split_polarity)")
         self.ts_last = [None for i in range(self.config["loader"]["batch_size"])]
@@ -284,7 +289,11 @@ class BaseDataLoader(torch.utils.data.Dataset):
             surface = rel[:, None, :]  # [planes, 1, H*W]
         else:
             age = self.ts_tref[batch] - self.ts_last[batch]  # [planes, H*W], inf for pixels without events
-            surface = np.exp(-age[:, None, :] / self.ts_taus[None, :, None])  # [planes, K, H*W]
+            taus = self.ts_taus
+            if self.ts_mode == "rel":
+                t_start = ts_raw[0] if num_events > 0 else self.ts_tref[batch]
+                taus = taus * max(self.ts_tref[batch] - t_start, 1e-9)
+            surface = np.exp(-age[:, None, :] / taus[None, :, None])  # [planes, K, H*W]
         if not self.ts_split:
             surface = surface * self.ts_pol[batch][None, None, :]
         return torch.from_numpy(surface.astype(np.float32).reshape(channels, height, width))

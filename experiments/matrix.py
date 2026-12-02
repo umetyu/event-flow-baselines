@@ -152,6 +152,12 @@ def step6_input(config, kind):
         model.update(encoding="cnt", num_bins=2)
     elif kind == "tsn":
         model.update(encoding="ts", num_bins=2, ts_mode="norm", ts_memory=False, ts_split_polarity=True)
+    elif kind.startswith("tsv"):  # one tau in ms, within the window (no carry-over)
+        tau = float(kind[3:]) / 1000.0
+        model.update(encoding="ts", num_bins=2, ts_mode="exp", ts_memory=False, ts_split_polarity=True, ts_taus=[tau])
+    elif kind.startswith("tsr"):  # tau = r x window length, within the window ("tsr1.4" -> r = 1.4)
+        model.update(encoding="ts", num_bins=2, ts_mode="rel", ts_memory=False, ts_split_polarity=True,
+                     ts_taus=[float(kind[3:])])
     elif kind.startswith("tsw"):
         tau = float(kind[3:]) / 1000.0
         model.update(encoding="ts", num_bins=2, ts_mode="exp", ts_memory=True, ts_split_polarity=True, ts_taus=[tau])
@@ -246,6 +252,17 @@ def build():
                     config_lr = copy.deepcopy(config)
                     config_lr["optimizer"]["lr"] = lr
                     train["s6_{}-{}-lr{:g}_w1000_seed0".format(net, kind, lr)] = config_lr
+
+    # Step 6b: EV-FlowNet with the decayed time surface built from the window only: tau = 20 ms fixed, and
+    # tau = 1.4 x window length (= 20 ms on average over the training windows of 14.4 ms)
+    for kind in ["tsv20", "tsr1.4"]:
+        config = train_config("evflownet-cnt", 1000, 0, "step6")
+        step6_input(config, kind)
+        config["validation"] = copy.deepcopy(VALIDATION)
+        config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+        config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+        config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+        train["s6_evflownet-{}_w1000_seed0".format(kind)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

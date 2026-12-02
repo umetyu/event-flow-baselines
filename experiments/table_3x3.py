@@ -11,10 +11,11 @@ import csv
 from collections import defaultdict
 
 INPUTS = [("voxel5", "voxel (5 bins)"), ("cnt", "count"), ("tsn", "TS no decay"),
-          ("tsw5", "TS tau 5 ms"), ("tsw20", "TS tau 20 ms"), ("tsw80", "TS tau 80 ms")]
+          ("tsw5", "TS tau 5 ms"), ("tsw20", "TS tau 20 ms"), ("tsw80", "TS tau 80 ms"),
+          ("tsv20", "TS 20ms win"), ("tsr1.4", "TS 1.4xwin")]
 ROWS = [
     ("EV-FlowNet (lr 2e-4)", {"voxel5": "s5b_evflownet-voxel5_w1000_seed0", "cnt": "s5b_evflownet-cnt_w1000_seed0",
-                               **{k: "s6_evflownet-{}_w1000_seed0".format(k) for k in ["tsn", "tsw5", "tsw20", "tsw80"]}}),
+                               **{k: "s6_evflownet-{}_w1000_seed0".format(k) for k in ["tsn", "tsw5", "tsw20", "tsw80", "tsv20", "tsr1.4"]}}),
     ("ConvGRU (lr 5e-5)", {k: "s6_gru-evflownet-{}-lr5e-05_w1000_seed0".format(k) for k, _ in INPUTS}),
     ("ConvGRU (lr 2e-4)", {"voxel5": "s6_gru-evflownet-voxel5_w1000_seed0", "cnt": "EVFlowNet",
                            "tsw20": "s6_gru-evflownet-tsw20_w1000_seed0"}),

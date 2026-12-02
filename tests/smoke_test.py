@@ -35,6 +35,7 @@ DEFAULT_MODELS = [
     "EVFlowNet:ts:3",
     "EVFlowNet:tspol:6",
     "EVFlowNet:tsnorm:2",
+    "EVFlowNet:tsrel:2",
     "RecEVFlowNet:tswin:2",
     "RecEVFlowNet:voxel:5",
     "RecEVFlowNet:cnt:2",
@@ -91,6 +92,8 @@ def train_config(data_dir, name, encoding, num_bins):
     }
     if encoding == "tsnorm":  # no decay, within the window (step 6)
         config["model"].update(encoding="ts", ts_mode="norm", ts_memory=False, ts_split_polarity=True)
+    elif encoding == "tsrel":  # tau = r x window length, within the window (step 6b)
+        config["model"].update(encoding="ts", ts_mode="rel", ts_memory=False, ts_split_polarity=True, ts_taus=[1.4])
     elif encoding == "tswin":  # one tau, within the window (step 6)
         config["model"].update(encoding="ts", ts_mode="exp", ts_memory=False, ts_split_polarity=True, ts_taus=[0.02])
     elif encoding in ("ts", "tspol"):
