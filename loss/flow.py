@@ -640,6 +640,7 @@ class AEE(BaseValidationLoss):
         sum_pg, sum_pp = (pg * maskf).sum(1), (pp * maskf).sum(1)
         s_frame = (sum_pg / (sum_pp + 1e-9)).clamp(min=0.0)
         err_scaled = (p * s_frame.view(B, 1, 1) - g).pow(2).sum(1).sqrt()
+        self.last = {"flow": flow.detach(), "gt": self._gtflow.detach(), "mask": mask.view(B, *flow.shape[2:]).detach()}
         self.diag = {
             "pred_mag": (flow_mag * maskf).sum(1) / n,
             "gt_mag": (gt_mag * maskf).sum(1) / n,

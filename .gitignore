@@ -13,3 +13,4 @@ results_inference/
 cluster/local.env
 third_party/
 results_diag/
+results_dump/

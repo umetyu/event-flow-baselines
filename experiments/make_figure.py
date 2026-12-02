@@ -95,7 +95,7 @@ def run_one(run_id, sequence_dir, indices, args):
     config["vis"]["bars"] = False
     device = parser.device
 
-    model = getattr(zoo, config["model"]["name"])(config["model"]).to(device)
+    model = getattr(zoo, config["model"]["name"])(config["model"].copy()).to(device)
     model = load_model(run_id, model, device, strict=True)
     model.eval()
     needs_events = getattr(model, "needs_events", False)

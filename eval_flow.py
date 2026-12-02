@@ -120,7 +120,10 @@ def test(args, config_parser):
         vis = Visualization(config, eval_id=eval_id, path_results=path_results)
 
     # model initialization and settings
-    model = eval(config["model"]["name"])(config["model"]).to(device)
+    # the model constructors remove keys (encoding, ts_*) from the dict they get: pass a copy, so that the
+    # data loader below still sees the input encoding (before, time-surface runs were fed a voxel grid here)
+    encoding = config["model"].get("encoding", None)
+    model = eval(config["model"]["name"])(config["model"].copy()).to(device)
     model = load_model(args.runid, model, device, strict=True, checkpoint=checkpoint)
     model.eval()
 
@@ -138,6 +141,8 @@ def test(args, config_parser):
 
     # data loader
     data = H5Loader(config, config["model"]["num_bins"])
+    if encoding == "ts" and data.ts_taus is None:
+        raise RuntimeError("time-surface run but the data loader builds another encoding")
     dataloader = torch.utils.data.DataLoader(
         data,
         drop_last=True,
@@ -146,6 +151,16 @@ def test(args, config_parser):
         worker_init_fn=config_parser.worker_init_fn,
         **kwargs,
     )
+
+    # EVFLOW_DUMP=dir: store input, predicted and ground-truth flow of some scored windows of one sequence
+    # (EVFLOW_DUMP_SEQ, frames EVFLOW_DUMP_FRAMES = start:stop:step of the ground-truth maps) as .npz and
+    # stop after the last one (experiments/plot_dump.py). Results of such a run are partial.
+    dump_dir = os.environ.get("EVFLOW_DUMP", "") or None
+    dump_seq = os.environ.get("EVFLOW_DUMP_SEQ", "indoor_flying1")
+    dump_frames = list(range(*[int(v) for v in os.environ.get("EVFLOW_DUMP_FRAMES", "600:700:5").split(":")]))
+    if dump_dir:
+        dump_dir = os.path.join(dump_dir, os.environ.get("EVFLOW_RUN_LABEL", args.runid))
+        os.makedirs(dump_dir, exist_ok=True)
 
     # inference loop
     idx_AEE = 0
@@ -258,6 +273,21 @@ def test(args, config_parser):
                             val_metric = criteria[i]()
                             if metric == "AEE":
                                 idx_AEE = 0
+                                seq_name = data.files[data.batch_idx[0] % len(data.files)].split("/")[-1]
+                                if dump_dir and dump_seq in seq_name and (idx_gt - 1) in dump_frames:
+                                    last = criteria[i].last
+                                    np.savez_compressed(
+                                        os.path.join(dump_dir, "frame_{:05d}.npz".format(idx_gt - 1)),
+                                        inp=inputs["event_voxel"][0].cpu().numpy(),
+                                        cnt=inputs["event_cnt"][0].cpu().numpy(),
+                                        pred=last["flow"][0].cpu().numpy(),
+                                        gt=last["gt"][0].cpu().numpy(),
+                                        mask=last["mask"][0].cpu().numpy(),
+                                        aee=float(val_metric[0][0]),
+                                        encoding=str(encoding or ""),
+                                    )
+                                    if idx_gt - 1 == dump_frames[-1]:
+                                        end_test = True
 
                             # accumulate results
                             for batch in range(config["loader"]["batch_size"]):
@@ -319,6 +349,9 @@ def test(args, config_parser):
                 # visualize activity
                 if config["vis"]["activity"]:
                     activity_log = vis_activity(x["activity"], activity_log)
+
+                if end_test and dump_dir:
+                    break  # all requested frames stored
 
             if end_test:
                 break

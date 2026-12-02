@@ -120,6 +120,7 @@ def main():
 
     for run, checkpoint in jobs:
         label = (run["name"] or run["run_id"]) + (" [{}]".format(checkpoint) if checkpoint else "")
+        os.environ["EVFLOW_RUN_LABEL"] = run["name"] or run["run_id"]
         if checkpoint:
             os.environ["EVFLOW_CHECKPOINT"] = checkpoint
         else:
