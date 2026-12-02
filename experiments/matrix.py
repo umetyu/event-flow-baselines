@@ -130,8 +130,9 @@ CHECKPOINTS = {"dense": 10, "every": 10}
 #            timestamp channels of Zhu et al. 2018; built from the window only
 #   "tsw<ms>" exp(-(t_end - t_last) / tau) with one tau, kept across the windows of a sequence
 #            (classic time surface, HOTS); tau in ms
-# Same training and validation as step 5b (two validation sets, intermediate checkpoints, full state for
-# cluster/submit_extend.sh). Already covered: EV-FlowNet voxel5 / cnt (s5b), ConvGRU cnt (authors' weights).
+# Same training as step 5b; validation on outdoor_day2 only (val_loss_od2, val_od2_best): the MVSEC chunks
+# come from the test sequences and choosing weights with them did not help (2026-12-02). Intermediate
+# checkpoints and the full state for cluster/submit_extend.sh. Already covered: EV-FlowNet voxel5 / cnt (s5b), ConvGRU cnt (authors' weights).
 STEP6_NETS = {"evflownet": "evflownet-cnt", "gru-evflownet": "gru-evflownet-cnt"}
 STEP6_TAUS_MS = [5, 20, 80]
 # ConvGRU with the learning rate of 2e-4 collapsed in 5 of 8 runs within 5 epochs (voxel / time surface inputs);
@@ -242,7 +243,6 @@ def build():
         for kind in kinds:
             config = train_config(base_tag, 1000, 0, "step6")
             step6_input(config, kind)
-            config["validation"] = copy.deepcopy(VALIDATION)
             config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
             config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
             config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
@@ -258,7 +258,6 @@ def build():
     for kind in ["tsv20", "tsr1.4"]:
         config = train_config("evflownet-cnt", 1000, 0, "step6")
         step6_input(config, kind)
-        config["validation"] = copy.deepcopy(VALIDATION)
         config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)

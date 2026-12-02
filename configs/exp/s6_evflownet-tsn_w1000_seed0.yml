@@ -54,13 +54,6 @@ hot_filter:
   max_px: 100
   min_obvs: 5
   max_rate: 0.8
-validation:
-  enabled: true
-  path: ${EVFLOW_DATA}/validation_mvsec/
-  resolution:
-  - 256
-  - 256
-  batch_size: 8
 validation_extra:
   od2:
     enabled: true
