@@ -135,6 +135,7 @@ CHECKPOINTS = {"dense": 10, "every": 10}
 # checkpoints and the full state for cluster/submit_extend.sh. Already covered: EV-FlowNet voxel5 / cnt (s5b), ConvGRU cnt (authors' weights).
 STEP6_NETS = {"evflownet": "evflownet-cnt", "gru-evflownet": "gru-evflownet-cnt"}
 STEP6_TAUS_MS = [5, 20, 80]
+STEP6_FLOW_DT_REF = 0.01437  # mean input window on UZH-FPV (1000 events), seconds
 # ConvGRU with the learning rate of 2e-4 collapsed in 5 of 8 runs within 5 epochs (voxel / time surface inputs);
 # the ConvGRU row is trained again with 5e-5 (learning rate of the recurrent networks in configs/train_ANN.yml)
 STEP6_GRU_LRS = [5e-5]
@@ -253,15 +254,24 @@ def build():
                     config_lr["optimizer"]["lr"] = lr
                     train["s6_{}-{}-lr{:g}_w1000_seed0".format(net, kind, lr)] = config_lr
 
-    # Step 6b: EV-FlowNet with the decayed time surface built from the window only: tau = 20 ms fixed, and
-    # tau = 1.4 x window length (= 20 ms on average over the training windows of 14.4 ms)
-    for kind in ["tsv20", "tsr1.4"]:
+    # Step 6b: EV-FlowNet with the decayed time surface built from the window only (tau = 20 ms), as a control
+    # for the carry-over; no validation and no intermediate checkpoints
+    config = train_config("evflownet-cnt", 1000, 0, "step6")
+    step6_input(config, "tsv20")
+    config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+    train["s6_evflownet-tsv20_w1000_seed0"] = config
+
+    # Step 6c: EV-FlowNet with the classic time surface (decay, kept across windows) and a velocity output:
+    # the network predicts pixels per dt_ref = 14.37 ms (mean training window); the displacement over a
+    # window is that times dt_input / dt_ref, in the loss and in the evaluation. Same as tsw5/20/80 otherwise.
+    for tau in STEP6_TAUS_MS:
         config = train_config("evflownet-cnt", 1000, 0, "step6")
-        step6_input(config, kind)
+        step6_input(config, "tsw{}".format(tau))
+        config["model"]["flow_dt_ref"] = STEP6_FLOW_DT_REF
         config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
-        train["s6_evflownet-{}_w1000_seed0".format(kind)] = config
+        train["s6_evflownet-tsw{}-vel_w1000_seed0".format(tau)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

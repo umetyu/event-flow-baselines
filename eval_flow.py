@@ -35,7 +35,7 @@ from models.model import (
 )
 from models.optimization import CMaxOptimizer, ExternalCMax
 from utils.iwe import compute_pol_iwe
-from utils.utils import load_model, create_model_dir, get_run_params, resolve_tracking_uri
+from utils.utils import load_model, create_model_dir, get_run_params, resolve_tracking_uri, velocity_to_window
 from utils.mlflow import log_config, log_results
 from utils.visualization import Visualization, vis_activity
 
@@ -90,6 +90,10 @@ def test(args, config_parser):
     # read as a velocity times the actual window length. Stored with the evaluation settings and
     # reported as a separate suite.
     dt_ref = float(os.environ.get("EVFLOW_FLOW_DT_REF", "0") or 0)
+    # runs trained with a velocity output (model.flow_dt_ref): same rescaling, part of the model itself
+    model_dt_ref = float(config["model"].get("flow_dt_ref", 0) or 0)
+    if model_dt_ref > 0 and dt_ref > 0:
+        raise ValueError("EVFLOW_FLOW_DT_REF is for displacement outputs; this run predicts a velocity")
     if dt_ref > 0:
         assert "metrics" in config.keys(), "EVFLOW_FLOW_DT_REF needs metrics"
         config["metrics"]["flow_dt_ref"] = dt_ref
@@ -220,9 +224,7 @@ def test(args, config_parser):
                         inputs["event_cnt"].to(device),
                         log=config["vis"]["activity"],
                     )
-                    if dt_ref > 0:
-                        scale = (inputs["dt_input"].float() / dt_ref).to(device).view(-1, 1, 1, 1)
-                        x["flow"] = [flow * scale for flow in x["flow"]]
+                    x = velocity_to_window(x, inputs, model_dt_ref or dt_ref, device)
 
                 # mask flow for visualization
                 flow_vis = x["flow"][-1].clone()

@@ -17,11 +17,12 @@ model:
   - relu
   - null
   mask_output: true
-  ts_mode: rel
-  ts_memory: false
+  ts_mode: exp
+  ts_memory: true
   ts_split_polarity: true
   ts_taus:
-  - 1.4
+  - 0.08
+  flow_dt_ref: 0.01437
 spiking_neuron: null
 loss:
   flow_regul_weight: 0.001

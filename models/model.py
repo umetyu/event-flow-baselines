@@ -71,6 +71,7 @@ class E2VID(BaseModel):
         unet_kwargs.pop("ts_split_polarity", None)
         unet_kwargs.pop("ts_mode", None)
         unet_kwargs.pop("ts_memory", None)
+        unet_kwargs.pop("flow_dt_ref", None)
         unet_kwargs.pop("norm_input", None)
         unet_kwargs.pop("mask_output", None)
         unet_kwargs.pop("spiking_neuron", None)
@@ -328,6 +329,7 @@ class EVFlowNet(BaseModel):
         unet_kwargs.pop("ts_split_polarity", None)
         unet_kwargs.pop("ts_mode", None)
         unet_kwargs.pop("ts_memory", None)
+        unet_kwargs.pop("flow_dt_ref", None)
         unet_kwargs.pop("mask_output", None)
         unet_kwargs.pop("norm_input", None)
         unet_kwargs.pop("spiking_neuron", None)
@@ -468,6 +470,7 @@ class RecEVFlowNet(BaseModel):
         unet_kwargs.pop("ts_split_polarity", None)
         unet_kwargs.pop("ts_mode", None)
         unet_kwargs.pop("ts_memory", None)
+        unet_kwargs.pop("flow_dt_ref", None)
         unet_kwargs.pop("norm_input", None)
         unet_kwargs.pop("mask_output", None)
 

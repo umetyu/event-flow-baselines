@@ -178,3 +178,17 @@ def save_diff(fname="git_diff.txt"):
         path = path[7:]
     mlflow.log_text("", fname)
     os.system(f"git diff > {path}")
+
+
+def velocity_to_window(x, inputs, dt_ref, device):
+    """
+    Velocity output (model.flow_dt_ref > 0): the network predicts a velocity in pixels per dt_ref seconds;
+    the displacement over the input window, used by the loss and the evaluation, is that velocity times
+    dt_input / dt_ref. Without it, the output is the displacement over the input window (Hagenaars et al.).
+    """
+
+    if not dt_ref or dt_ref <= 0:
+        return x
+    scale = (inputs["dt_input"].float() / dt_ref).to(device).view(-1, 1, 1, 1)
+    x["flow"] = [flow * scale for flow in x["flow"]]
+    return x
