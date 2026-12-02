@@ -24,8 +24,15 @@ mkdir -p logs
 for line in "${runs[@]}"; do
     read -r name run_id has_weights <<< "$line"
     rm -rf "results_inference/$run_id"
-    if grep -x -e "$name" -e "eval-$name" -e "ckpt-$name" -e "valbest-$name" <<< "$queued" >/dev/null; then
-        echo "$name: jobs queued, they evaluate with the fixed code"
+    # only a queued training or main evaluation covers dt1/dt4 of the final weights
+    if grep -x -e "$name" -e "eval-$name" <<< "$queued" >/dev/null; then
+        echo "$name: training or evaluation queued, it evaluates with the fixed code"
+        continue
+    fi
+    if grep -x -e "ckpt-$name" -e "valbest-$name" <<< "$queued" >/dev/null; then
+        evaluation=$(sbatch --parsable --time=2:00:00 --job-name="eval-$name" \
+            --export=ALL,SUITES="mvsec_dt1 mvsec_dt4",RUNS="$name" cluster/eval.sbatch)
+        echo "$name: evaluation $evaluation (checkpoint jobs already queued)"
         continue
     fi
     [[ "$has_weights" == 1 ]] || { echo "$name: no weights, skipped"; continue; }
