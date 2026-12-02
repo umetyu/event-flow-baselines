@@ -350,13 +350,21 @@ def train(args, config_parser):
         else:
             # runs from before the full state was saved: last epoch checkpoint, new optimizer moments
             ckpts = sorted(f for f in os.listdir(ckpt_dir) if f.startswith("epoch_")) if os.path.isdir(ckpt_dir) else []
-            if not ckpts:
-                raise SystemExit("--resume: neither last_state.pth nor epoch checkpoints in " + ckpt_dir)
-            done_epoch = int(ckpts[-1][len("epoch_"):-4])
-            model.load_state_dict(torch.load(os.path.join(ckpt_dir, ckpts[-1]), map_location=device, weights_only=True))
-            print("WARNING: no last_state.pth; resumed {} from {} with a new optimizer state".format(args.resume, ckpts[-1]))
-            mlflow.set_tag("resumed_without_optimizer_state", ckpts[-1])
             loss_file = os.path.join(resume_dir, "metrics", "loss")
+            if ckpts:
+                done_epoch = int(ckpts[-1][len("epoch_"):-4])
+                weights = os.path.join(ckpt_dir, ckpts[-1])
+            else:
+                # no epoch checkpoints left (deleted to save space): weights of the lowest training loss,
+                # continued after the last logged epoch
+                weights = os.path.join(resume_dir, "artifacts", "model", "data", "model.pth")
+                if not os.path.isfile(weights):
+                    raise SystemExit("--resume: no last_state.pth, epoch checkpoints or model.pth in " + resume_dir)
+                done_epoch = max(logged) if logged else 0
+            model.load_state_dict(torch.load(weights, map_location=device, weights_only=True))
+            print("WARNING: no last_state.pth; resumed {} after epoch {} from {} with a new optimizer state".format(
+                args.resume, done_epoch, os.path.relpath(weights, resume_dir)))
+            mlflow.set_tag("resumed_without_optimizer_state", os.path.basename(weights))
             if os.path.isfile(loss_file):
                 best_loss = min(float(line.split()[1]) for line in open(loss_file) if line.strip())
             for metric in best_val_loss:
