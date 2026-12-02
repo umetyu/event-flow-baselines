@@ -53,7 +53,7 @@ for config in "${configs[@]}"; do
 done
 # earlier runs of the same names go to scratch (not counted in the home quota; scratch removes them after 30 days)
 "$BENCHMARK_PYTHON" experiments/preflight_mlruns.py --mlruns "$EVFLOW_MLRUNS" \
-    --archive "$(dirname "$EVFLOW_DATA")/mlruns_archive" --replace "${names[@]}"
+    --archive "$EVFLOW_ARCHIVE" --replace "${names[@]}"
 
 mkdir -p logs
 for config in "${configs[@]}"; do

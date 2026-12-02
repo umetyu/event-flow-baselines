@@ -21,6 +21,8 @@ export EVFLOW_DATA="${EVFLOW_DATA:-$PWD/datasets/data}"
 export AFFINE_DATA="${AFFINE_DATA:-$HOME/projects/event_segmentation/dataset}"
 
 export EVFLOW_MLRUNS="${EVFLOW_MLRUNS:-$PWD/mlruns}"
+# replaced runs moved aside by experiments/preflight_mlruns.py: scratch, outside the home quota
+export EVFLOW_ARCHIVE="${EVFLOW_ARCHIVE:-/scratch/izar/$USER/mlruns_archive}"
 
 # public code of Shiba et al. (GPL-3.0, not part of this repository): see cluster/setup_shiba.sh
 export EVFLOW_SHIBA_REPO="${EVFLOW_SHIBA_REPO:-$PWD/third_party/event_based_optical_flow}"
