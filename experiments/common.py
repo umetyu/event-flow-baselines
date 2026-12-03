@@ -80,18 +80,19 @@ def list_runs(path_mlflow):
 
 def read_metric(run_dir, key):
     """
-    :return: list of (step, value) from the MLflow file store ("timestamp value step" per line)
+    :return: list of (step, value) from the MLflow file store ("timestamp value step" per line). A step
+    logged twice (a resumed run that had failed after logging it) keeps its last value.
     """
 
     path = os.path.join(run_dir, "metrics", key)
     if not os.path.isfile(path):
         return []
-    values = []
+    values = {}
     for line in _read(path).splitlines():
         parts = line.split()
         if len(parts) >= 3:
-            values.append((int(parts[2]), float(parts[1])))
-    return sorted(values)
+            values[int(parts[2])] = float(parts[1])
+    return sorted(values.items())
 
 
 def select_runs(runs, patterns, models=None):
