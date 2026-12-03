@@ -97,7 +97,19 @@ def main():
         raise SystemExit("No runs match {} (models: {}) in {}".format(args.runs, args.models or "all", args.path_mlflow))
     os.makedirs(args.out, exist_ok=True)
 
+    # evaluation rows already in runs.csv are kept for runs whose results folder is missing (e.g. deleted):
+    # the table is rebuilt from the folders on every evaluation job and must not lose those numbers
+    previous = {}
+    old_csv = os.path.join(args.out, "runs.csv")
+    if os.path.isfile(old_csv):
+        with open(old_csv, newline="") as fid:
+            for row in csv.DictReader(fid):
+                if row["suite"] != "train":
+                    previous.setdefault(row["run_id"], []).append(
+                        (row["suite"], row["metric"], row["sequence"], float(row["value"])))
+
     table, groups, info, encodings = [], {}, {}, {}
+    kept = []
     for run in runs:
         label = run["name"] or run["run_id"]
         group = re.sub(r"_seed\d+$", "", label)
@@ -120,7 +132,13 @@ def main():
             table.append(base + ["train", "epoch_time_s", "-", statistics.mean(v for _, v in times)])
             groups.setdefault((group, "train", "epoch_time_s"), []).append(statistics.mean(v for _, v in times))
         per_suite = {}
-        for suite, metric, seq, value in run_rows(run, args.path_results):
+        if os.path.isdir(os.path.join(args.path_results, run["run_id"])):
+            rows = run_rows(run, args.path_results)
+        else:
+            rows = previous.get(run["run_id"], [])
+            if rows:
+                kept.append(label)
+        for suite, metric, seq, value in rows:
             table.append(base + [suite, metric, seq, value])
             per_suite.setdefault((suite, metric), []).append(value)
         for (suite, metric), values in per_suite.items():
@@ -180,6 +198,8 @@ def main():
     with open(os.path.join(args.out, "summary.md"), "w") as fid:
         fid.write("\n".join(lines) + "\n")
     print("\n".join(lines))
+    if kept:
+        print("\nNo results folder, rows kept from the previous runs.csv: " + " ".join(kept))
     print("\nWritten: {} and {}".format(os.path.join(args.out, "runs.csv"), os.path.join(args.out, "summary.md")))
 
 

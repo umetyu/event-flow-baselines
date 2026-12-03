@@ -1,6 +1,6 @@
 """
 Delete the per-epoch weights (artifacts/checkpoints/epoch_*.pth) of finished runs whose checkpoint
-evaluation is already in results_inference/, to free space in the home quota.
+evaluation is already in results_inference/ or in results/runs.csv, to free space in the home quota.
 
 Kept: model/data/model.pth (lowest training loss), checkpoints/val_*best.pth, checkpoints/last_state.pth,
 the epochs given with --keep, every checkpoint of a run that still has a job in the queue, and every
@@ -12,6 +12,7 @@ checkpoint that has no evaluation newer than the weights.
 """
 
 import argparse
+import csv
 import glob
 import os
 import re
@@ -51,10 +52,23 @@ def evaluated(path_results, run_id, checkpoint, weights):
     return count
 
 
+def csv_checkpoints(path_csv):
+    """(run_id, checkpoint) pairs with an evaluation in runs.csv (used when results_inference/<run> is gone)."""
+    done = set()
+    if os.path.isfile(path_csv):
+        with open(path_csv, newline="") as fid:
+            for row in csv.DictReader(fid):
+                if "_ckpt-" in row["suite"]:
+                    done.add((row["run_id"], row["suite"].split("_ckpt-", 1)[1]))
+    return done
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--path_mlflow", default=os.path.join(ROOT, "mlruns"))
     parser.add_argument("--path_results", default=os.path.join(ROOT, "results_inference"))
+    parser.add_argument("--csv", default=os.path.join(ROOT, "results", "runs.csv"),
+                        help="runs.csv of experiments/collect.py, for runs without a results_inference folder")
     parser.add_argument("--keep", type=int, nargs="*", default=[], help="epochs to keep in every run")
     parser.add_argument("--active", nargs="*", default=None,
                         help="run names to leave alone (default: names in squeue; 'none' for no run)")
@@ -69,6 +83,7 @@ def main():
         active = set() if args.active == ["none"] else set(args.active)
     print("left alone (in the queue): " + (" ".join(sorted(active)) or "none") + "\n")
 
+    in_csv = csv_checkpoints(args.csv)
     total, kept_unevaluated = 0, 0
     for run in sorted(list_runs(args.path_mlflow), key=lambda r: r["name"]):
         files = sorted(glob.glob(os.path.join(run["dir"], "artifacts", "checkpoints", "epoch_*.pth")))
@@ -83,7 +98,8 @@ def main():
             name = os.path.basename(path)[:-4]
             if int(name.split("_")[1]) in args.keep:
                 continue
-            if evaluated(args.path_results, run["run_id"], name, path) < args.min_suites:
+            if (evaluated(args.path_results, run["run_id"], name, path) < args.min_suites
+                    and (run["run_id"], name) not in in_csv):
                 missing.append(name)
                 continue
             delete.append(path)
