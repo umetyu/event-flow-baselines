@@ -90,6 +90,8 @@ def main():
     parser.add_argument("--path_results", default=os.path.join(ROOT, "results_inference"))
     parser.add_argument("--out", default=os.path.join(ROOT, "results"))
     parser.add_argument("--reference", action="store_true", help="compare MVSEC AEE with the paper")
+    parser.add_argument("--keep_from", nargs="*", default=[],
+                        help="older runs.csv files whose evaluation rows are kept where the results folders lack them")
     args = parser.parse_args()
 
     runs = select_runs(list_runs(args.path_mlflow), args.runs, args.models)
@@ -99,14 +101,16 @@ def main():
 
     # evaluation rows already in runs.csv are kept for runs whose results folder is missing (e.g. deleted):
     # the table is rebuilt from the folders on every evaluation job and must not lose those numbers
+    # (and for runs whose folder lacks some of them, e.g. checkpoints evaluated before their weights were deleted)
     previous = {}
-    old_csv = os.path.join(args.out, "runs.csv")
-    if os.path.isfile(old_csv):
+    for old_csv in [os.path.join(args.out, "runs.csv")] + args.keep_from:
+        if not os.path.isfile(old_csv):
+            continue
         with open(old_csv, newline="") as fid:
             for row in csv.DictReader(fid):
                 if row["suite"] != "train":
-                    previous.setdefault(row["run_id"], []).append(
-                        (row["suite"], row["metric"], row["sequence"], float(row["value"])))
+                    key = (row["suite"], row["metric"], row["sequence"])
+                    previous.setdefault(row["run_id"], {}).setdefault(key, float(row["value"]))
 
     table, groups, info, encodings = [], {}, {}, {}
     kept = []
@@ -132,12 +136,14 @@ def main():
             table.append(base + ["train", "epoch_time_s", "-", statistics.mean(v for _, v in times)])
             groups.setdefault((group, "train", "epoch_time_s"), []).append(statistics.mean(v for _, v in times))
         per_suite = {}
-        if os.path.isdir(os.path.join(args.path_results, run["run_id"])):
-            rows = run_rows(run, args.path_results)
-        else:
-            rows = previous.get(run["run_id"], [])
-            if rows:
-                kept.append(label)
+        rows = run_rows(run, args.path_results) if os.path.isdir(os.path.join(args.path_results, run["run_id"])) else []
+        # suites with any fresh result are taken from the results folder only; other suites keep their old rows
+        fresh = {suite for suite, _, _, _ in rows}
+        old = [(suite, metric, seq, value) for (suite, metric, seq), value in previous.get(run["run_id"], {}).items()
+               if suite not in fresh]
+        if old:
+            kept.append(label)
+            rows = list(rows) + old
         for suite, metric, seq, value in rows:
             table.append(base + [suite, metric, seq, value])
             per_suite.setdefault((suite, metric), []).append(value)
@@ -199,7 +205,7 @@ def main():
         fid.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     if kept:
-        print("\nNo results folder, rows kept from the previous runs.csv: " + " ".join(kept))
+        print("\nRows kept from earlier runs.csv (no fresh result for those suites): " + " ".join(kept))
     print("\nWritten: {} and {}".format(os.path.join(args.out, "runs.csv"), os.path.join(args.out, "summary.md")))
 
 
