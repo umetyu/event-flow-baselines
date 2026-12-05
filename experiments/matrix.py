@@ -141,6 +141,7 @@ STEP6_FLOW_DT_REF = 0.01437  # mean input window on UZH-FPV (1000 events), secon
 STEP6_GRU_LRS = [5e-5]
 STEP6_LOW_PRIORITY = ["s6_gru-evflownet-cnt_w1000_seed0"]  # ConvGRU count, trained here instead of the authors' weights
 # fewer stored weights than step 5b (home quota): epochs 0-4, 9, 19, 49 and every 50th (99, 149, 199)
+STEP7_AFFINE_K = [1, 2]  # number of affine motions (K = 1: one global affine flow, no mask)
 STEP6_CHECKPOINTS = {"epochs": [0, 1, 2, 3, 4, 9, 19, 49], "every": 50}
 # stop a run whose loss stays above 1.5 x its best for 2 epochs (collapsed CMax training)
 STEP6_COLLAPSE = {"factor": 1.5, "epochs": 2}
@@ -272,6 +273,21 @@ def build():
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s6_evflownet-tsw{}-vel_w1000_seed0".format(tau)] = config
+
+    # Step 7: parametric flow in the spirit of EV-LayerSegNet. The UNet predicts K soft masks and the pooled
+    # bottleneck K affine motions; flow = sum_k mask_k * affine_k (models/model.py, AffineFlowHead). Same
+    # CMax loss. Pilot on the best displacement (voxel) and velocity (TS, tau = 5 ms) inputs, K = 1 and 2.
+    for kind, vel in [("voxel5", False), ("tsw5", True)]:
+        for k in STEP7_AFFINE_K:
+            config = train_config("evflownet-cnt", 1000, 0, "step7")
+            step6_input(config, kind)
+            if vel:
+                config["model"]["flow_dt_ref"] = STEP6_FLOW_DT_REF
+            config["model"].update(flow_head="affine", affine_k=k)
+            config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+            config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+            config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+            train["s7_evflownet-{}{}-aff{}_w1000_seed0".format(kind, "-vel" if vel else "", k)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

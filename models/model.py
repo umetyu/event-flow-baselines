@@ -26,6 +26,59 @@ from .unet import (
 )
 
 
+class AffineFlowHead(torch.nn.Module):
+    """
+    Parametric flow in the spirit of EV-LayerSegNet (Farah et al., CVPRW 2025): K affine motions per sample,
+    predicted from the pooled bottleneck features, blended per pixel by K soft masks (softmax of the K
+    channels the UNet predicts at every resolution). K = 1 is a single global affine flow (no mask).
+
+        flow(x, y) = sum_k mask_k(x, y) * A_k [x, y, 1]^T,  x, y in [-1, 1] over the (padded) input
+
+    Like the dense head, the output is in the network's normalized flow units (the loss scales it).
+    """
+
+    def __init__(self, in_channels, num_motions):
+        super().__init__()
+        self.num_motions = num_motions
+        self.fc = torch.nn.Linear(in_channels, 6 * num_motions)
+        torch.nn.init.zeros_(self.fc.weight)  # starts at zero flow, like a tanh head near 0
+        torch.nn.init.zeros_(self.fc.bias)
+
+    def forward(self, bottleneck, mask_logits):
+        """
+        :param bottleneck: N x C x h x w features after the residual blocks
+        :param mask_logits: list of N x K x H_s x W_s mask logits, one per resolution
+        :return: list of N x 2 x H_s x W_s flows, list of N x K x H_s x W_s masks, N x K x 2 x 3 parameters
+        """
+
+        params = torch.tanh(self.fc(bottleneck.mean(dim=(2, 3)))).view(-1, self.num_motions, 2, 3)
+        flows, masks = [], []
+        for logits in mask_logits:
+            n, _, h, w = logits.shape
+            ys = torch.linspace(-1, 1, h, device=logits.device, dtype=logits.dtype).view(1, 1, h, 1)
+            xs = torch.linspace(-1, 1, w, device=logits.device, dtype=logits.dtype).view(1, 1, 1, w)
+            # N x K x 2 x H x W
+            motion = (params[..., 0, None, None] * xs.unsqueeze(2) + params[..., 1, None, None] * ys.unsqueeze(2)
+                      + params[..., 2, None, None])
+            mask = torch.softmax(logits, dim=1) if self.num_motions > 1 else torch.ones_like(logits)
+            flows.append((mask.unsqueeze(2) * motion).sum(dim=1))
+            masks.append(mask)
+        return flows, masks, params
+
+
+def pop_flow_head(unet_kwargs, net_kwargs):
+    """Reads flow_head ("dense" or "affine") and affine_k; for "affine" the UNet predicts K mask logits."""
+
+    head = unet_kwargs.pop("flow_head", "dense") or "dense"
+    num_motions = int(unet_kwargs.pop("affine_k", 1) or 1)
+    if head not in ("dense", "affine"):
+        raise ValueError("flow_head must be dense or affine, got " + str(head))
+    if head == "affine":
+        net_kwargs["num_output_channels"] = num_motions
+        net_kwargs["final_activation"] = None
+    return head, num_motions
+
+
 class E2VID(BaseModel):
     """
     E2VID architecture (adapted for optical flow estimation), as described in the paper "High Speed and High
@@ -319,6 +372,7 @@ class EVFlowNet(BaseModel):
         self.encoding = unet_kwargs["encoding"]
         self.num_bins = unet_kwargs["num_bins"]
         self.num_encoders = EVFlowNet_kwargs["num_encoders"]
+        self.flow_head, num_motions = pop_flow_head(unet_kwargs, EVFlowNet_kwargs)
 
         unet_kwargs.update(EVFlowNet_kwargs)
         unet_kwargs.pop("name", None)
@@ -335,6 +389,7 @@ class EVFlowNet(BaseModel):
         unet_kwargs.pop("spiking_neuron", None)
 
         self.multires_unet = MultiResUNet(unet_kwargs)
+        self.affine = AffineFlowHead(self.multires_unet.max_num_channels, num_motions) if self.flow_head == "affine" else None
 
     def detach_states(self):
         pass
@@ -376,6 +431,9 @@ class EVFlowNet(BaseModel):
 
         # forward pass
         multires_flow = self.multires_unet.forward(x)
+        masks = None
+        if self.affine is not None:
+            multires_flow, masks, _ = self.affine(self.multires_unet.bottleneck, multires_flow)
 
         # log activity
         if log:
@@ -402,7 +460,13 @@ class EVFlowNet(BaseModel):
                 flow_list[i] = flow[:, :, self.crop.iy0 : self.crop.iy1, self.crop.ix0 : self.crop.ix1]
                 flow_list[i] = flow_list[i].contiguous()
 
-        return {"flow": flow_list, "activity": activity}
+        out = {"flow": flow_list, "activity": activity}
+        if masks is not None:
+            mask = masks[-1]
+            if self.crop is not None:
+                mask = mask[:, :, self.crop.iy0 : self.crop.iy1, self.crop.ix0 : self.crop.ix1].contiguous()
+            out["masks"] = mask
+        return out
 
 
 class FireFlowNet(FireNet):
@@ -461,6 +525,7 @@ class RecEVFlowNet(BaseModel):
         self.encoding = unet_kwargs["encoding"]
         self.num_bins = unet_kwargs["num_bins"]
         self.num_encoders = RecEVFlowNet_kwargs["num_encoders"]
+        self.flow_head, num_motions = pop_flow_head(unet_kwargs, RecEVFlowNet_kwargs)
 
         unet_kwargs.update(RecEVFlowNet_kwargs)
         unet_kwargs.pop("name", None)
@@ -475,6 +540,9 @@ class RecEVFlowNet(BaseModel):
         unet_kwargs.pop("mask_output", None)
 
         self.multires_unetrec = self.unet_type(unet_kwargs)
+        self.affine = (
+            AffineFlowHead(self.multires_unetrec.max_num_channels, num_motions) if self.flow_head == "affine" else None
+        )
 
     @property
     def states(self):
@@ -533,6 +601,9 @@ class RecEVFlowNet(BaseModel):
 
         # forward pass
         multires_flow = self.multires_unetrec.forward(x)
+        masks = None
+        if self.affine is not None:
+            multires_flow, masks, _ = self.affine(self.multires_unetrec.bottleneck, multires_flow)
 
         # log activity
         if log:
@@ -559,7 +630,13 @@ class RecEVFlowNet(BaseModel):
                 flow_list[i] = flow[:, :, self.crop.iy0 : self.crop.iy1, self.crop.ix0 : self.crop.ix1]
                 flow_list[i] = flow_list[i].contiguous()
 
-        return {"flow": flow_list, "activity": activity}
+        out = {"flow": flow_list, "activity": activity}
+        if masks is not None:
+            mask = masks[-1]
+            if self.crop is not None:
+                mask = mask[:, :, self.crop.iy0 : self.crop.iy1, self.crop.ix0 : self.crop.ix1].contiguous()
+            out["masks"] = mask
+        return out
 
 
 class SpikingRecEVFlowNet(RecEVFlowNet):

@@ -38,6 +38,10 @@ DEFAULT_MODELS = [
     "EVFlowNet:tsrel:2",
     "EVFlowNet:tsvel:2",
     "RecEVFlowNet:tswin:2",
+    "EVFlowNet:voxelaff1:5",
+    "EVFlowNet:voxelaff2:5",
+    "EVFlowNet:tsvelaff2:2",
+    "RecEVFlowNet:voxelaff2:5",
     "RecEVFlowNet:voxel:5",
     "RecEVFlowNet:cnt:2",
     "RNNRecEVFlowNet:cnt:2",
@@ -93,6 +97,11 @@ def train_config(data_dir, name, encoding, num_bins):
         # one validation pass after the epoch (train_flow.validate), on the training sequences
         "validation": {"enabled": True, "path": data_dir, "resolution": [64, 64], "batch_size": 2},
     }
+    if "aff" in encoding:  # affine flow head with K motions (step 7), e.g. voxelaff2 = voxel input, K = 2
+        encoding, k = encoding.split("aff")
+        config["model"].update(flow_head="affine", affine_k=int(k))
+        if encoding == "voxel":
+            config["model"]["encoding"] = "voxel"
     if encoding == "tsnorm":  # no decay, within the window (step 6)
         config["model"].update(encoding="ts", ts_mode="norm", ts_memory=False, ts_split_polarity=True)
     elif encoding == "tsvel":  # classic time surface (memory), velocity output (step 6c)

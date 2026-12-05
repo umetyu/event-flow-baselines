@@ -298,6 +298,7 @@ class MultiResUNet(BaseUNet):
         # residual blocks
         for resblock in self.resblocks:
             x, _ = resblock(x)
+        self.bottleneck = x  # read by the affine flow head (models/model.py)
 
         # decoder and multires predictions
         predictions = []
@@ -402,6 +403,7 @@ class MultiResUNetRecurrent(BaseUNet):
         # residual blocks
         for resblock in self.resblocks:
             x, _ = resblock(x)
+        self.bottleneck = x  # read by the affine flow head (models/model.py)
 
         # decoder and multires predictions
         predictions = []
