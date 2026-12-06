@@ -161,6 +161,9 @@ def step6_input(config, kind):
     elif kind.startswith("tsr"):  # tau = r x window length, within the window ("tsr1.4" -> r = 1.4)
         model.update(encoding="ts", num_bins=2, ts_mode="rel", ts_memory=False, ts_split_polarity=True,
                      ts_taus=[float(kind[3:])])
+    elif kind == "tsm":  # three taus at once (5, 20, 80 ms), kept across windows: 2 polarities x 3 = 6 channels
+        model.update(encoding="ts", num_bins=2 * len(STEP6_TAUS_MS), ts_mode="exp", ts_memory=True,
+                     ts_split_polarity=True, ts_taus=[t / 1000.0 for t in STEP6_TAUS_MS])
     elif kind.startswith("tsw"):
         tau = float(kind[3:]) / 1000.0
         model.update(encoding="ts", num_bins=2, ts_mode="exp", ts_memory=True, ts_split_polarity=True, ts_taus=[tau])
@@ -273,6 +276,22 @@ def build():
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s6_evflownet-tsw{}-vel_w1000_seed0".format(tau)] = config
+
+    # Step 6d: the three taus together as input channels (tau = 5, 20, 80 ms, kept across windows):
+    # EV-FlowNet with the velocity output, ConvGRU (lr 5e-5) with the displacement and the velocity output
+    for net, vel in [("evflownet", True), ("gru-evflownet", False), ("gru-evflownet", True)]:
+        config = train_config(STEP6_NETS[net], 1000, 0, "step6")
+        step6_input(config, "tsm")
+        if vel:
+            config["model"]["flow_dt_ref"] = STEP6_FLOW_DT_REF
+        lr = ""
+        if net == "gru-evflownet":
+            config["optimizer"]["lr"] = STEP6_GRU_LRS[0]
+            lr = "-lr{:g}".format(STEP6_GRU_LRS[0])
+        config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+        config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+        config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+        train["s6_{}-tsm{}{}_w1000_seed0".format(net, "-vel" if vel else "", lr)] = config
 
     # Step 7: parametric flow in the spirit of EV-LayerSegNet. The UNet predicts K soft masks and the pooled
     # bottleneck K affine motions; flow = sum_k mask_k * affine_k (models/model.py, AffineFlowHead). Same
