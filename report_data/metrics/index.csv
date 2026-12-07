@@ -24,6 +24,7 @@ s5_evflownet-ts5pol_w1000_seed0,c5bae5361d0d4858bfbfff4e20728c65,step5,100
 s5b_evflownet-cnt_w1000_seed0,5b6d751251b94182b4b2c337f0ceedae,step5b,200
 s5b_evflownet-ts5pol_w1000_seed0,ce18b2da52214cc5b7d0e36e4cac35e5,step5b,100
 s5b_evflownet-voxel5_w1000_seed0,bb57fd8f96c04b38a2aedb7875a026f2,step5b,100
+s6_evflownet-tsm-vel_w1000_seed0,a041efe5f6ee458796357ed37f463a0e,step6,100
 s6_evflownet-tsn_w1000_seed0,d837a3b70a27427ba3744e00043024e3,step6,200
 s6_evflownet-tsv20_w1000_seed0,049032ba6a374a439e6d959c2518a91e,step6,100
 s6_evflownet-tsw20-vel_w1000_seed0,082b582e0a8f42c7bcf283f6de8bf7d1,step6,100
@@ -33,6 +34,7 @@ s6_evflownet-tsw5_w1000_seed0,0a5ed53bb0db4f3db16366ad311e231b,step6,100
 s6_evflownet-tsw80-vel_w1000_seed0,4333cecd8d1c4418bfc7f55e03acbf5a,step6,100
 s6_evflownet-tsw80_w1000_seed0,2ee5c7d3ea0c4f9997d8ac7589ea2b92,step6,100
 s6_gru-evflownet-cnt-lr5e-05_w1000_seed0,cfd954756c22424597e8ec8007ca974c,step6,200
+s6_gru-evflownet-tsm-vel-lr5e-05_w1000_seed0,adb5a0ec781846c881b79baa21305b27,step6,100
 s6_gru-evflownet-tsn-lr5e-05_w1000_seed0,2bab36dbcb52424e9a14363a12978c9f,step6,100
 s6_gru-evflownet-tsn_w1000_seed0,6e75709b5bfb4352b06c7c352a06031e,step6,2
 s6_gru-evflownet-tsw20-lr5e-05_w1000_seed0,c2936b14115341ae9b3d2fe39741d4c8,step6,100
@@ -44,5 +46,7 @@ s6_gru-evflownet-voxel5-lr5e-05_w1000_seed0,3b5ebd846d1444f4b7ae3a30ca1a621c,ste
 s6_gru-evflownet-voxel5_w1000_seed0,1cd104f738c84789a47f8f11082b28ad,step6,100
 s7_evflownet-tsw5-vel-aff1_w1000_seed0,04f2c02399bd42d88eeb0600f4c700c9,step7,100
 s7_evflownet-tsw5-vel-aff2_w1000_seed0,5e20ab962c594720ae5cfc5e85192cbb,step7,100
+s7_evflownet-tsw5-vel-aff4_w1000_seed0,ffdf9c1ca26f422c9aa2951e6e2c6fc5,step7,100
 s7_evflownet-voxel5-aff1_w1000_seed0,c4a0df4dad8643748bfbe01aebf0a448,step7,100
 s7_evflownet-voxel5-aff2_w1000_seed0,199bb0f6acbb4a249631047515ac2f65,step7,100
+s7_evflownet-voxel5-aff4_w1000_seed0,647630d34ccd4ad18eda7149a4cfa7a8,step7,100
