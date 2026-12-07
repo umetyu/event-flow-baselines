@@ -292,12 +292,22 @@ def build():
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s6_{}-tsm{}{}_w1000_seed0".format(net, "-vel" if vel else "", lr)] = config
+    # ConvGRU with one tau (80 ms, its best with the displacement output) and the velocity output: separates the
+    # effect of the velocity output from that of the three taus in s6_gru-evflownet-tsm-vel
+    config = train_config(STEP6_NETS["gru-evflownet"], 1000, 0, "step6")
+    step6_input(config, "tsw80")
+    config["model"]["flow_dt_ref"] = STEP6_FLOW_DT_REF
+    config["optimizer"]["lr"] = STEP6_GRU_LRS[0]
+    config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+    config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+    config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+    train["s6_gru-evflownet-tsw80-vel-lr{:g}_w1000_seed0".format(STEP6_GRU_LRS[0])] = config
 
     # Step 7: parametric flow in the spirit of EV-LayerSegNet. The UNet predicts K soft masks and the pooled
     # bottleneck K affine motions; flow = sum_k mask_k * affine_k (models/model.py, AffineFlowHead). Same
     # CMax loss. Pilot on the best displacement (voxel) and velocity (TS, tau = 5 ms) inputs, K = 1, 2 and 4.
-    for kind, vel in [("voxel5", False), ("tsw5", True)]:
-        for k in STEP7_AFFINE_K:
+    for kind, vel, ks in [("voxel5", False, STEP7_AFFINE_K), ("tsw5", True, STEP7_AFFINE_K), ("tsm", True, [4])]:
+        for k in ks:
             config = train_config("evflownet-cnt", 1000, 0, "step7")
             step6_input(config, kind)
             if vel:
