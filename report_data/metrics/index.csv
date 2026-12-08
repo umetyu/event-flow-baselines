@@ -42,8 +42,10 @@ s6_gru-evflownet-tsw20_w1000_seed0,40020ae0e65a47f6b39aaab3dae128a1,step6,100
 s6_gru-evflownet-tsw5-lr5e-05_w1000_seed0,74e78ac8c50b46229e9f8945cf8ad06d,step6,100
 s6_gru-evflownet-tsw5_w1000_seed0,c173be022b2445bcbafab8176fc92507,step6,2
 s6_gru-evflownet-tsw80-lr5e-05_w1000_seed0,b8c0a84a6dfc44d7aecb9b8f7270f398,step6,100
+s6_gru-evflownet-tsw80-vel-lr5e-05_w1000_seed0,9c85a7ec2881470c8a1477db4ec5fd52,step6,100
 s6_gru-evflownet-voxel5-lr5e-05_w1000_seed0,3b5ebd846d1444f4b7ae3a30ca1a621c,step6,100
 s6_gru-evflownet-voxel5_w1000_seed0,1cd104f738c84789a47f8f11082b28ad,step6,100
+s7_evflownet-tsm-vel-aff4_w1000_seed0,1aecaea7367c421fa783459d4e21871c,step7,100
 s7_evflownet-tsw5-vel-aff1_w1000_seed0,04f2c02399bd42d88eeb0600f4c700c9,step7,100
 s7_evflownet-tsw5-vel-aff2_w1000_seed0,5e20ab962c594720ae5cfc5e85192cbb,step7,100
 s7_evflownet-tsw5-vel-aff4_w1000_seed0,ffdf9c1ca26f422c9aa2951e6e2c6fc5,step7,100
