@@ -3,6 +3,7 @@ Report figures from report_data/ (no cluster access needed):
 
     fig_ckpt_aee.png   MVSEC dt1 AEE of the per-epoch checkpoints (mean of the four test sequences)
     fig_loss.png       training loss and outdoor_day2 validation loss per epoch
+    fig_compare.png    per comparison (rows): checkpoint AEE, training loss and validation loss side by side
 
     python tools/plot_report.py [--extra_csv older_runs.csv ...] [--out figures]
 --extra_csv adds checkpoint rows missing from report_data/runs.csv (e.g. a runs.csv from git history).
@@ -36,6 +37,35 @@ PANELS = [
                                       [("voxel", "voxel5"), ("cnt", "cnt"), ("tsn", "tsn"),
                                        ("tsw20", "tsw20"), ("tsw80", "tsw80")]}),
 ]
+# rows of fig_compare.png: (title, [(label, run prefix), ...]); colours in the fixed categorical order per row
+COMPARE = [
+    ("EV-FlowNet: input and output", [
+        ("voxel, displacement", "s5b_evflownet-voxel5"),
+        ("TS τ = 20 ms, displacement", "s6_evflownet-tsw20"),
+        ("TS τ = 5 ms, velocity", "s6_evflownet-tsw5-vel"),
+        ("TS τ = 5/20/80 ms, velocity", "s6_evflownet-tsm-vel"),
+    ]),
+    ("EV-FlowNet: parametric flow (voxel, displacement)", [
+        ("dense", "s5b_evflownet-voxel5"),
+        ("affine K = 1", "s7_evflownet-voxel5-aff1"),
+        ("affine K = 2", "s7_evflownet-voxel5-aff2"),
+        ("affine K = 4", "s7_evflownet-voxel5-aff4"),
+        ("affine K = 8", "s7_evflownet-voxel5-aff8"),
+        ("quadratic K = 1", "s7_evflownet-voxel5-quad1"),
+        ("quadratic K = 8", "s7_evflownet-voxel5-quad8"),
+    ]),
+    ("EV-FlowNet: parametric flow (TS τ = 5/20/80 ms, velocity)", [
+        ("dense", "s6_evflownet-tsm-vel"),
+        ("affine K = 4", "s7_evflownet-tsm-vel-aff4"),
+    ]),
+    ("ConvGRU (lr 5e-5): output", [
+        ("TS τ = 80 ms, displacement", "s6_gru-evflownet-tsw80-lr5e-05"),
+        ("TS τ = 80 ms, velocity", "s6_gru-evflownet-tsw80-vel-lr5e-05"),
+        ("TS τ = 5/20/80 ms, velocity", "s6_gru-evflownet-tsm-vel-lr5e-05"),
+    ]),
+]
+ORDER = ["#257de0", "#f47230", "#00b894", "#6a4ce2", "#f2a600", "#ee7fac", "#5a6472"]
+
 TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 
@@ -137,7 +167,50 @@ def main():
              fontsize=8, color=MUTED)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
     fig.savefig(os.path.join(args.out, "fig_loss.png"), dpi=200)
+    compare(per, args.out)
     print("written to " + args.out)
+
+
+def compare(per, out):
+    rows = [(title, [(label, prefix + "_w1000_seed0") for label, prefix in series
+                     if os.path.isfile(os.path.join(ROOT, "report_data", "metrics", prefix + "_w1000_seed0.csv"))])
+            for title, series in COMPARE]
+    rows = [r for r in rows if len(r[1]) > 1]
+    fig, axes = plt.subplots(len(rows), 3, figsize=(15, 3.6 * len(rows)), squeeze=False)
+    for r, (title, series) in enumerate(rows):
+        for i, (label, run) in enumerate(series):
+            color = ORDER[i]
+            pts = sorted(per.get(run, {}).items())
+            if pts:
+                axes[r, 0].plot([e + 1 for e, _ in pts], [v for _, v in pts], color=color, lw=2, marker="o", ms=3)
+            data = losses(run)
+            for c, metric in [(1, "loss"), (2, "val_loss_od2")]:
+                if not data[metric]:
+                    continue
+                x, y = [e for e, _ in data[metric]], [v for _, v in data[metric]]
+                if metric == "val_loss_od2":
+                    axes[r, c].plot(x, y, color=color, lw=0.8, alpha=0.25)
+                    k = 4
+                    y = [sum(y[max(0, j - k):j + k + 1]) / len(y[max(0, j - k):j + k + 1]) for j in range(len(y))]
+                axes[r, c].plot(x, y, color=color, lw=1.8, label=label if c == 1 else None)
+        ax = axes[r, 0]
+        ax.axhline(1.602, color=MUTED, lw=1, ls=":")
+        ax.text(1, 1.602, " zero flow", fontsize=8, color=MUTED, va="bottom")
+        ax.set_xscale("log")
+        ax.set_xticks([1, 2, 5, 10, 20, 50, 100])
+        ax.set_xticklabels(["0", "1", "4", "9", "19", "49", "99"])
+        ax.set_ylim(0.6, 2.6)
+        style(ax, title, "AEE, MVSEC dt=1 (px)")
+        style(axes[r, 1], "training loss (UZH-FPV)", "CMax loss")
+        axes[r, 1].legend(fontsize=8, frameon=False, loc="upper right")
+        style(axes[r, 2], "validation loss (outdoor_day2)", "CMax loss")
+        for c in range(3):
+            axes[r, c].set_xlabel("epoch" + (" (log scale)" if c == 0 else ""), fontsize=9, color=MUTED)
+    fig.text(0.01, 0.003, "Left: checkpoints at the end of an epoch, mean of indoor_flying1–3 and outdoor_day1 "
+             "(tables use the weights with the lowest training loss). Right: faint per epoch, bold 9-epoch mean. "
+             "One seed.", fontsize=8, color=MUTED)
+    fig.tight_layout(rect=(0, 0.015, 1, 1))
+    fig.savefig(os.path.join(out, "fig_compare.png"), dpi=170)
 
 
 if __name__ == "__main__":
