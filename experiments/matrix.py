@@ -331,6 +331,9 @@ def build():
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.
     evals["eval_mvsec_dt1"] = eval_config("${EVFLOW_DATA}/MVSEC/", "gtflow_dt1", 1, 15000, ["AEE"], [256, 256], 128)
     evals["eval_mvsec_dt4"] = eval_config("${EVFLOW_DATA}/MVSEC/", "gtflow_dt4", 0.25, 15000, ["AEE"], [256, 256], 128)
+    # validation AEE: a segment of outdoor_day2 (MVSEC training sequence) with ground truth, cut by
+    # tools/trim_h5.py into ${EVFLOW_DATA}/OD2/ (suite OD2_dt1, never the test sequences)
+    evals["eval_od2_dt1"] = eval_config("${EVFLOW_DATA}/OD2/", "gtflow_dt1", 1, 15000, ["AEE"], [256, 256], 128)
 
     # datasets without ground truth, as in the paper (configs/eval_ECD.yml, configs/eval_HQF.yml)
     for name in ["ECD", "HQF"]:

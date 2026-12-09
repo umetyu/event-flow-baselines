@@ -6,7 +6,7 @@ Evaluates trained (or pretrained) runs on one or more evaluation suites by calli
     python experiments/evaluate.py --suites mvsec_dt1 --runs LIFFireNet  # run id or run name
     python experiments/evaluate.py --suites mvsec_dt1 mvsec_dt4 --models core   # the six core models only
 
-Suites: mvsec_dt1, mvsec_dt4 (AEE, as in the paper), ecd, hqf (FWL/RSAT, as in the paper),
+Suites: mvsec_dt1, mvsec_dt4 (AEE, as in the paper), od2_dt1 (validation AEE on an outdoor_day2 segment), ecd, hqf (FWL/RSAT, as in the paper),
         affine (FWL/RSAT on AffineObjects, not in the paper).
 EVFLOW_EVAL_STRIDE=n scores only every n-th ground-truth map (reported as a separate suite).
 EVFLOW_FLOW_DT_REF=s rescales the output by dt_input / s (time-surface diagnostic, separate suite).
@@ -33,7 +33,8 @@ def checkpoint_relpath(checkpoint=None):
 
     return os.path.join("model", "data", "model.pth") if not checkpoint else os.path.join("checkpoints", checkpoint + ".pth")
 
-FIXED = {"mvsec_dt1": "eval_mvsec_dt1", "mvsec_dt4": "eval_mvsec_dt4", "ecd": "eval_ecd", "hqf": "eval_hqf"}
+FIXED = {"mvsec_dt1": "eval_mvsec_dt1", "mvsec_dt4": "eval_mvsec_dt4", "od2_dt1": "eval_od2_dt1", "ecd": "eval_ecd",
+         "hqf": "eval_hqf"}
 
 
 def suite_config(suite, run):
