@@ -317,6 +317,15 @@ def build():
             config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
             config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
             train["s7_evflownet-{}{}-aff{}_w1000_seed0".format(kind, "-vel" if vel else "", k)] = config
+    # more motions (K = 8, masks) and a quadratic motion model without masks (K = 1, 12 parameters), voxel input
+    for head, k, tag in [("affine", 8, "aff8"), ("quadratic", 1, "quad1")]:
+        config = train_config("evflownet-cnt", 1000, 0, "step7")
+        step6_input(config, "voxel5")
+        config["model"].update(flow_head=head, affine_k=k)
+        config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+        config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+        config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+        train["s7_evflownet-voxel5-{}_w1000_seed0".format(tag)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

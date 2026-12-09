@@ -28,19 +28,23 @@ from .unet import (
 
 class AffineFlowHead(torch.nn.Module):
     """
-    Parametric flow in the spirit of EV-LayerSegNet (Farah et al., CVPRW 2025): K affine motions per sample,
+    Parametric flow in the spirit of EV-LayerSegNet (Farah et al., CVPRW 2025): K parametric motions per sample,
     predicted from the pooled bottleneck features, blended per pixel by K soft masks (softmax of the K
-    channels the UNet predicts at every resolution). K = 1 is a single global affine flow (no mask).
+    channels the UNet predicts at every resolution). K = 1 is a single global motion (no mask).
 
-        flow(x, y) = sum_k mask_k(x, y) * A_k [x, y, 1]^T,  x, y in [-1, 1] over the (padded) input
+        affine:     flow(x, y) = sum_k mask_k(x, y) * A_k [x, y, 1]^T                   (6 parameters per motion)
+        quadratic:  flow(x, y) = sum_k mask_k(x, y) * A_k [x, y, 1, x^2, xy, y^2]^T     (12 parameters per motion)
 
-    Like the dense head, the output is in the network's normalized flow units (the loss scales it).
+    with x, y in [-1, 1] over the (padded) input. Quadratic motions cover a plane seen under a small camera motion
+    and camera rotation exactly; affine motions only approximate them. Like the dense head, the output is in the
+    network's normalized flow units (the loss scales it).
     """
 
-    def __init__(self, in_channels, num_motions):
+    def __init__(self, in_channels, num_motions, quadratic=False):
         super().__init__()
         self.num_motions = num_motions
-        self.fc = torch.nn.Linear(in_channels, 6 * num_motions)
+        self.num_basis = 6 if quadratic else 3
+        self.fc = torch.nn.Linear(in_channels, 2 * self.num_basis * num_motions)
         torch.nn.init.zeros_(self.fc.weight)  # starts at zero flow, like a tanh head near 0
         torch.nn.init.zeros_(self.fc.bias)
 
@@ -48,18 +52,20 @@ class AffineFlowHead(torch.nn.Module):
         """
         :param bottleneck: N x C x h x w features after the residual blocks
         :param mask_logits: list of N x K x H_s x W_s mask logits, one per resolution
-        :return: list of N x 2 x H_s x W_s flows, list of N x K x H_s x W_s masks, N x K x 2 x 3 parameters
+        :return: list of N x 2 x H_s x W_s flows, list of N x K x H_s x W_s masks, N x K x 2 x B parameters
         """
 
-        params = torch.tanh(self.fc(bottleneck.mean(dim=(2, 3)))).view(-1, self.num_motions, 2, 3)
+        params = torch.tanh(self.fc(bottleneck.mean(dim=(2, 3)))).view(-1, self.num_motions, 2, self.num_basis)
         flows, masks = [], []
         for logits in mask_logits:
             n, _, h, w = logits.shape
-            ys = torch.linspace(-1, 1, h, device=logits.device, dtype=logits.dtype).view(1, 1, h, 1)
-            xs = torch.linspace(-1, 1, w, device=logits.device, dtype=logits.dtype).view(1, 1, 1, w)
+            ys = torch.linspace(-1, 1, h, device=logits.device, dtype=logits.dtype).view(1, 1, 1, h, 1)
+            xs = torch.linspace(-1, 1, w, device=logits.device, dtype=logits.dtype).view(1, 1, 1, 1, w)
+            basis = [xs, ys, torch.ones_like(xs)]
+            if self.num_basis == 6:
+                basis += [xs * xs, xs * ys, ys * ys]
             # N x K x 2 x H x W
-            motion = (params[..., 0, None, None] * xs.unsqueeze(2) + params[..., 1, None, None] * ys.unsqueeze(2)
-                      + params[..., 2, None, None])
+            motion = sum(params[..., b, None, None] * basis[b] for b in range(self.num_basis))
             mask = torch.softmax(logits, dim=1) if self.num_motions > 1 else torch.ones_like(logits)
             flows.append((mask.unsqueeze(2) * motion).sum(dim=1))
             masks.append(mask)
@@ -67,13 +73,14 @@ class AffineFlowHead(torch.nn.Module):
 
 
 def pop_flow_head(unet_kwargs, net_kwargs):
-    """Reads flow_head ("dense" or "affine") and affine_k; for "affine" the UNet predicts K mask logits."""
+    """Reads flow_head ("dense", "affine" or "quadratic") and affine_k (number of motions K); for the parametric
+    heads the UNet predicts K mask logits."""
 
     head = unet_kwargs.pop("flow_head", "dense") or "dense"
     num_motions = int(unet_kwargs.pop("affine_k", 1) or 1)
-    if head not in ("dense", "affine"):
-        raise ValueError("flow_head must be dense or affine, got " + str(head))
-    if head == "affine":
+    if head not in ("dense", "affine", "quadratic"):
+        raise ValueError("flow_head must be dense, affine or quadratic, got " + str(head))
+    if head != "dense":
         net_kwargs["num_output_channels"] = num_motions
         net_kwargs["final_activation"] = None
     return head, num_motions
@@ -389,7 +396,11 @@ class EVFlowNet(BaseModel):
         unet_kwargs.pop("spiking_neuron", None)
 
         self.multires_unet = MultiResUNet(unet_kwargs)
-        self.affine = AffineFlowHead(self.multires_unet.max_num_channels, num_motions) if self.flow_head == "affine" else None
+        self.affine = (
+            AffineFlowHead(self.multires_unet.max_num_channels, num_motions, self.flow_head == "quadratic")
+            if self.flow_head != "dense"
+            else None
+        )
 
     def detach_states(self):
         pass
@@ -541,7 +552,9 @@ class RecEVFlowNet(BaseModel):
 
         self.multires_unetrec = self.unet_type(unet_kwargs)
         self.affine = (
-            AffineFlowHead(self.multires_unetrec.max_num_channels, num_motions) if self.flow_head == "affine" else None
+            AffineFlowHead(self.multires_unetrec.max_num_channels, num_motions, self.flow_head == "quadratic")
+            if self.flow_head != "dense"
+            else None
         )
 
     @property
