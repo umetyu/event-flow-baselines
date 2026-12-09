@@ -317,8 +317,8 @@ def build():
             config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
             config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
             train["s7_evflownet-{}{}-aff{}_w1000_seed0".format(kind, "-vel" if vel else "", k)] = config
-    # more motions (K = 8, masks) and a quadratic motion model without masks (K = 1, 12 parameters), voxel input
-    for head, k, tag in [("affine", 8, "aff8"), ("quadratic", 1, "quad1")]:
+    # more motions (K = 8, masks) and a quadratic motion model (12 parameters) without (K = 1) and with masks (K = 8)
+    for head, k, tag in [("affine", 8, "aff8"), ("quadratic", 1, "quad1"), ("quadratic", 8, "quad8")]:
         config = train_config("evflownet-cnt", 1000, 0, "step7")
         step6_input(config, "voxel5")
         config["model"].update(flow_head=head, affine_k=k)
