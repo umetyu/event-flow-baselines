@@ -302,6 +302,15 @@ def build():
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s6_evflownet-{}-vel_w1000_seed0".format(kind)] = config
+    # the time surface reset at each window (tau = 20 ms) with the velocity output: with s6_evflownet-tsw20(-vel)
+    # and s6_evflownet-tsv20, a 2 x 2 of carry-over (yes / no) x output (displacement / velocity)
+    config = train_config(STEP6_NETS["evflownet"], 1000, 0, "step6")
+    step6_input(config, "tsv20")
+    config["model"]["flow_dt_ref"] = STEP6_FLOW_DT_REF
+    config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
+    config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
+    config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+    train["s6_evflownet-tsv20-vel_w1000_seed0"] = config
     # ConvGRU with one tau (80 ms, its best with the displacement output) and the velocity output: separates the
     # effect of the velocity output from that of the three taus in s6_gru-evflownet-tsm-vel
     config = train_config(STEP6_NETS["gru-evflownet"], 1000, 0, "step6")
