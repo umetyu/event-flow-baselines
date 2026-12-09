@@ -278,8 +278,8 @@ def build():
         train["s6_evflownet-tsw{}-vel_w1000_seed0".format(tau)] = config
 
     # Step 6d: the three taus together as input channels (tau = 5, 20, 80 ms, kept across windows):
-    # with the velocity output, EV-FlowNet and ConvGRU (lr 5e-5)
-    for net, vel in [("evflownet", True), ("gru-evflownet", True)]:
+    # EV-FlowNet with the velocity output; ConvGRU (lr 5e-5) with the displacement and the velocity output
+    for net, vel in [("evflownet", True), ("gru-evflownet", False), ("gru-evflownet", True)]:
         config = train_config(STEP6_NETS[net], 1000, 0, "step6")
         step6_input(config, "tsm")
         if vel:
