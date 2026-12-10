@@ -64,7 +64,20 @@ def main():
     parser.add_argument("--flow", default=None, help="*_gt_flow_dist.npz to add the ground truth of the segment")
     args = parser.parse_args()
 
+    if args.flow and not os.path.isfile(args.flow):
+        raise SystemExit("no such file: " + args.flow)
     os.makedirs(os.path.dirname(os.path.abspath(args.dst)), exist_ok=True)
+    try:
+        trim(args)
+    except BaseException:
+        if os.path.exists(args.dst + ".tmp"):
+            os.remove(args.dst + ".tmp")  # no half-written segment left in the home quota
+        raise
+    os.replace(args.dst + ".tmp", args.dst)
+    print("Written: " + args.dst)
+
+
+def trim(args):
     with h5py.File(args.src, "r") as src, h5py.File(args.dst + ".tmp", "w") as dst:
         ts = src["events/ts"]
         t_from = float(src.attrs["t0"]) + args.start
@@ -117,8 +130,6 @@ def main():
                 os.path.basename(args.flow), len(mags), np.mean(mags) if mags else 0.0))
         elif "flow_dt1" not in src and "flow_dt4" not in src:
             print("WARNING: no ground-truth flow in the source file (add it with --flow)")
-    os.replace(args.dst + ".tmp", args.dst)
-    print("Written: " + args.dst)
 
 
 if __name__ == "__main__":
