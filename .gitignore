@@ -15,3 +15,4 @@ third_party/
 results_diag/
 results_dump/
 figures/
+.collect.lock

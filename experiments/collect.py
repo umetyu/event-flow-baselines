@@ -10,6 +10,7 @@ deviation over seeds for every configuration). Lower is better for AEE and RSAT,
 """
 
 import argparse
+import fcntl
 import csv
 import glob
 import os
@@ -93,11 +94,17 @@ def main():
     parser.add_argument("--keep_from", nargs="*", default=[],
                         help="older runs.csv files whose evaluation rows are kept where the results folders lack them")
     args = parser.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    # evaluation jobs run collect at the same time: one at a time, since each rewrites runs.csv from the last one
+    with open(os.path.join(args.out, ".collect.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        collect(args)
 
+
+def collect(args):
     runs = select_runs(list_runs(args.path_mlflow), args.runs, args.models)
     if not runs:
         raise SystemExit("No runs match {} (models: {}) in {}".format(args.runs, args.models or "all", args.path_mlflow))
-    os.makedirs(args.out, exist_ok=True)
 
     # evaluation rows already in runs.csv are kept for runs whose results folder is missing (e.g. deleted):
     # the table is rebuilt from the folders on every evaluation job and must not lose those numbers
@@ -151,10 +158,12 @@ def main():
             # one number per run (mean over sequences), then statistics over seeds
             groups.setdefault((group, suite, metric), []).append(statistics.mean(values))
 
-    with open(os.path.join(args.out, "runs.csv"), "w", newline="") as fid:
+    path = os.path.join(args.out, "runs.csv")
+    with open(path + ".tmp", "w", newline="") as fid:
         writer = csv.writer(fid)
         writer.writerow(["experiment", "run", "run_id", "model", "input", "window", "suite", "metric", "sequence", "value"])
         writer.writerows(table)
+    os.replace(path + ".tmp", path)  # never a half-written runs.csv
 
     # per-epoch checkpoints are only in runs.csv (experiments/plot_ckpt_aee.py), not in the table
     # diagnostics (diag_*) only in runs.csv (experiments/diagnose.py)
@@ -201,8 +210,10 @@ def main():
             lines += ["Rows marked `*` are literature values of networks trained on MVSEC; they are shown for "
                       "orientation and are not expected to match a network trained here."]
 
-    with open(os.path.join(args.out, "summary.md"), "w") as fid:
+    path = os.path.join(args.out, "summary.md")
+    with open(path + ".tmp", "w") as fid:
         fid.write("\n".join(lines) + "\n")
+    os.replace(path + ".tmp", path)
     print("\n".join(lines))
     if kept:
         print("\nRows kept from earlier runs.csv (no fresh result for those suites): " + " ".join(kept))
