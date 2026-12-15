@@ -35,7 +35,7 @@ from models.model import (
 )
 from models.optimization import CMaxOptimizer, ExternalCMax
 from utils.iwe import compute_pol_iwe
-from utils.utils import load_model, create_model_dir, get_run_params, resolve_tracking_uri, velocity_to_window
+from utils.utils import load_model, create_model_dir, get_run_params, resolve_tracking_uri, model_input, velocity_to_window
 from utils.mlflow import log_config, log_results
 from utils.visualization import Visualization, vis_activity
 
@@ -220,7 +220,7 @@ def test(args, config_parser):
                         )
                 else:
                     x = model(
-                        inputs["event_voxel"].to(device),
+                        model_input(inputs, config["model"], device),
                         inputs["event_cnt"].to(device),
                         log=config["vis"]["activity"],
                     )

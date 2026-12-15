@@ -346,6 +346,15 @@ def build():
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s7_evflownet-voxel5-{}_w1000_seed0".format(tag)] = config
 
+    # Give the two step 6 models the time span missing from their input. Keep output units unchanged.
+    for condition in ("voxel5-vel", "tsw20"):
+        base = "evflownet-{}_w1000_seed0".format(condition)
+        config = copy.deepcopy(train["s6_" + base])
+        config["experiment"] = "step8"
+        config["model"]["input_dt_ref"] = STEP6_FLOW_DT_REF
+        config["loader"]["n_epochs"] = 200
+        train["s8_evflownet-{}-dt_w1000_seed0".format(condition)] = config
+
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.
     evals["eval_mvsec_dt1"] = eval_config("${EVFLOW_DATA}/MVSEC/", "gtflow_dt1", 1, 15000, ["AEE"], [256, 256], 128)

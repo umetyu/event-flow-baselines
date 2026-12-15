@@ -37,7 +37,7 @@ from models.model import (
     XLIFRecEVFlowNet,
 )
 from utils.gradients import get_grads
-from utils.utils import load_model, resolve_tracking_uri, save_csv, save_diff, save_model, velocity_to_window
+from utils.utils import load_model, resolve_tracking_uri, save_csv, save_diff, save_model, model_input, velocity_to_window
 from utils.visualization import Visualization
 
 
@@ -117,7 +117,7 @@ def validate(model, config_val, device):
                 if data.seq_num >= len(data.files):
                     done = True
                     break
-                x = model(inputs["event_voxel"].to(device), inputs["event_cnt"].to(device))
+                x = model(model_input(inputs, config_val["model"], device), inputs["event_cnt"].to(device))
                 x = velocity_to_window(x, inputs, config_val["model"].get("flow_dt_ref", 0), device)
                 loss_function.event_flow_association(
                     x["flow"],
@@ -462,7 +462,7 @@ def train(args, config_parser):
                 ts_stats = update_ts_stats(ts_stats, inputs, config)
 
             # forward pass
-            x = model(inputs["event_voxel"].to(device), inputs["event_cnt"].to(device))
+            x = model(model_input(inputs, config["model"], device), inputs["event_cnt"].to(device))
             x = velocity_to_window(x, inputs, config["model"].get("flow_dt_ref", 0), device)
 
             # event flow association

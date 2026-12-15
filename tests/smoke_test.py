@@ -37,6 +37,8 @@ DEFAULT_MODELS = [
     "EVFlowNet:tsnorm:2",
     "EVFlowNet:tsrel:2",
     "EVFlowNet:tsvel:2",
+    "EVFlowNet:voxelveldt:5",
+    "EVFlowNet:tsdt:2",
     "RecEVFlowNet:tswin:2",
     "EVFlowNet:voxelaff1:5",
     "EVFlowNet:voxelaff2:5",
@@ -104,7 +106,12 @@ def train_config(data_dir, name, encoding, num_bins):
         config["model"].update(flow_head=head, affine_k=int(k))
         if encoding == "voxel":
             config["model"]["encoding"] = "voxel"
-    if encoding == "tsnorm":  # no decay, within the window (step 6)
+    if encoding == "voxelveldt":
+        config["model"].update(encoding="voxel", input_dt_ref=0.01437, flow_dt_ref=0.01437)
+    elif encoding == "tsdt":
+        config["model"].update(encoding="ts", ts_mode="exp", ts_memory=True, ts_split_polarity=True,
+                               ts_taus=[0.02], input_dt_ref=0.01437)
+    elif encoding == "tsnorm":  # no decay, within the window (step 6)
         config["model"].update(encoding="ts", ts_mode="norm", ts_memory=False, ts_split_polarity=True)
     elif encoding == "tsvel":  # classic time surface (memory), velocity output (step 6c)
         config["model"].update(encoding="ts", ts_mode="exp", ts_memory=True, ts_split_polarity=True, ts_taus=[0.02],

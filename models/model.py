@@ -395,6 +395,11 @@ class EVFlowNet(BaseModel):
         unet_kwargs.pop("norm_input", None)
         unet_kwargs.pop("spiking_neuron", None)
 
+        # Only the first convolution gets an extra channel. Keep the voxel/TS bin count unchanged.
+        if unet_kwargs.pop("input_dt_ref", None) is not None:
+            if self.encoding not in ("voxel", "ts") or self.norm_input:
+                raise ValueError("Duration input requires voxel or TS with norm_input=False")
+            unet_kwargs["num_bins"] += 1
         self.multires_unet = MultiResUNet(unet_kwargs)
         self.affine = (
             AffineFlowHead(self.multires_unet.max_num_channels, num_motions, self.flow_head == "quadratic")

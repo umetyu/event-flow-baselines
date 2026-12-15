@@ -180,6 +180,18 @@ def save_diff(fname="git_diff.txt"):
     os.system(f"git diff > {path}")
 
 
+def model_input(inputs, model_config, device):
+    """Append the observed event span in reference windows, independently of the output units."""
+    events = inputs["event_voxel"].to(device)
+    ref = model_config.get("input_dt_ref")
+    if ref is None:
+        return events
+    if ref <= 0:
+        raise ValueError("input_dt_ref must be positive (seconds)")
+    duration = inputs["dt_input"].to(events).reshape(events.shape[0], 1, 1, 1) / ref
+    return torch.cat((events, duration.expand_as(events[:, :1])), dim=1)
+
+
 def velocity_to_window(x, inputs, dt_ref, device):
     """
     Velocity output (model.flow_dt_ref > 0): the network predicts a velocity in pixels per dt_ref seconds;
