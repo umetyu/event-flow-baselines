@@ -375,6 +375,12 @@ def build():
         monitor_aee(config)
         train["s8_evflownet-{}-dt_w1000_seed0".format(condition)] = config
 
+    # Step 9: same backbone, seed and reset multi-tau inputs as the displacement baseline.
+    config = copy.deepcopy(train["s6_evflownet-tsvm_w1000_seed0"])
+    config["experiment"] = "step9"
+    config["model"]["hebbian"] = {"rate": 0.01, "mix": 0.25}
+    train["s9_evflownet-tsvm-hebb_w1000_seed0"] = config
+
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.
     evals["eval_mvsec_dt1"] = eval_config("${EVFLOW_DATA}/MVSEC/", "gtflow_dt1", 1, 15000, ["AEE"], [256, 256], 128)

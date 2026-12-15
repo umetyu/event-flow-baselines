@@ -5,6 +5,7 @@ Adapted from UZH-RPG https://github.com/uzh-rpg/rpg_e2vid
 import torch
 
 from .base import BaseModel
+from .hebbian import HebbianTS
 from .model_util import copy_states, CropParameters
 from .spiking_submodules import (
     ConvALIF,
@@ -381,6 +382,16 @@ class EVFlowNet(BaseModel):
         self.num_encoders = EVFlowNet_kwargs["num_encoders"]
         self.flow_head, num_motions = pop_flow_head(unet_kwargs, EVFlowNet_kwargs)
 
+        hebbian = unet_kwargs.pop("hebbian", None)
+        self.hebbian = None
+        if hebbian is not None:
+            taus = unet_kwargs.get("ts_taus", [])
+            if (self.encoding != "ts" or not unet_kwargs.get("ts_split_polarity")
+                    or unet_kwargs.get("ts_memory", True) or unet_kwargs.get("ts_mode") != "exp"
+                    or self.num_bins != 2 * len(taus) or self.norm_input or "input_dt_ref" in unet_kwargs):
+                raise ValueError("HebbianTS requires unnormalized, polarity-split reset exponential TS")
+            self.hebbian = HebbianTS(len(taus), **hebbian)
+
         unet_kwargs.update(EVFlowNet_kwargs)
         unet_kwargs.pop("name", None)
         unet_kwargs.pop("eval", None)
@@ -432,6 +443,9 @@ class EVFlowNet(BaseModel):
         else:
             print("Model error: Incorrect input encoding.")
             raise AttributeError
+
+        if self.hebbian is not None:
+            x = self.hebbian(x)
 
         # normalize input
         if self.norm_input:

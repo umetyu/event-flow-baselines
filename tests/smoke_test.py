@@ -40,6 +40,7 @@ DEFAULT_MODELS = [
     "EVFlowNet:tsvel:2",
     "EVFlowNet:voxelveldt:5",
     "EVFlowNet:tsdt:2",
+    "EVFlowNet:tshebb:6",
     "RecEVFlowNet:tswin:2",
     "EVFlowNet:voxelaff1:5",
     "EVFlowNet:voxelaff2:5",
@@ -109,6 +110,9 @@ def train_config(data_dir, name, encoding, num_bins):
             config["model"]["encoding"] = "voxel"
     if encoding == "voxelveldt":
         config["model"].update(encoding="voxel", input_dt_ref=0.01437, flow_dt_ref=0.01437)
+    elif encoding == "tshebb":
+        config["model"].update(encoding="ts", ts_mode="exp", ts_memory=False, ts_split_polarity=True,
+                               ts_taus=[0.005, 0.02, 0.08], hebbian={"rate": 0.01, "mix": 0.25})
     elif encoding == "tsdt":
         config["model"].update(encoding="ts", ts_mode="exp", ts_memory=True, ts_split_polarity=True,
                                ts_taus=[0.02], input_dt_ref=0.01437)
@@ -222,6 +226,8 @@ def main():
             ckpt = find_model_file(runid)
             assert ckpt is not None, "no checkpoint written"
             state = torch.load(ckpt, map_location="cpu", weights_only=True)
+            if encoding == "tshebb":
+                assert state["hebbian.weight"].abs().sum() > 0, "no Hebbian updates"
             assert all(torch.isfinite(v).all() for v in state.values() if v.is_floating_point()), "non-finite weights"
 
             # evaluation with and without ground truth
