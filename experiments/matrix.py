@@ -380,6 +380,10 @@ def build():
     config["experiment"] = "step9"
     config["model"]["hebbian"] = {"rate": 0.01, "mix": 0.25}
     train["s9_evflownet-tsvm-hebb_w1000_seed0"] = config
+    for mode in ("temporal", "spatial"):
+        variant = copy.deepcopy(config)
+        variant["model"]["hebbian"]["mode"] = mode
+        train[f"s9_evflownet-tsvm-hebb-{mode}_w1000_seed0"] = variant
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

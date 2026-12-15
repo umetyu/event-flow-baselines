@@ -23,7 +23,9 @@ MVSECのテストは、従来のチェックポイントと同じepoch 0、1、2
 | Reset TS 20 ms | 200 | s6_evflownet-tsv20_w1000_seed0 |
 | Reset TS 80 ms | 200 | s6_evflownet-tsv80_w1000_seed0 |
 | Reset TS 5/20/80 ms | 200 | s6_evflownet-tsvm_w1000_seed0 |
-| Reset TS 5/20/80 ms＋Hebbian | 200 | s9_evflownet-tsvm-hebb_w1000_seed0 |
+| Reset TS 5/20/80 ms＋Temporal Hebbian | 200 | s9_evflownet-tsvm-hebb-temporal_w1000_seed0 |
+| Reset TS 5/20/80 ms＋Spatial Hebbian | 200 | s9_evflownet-tsvm-hebb-spatial_w1000_seed0 |
+| Reset TS 5/20/80 ms＋Spatiotemporal Hebbian | 200 | s9_evflownet-tsvm-hebb_w1000_seed0 |
 | Voxel＋窓長、速度出力 | 200 | s8_evflownet-voxel5-vel-dt_w1000_seed0 |
 | 持ち越しTS 20 ms＋窓長、変位出力 | 200 | s8_evflownet-tsw20-dt_w1000_seed0 |
 
@@ -35,11 +37,19 @@ Izarの学習ジョブはMLflowに記録し、各epoch終了時に実験名ご�
 
 [実験設定](../configs/exp/s9_evflownet-tsvm-hebb_w1000_seed0.yml) は [Reset Multi-τ TS](../configs/exp/s6_evflownet-tsvm_w1000_seed0.yml) と同じEV-FlowNet、変位出力、seed 0を使います。τは5、20、80 msに固定します。[HebbianTS](../models/hebbian.py) を入力直後に挿入し、出力も6チャンネルのままにします。
 
-- 画素ごとに、周囲8画素のうち同じ極性で異なるτの値を参照します。2つの極性は結合重みを共有しますが、正負の入力値は混ぜません。
-- 学習時は入力と出力の積をバッチと空間について合計し、両者のノルムで割ります。各出力への結合の総和が1になるように正規化して、更新率0.01の指数移動平均で重みを更新します。共活動がない場合はその行を維持します。
-- 初期の結合は0で、初回は入力がそのまま通ります。近傍からの寄与は最大25%です。更新した重みは次のバッチから使い、モデルとともに保存します。検証・テストでは固定します。
+結合先だけを変え、同じ窓の中で比較します。Temporalは同じ画素の異なる減衰時定数を参照します。過去の窓は参照しません。
 
-この比較では層全体の効果を測ります。近傍を混ぜる効果と、結合を学習する効果の分離には、固定結合の対照実験が必要です。
+| 条件 | 参照する画素 | 参照するτ | 出力のτごとの結合数 |
+|---|---|---|---:|
+| [① Temporal](../configs/exp/s9_evflownet-tsvm-hebb-temporal_w1000_seed0.yml) | 同じ画素 | 他の2種類 | 2 |
+| [② Spatial](../configs/exp/s9_evflownet-tsvm-hebb-spatial_w1000_seed0.yml) | 周囲8画素 | 同じτ | 8 |
+| [③ Spatiotemporal](../configs/exp/s9_evflownet-tsvm-hebb_w1000_seed0.yml) | 周囲8画素 | 他の2種類 | 16 |
+
+- 2つの極性は結合重みを共有しますが、正負の入力値は混ぜません。
+- 学習時は入力と出力の積をバッチと空間について合計し、両者のノルムで割ります。各出力への結合の総和が1になるように正規化して、更新率0.01の指数移動平均で重みを更新します。共活動がない場合はその行を維持します。
+- 初期の結合は0で、初回は入力がそのまま通ります。結合先からの寄与は最大25%です。更新した重みは次のバッチから使い、モデルとともに保存します。検証・テストでは固定します。
+
+この比較では層全体の効果を測ります。入力を混ぜる効果と、結合を学習する効果の分離には、固定結合の対照実験が必要です。
 
 ## 過去の評価
 

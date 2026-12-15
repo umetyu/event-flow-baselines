@@ -5,14 +5,14 @@ import torch.nn.functional as F
 
 
 class HebbianTS(torch.nn.Module):
-    """Same-polarity, cross-scale connections from the eight spatial neighbours.
+    """Same-polarity connections within or across time scales and pixel locations.
 
     The two polarities share weights but never exchange activations. Read the
     previous weights, then update them from this training batch. No gradients
     or test-time adaptation. Only the learned filters persist across windows.
     """
 
-    def __init__(self, scales, rate, mix):
+    def __init__(self, scales, rate, mix, mode="spatiotemporal"):
         super().__init__()
         if scales < 2 or not 0 < rate <= 1 or not 0 < mix <= 1:
             raise ValueError("Need two or more scales and rate, mix in (0, 1]")
@@ -20,8 +20,17 @@ class HebbianTS(torch.nn.Module):
         self.mix = mix
         self.scales = scales
         self.register_buffer("weight", torch.zeros(scales, scales, 3, 3))
-        allowed = (~torch.eye(scales, dtype=torch.bool))[:, :, None, None].expand_as(self.weight).clone()
-        allowed[:, :, 1, 1] = False
+        same_tau = torch.eye(scales, dtype=torch.bool)[:, :, None, None]
+        center = torch.zeros(3, 3, dtype=torch.bool)
+        center[1, 1] = True
+        if mode == "temporal":
+            allowed = ~same_tau & center
+        elif mode == "spatial":
+            allowed = same_tau & ~center
+        elif mode == "spatiotemporal":
+            allowed = ~same_tau & ~center
+        else:
+            raise ValueError(f"Unknown HebbianTS mode: {mode}")
         self.register_buffer("allowed", allowed, persistent=False)
 
     @torch.no_grad()

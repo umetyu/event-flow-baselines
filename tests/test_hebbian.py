@@ -28,6 +28,32 @@ class TestHebbianTS(unittest.TestCase):
         self.assertEqual(y[:, :3].count_nonzero().item(), 0)
         torch.testing.assert_close(layer.weight, expected)
 
+    def test_connection_modes(self):
+        train, _ = build()
+        original = train["s9_evflownet-tsvm-hebb_w1000_seed0"]
+        for mode, count, channel, col in (("temporal", 2, 1, 2), ("spatial", 8, 0, 3),
+                                          ("spatiotemporal", 16, 1, 3)):
+            with self.subTest(mode=mode):
+                if mode != "spatiotemporal":
+                    variant = train[f"s9_evflownet-tsvm-hebb-{mode}_w1000_seed0"]
+                    self.assertEqual(variant["model"]["hebbian"].pop("mode"), mode)
+                    self.assertEqual(variant, original)
+                layer = HebbianTS(3, rate=1., mix=0.25, mode=mode)
+                self.assertEqual(layer.allowed.sum((1, 2, 3)).tolist(), [count] * 3)
+                x = torch.ones(1, 6, 5, 5)
+                torch.testing.assert_close(layer(x), x)
+                for i, j, row, column in layer.weight.nonzero().tolist():
+                    self.assertEqual(i == j, mode == "spatial")
+                    self.assertEqual((row, column) == (1, 1), mode == "temporal")
+                self.assertEqual(layer.weight.count_nonzero().item(), 3 * count)
+                probe = torch.zeros_like(x)
+                probe[0, channel, 2, col] = 1
+                output = layer.eval()(probe)
+                self.assertGreater(output[0, 0, 2, 2].item(), 0)
+                self.assertEqual(output[:, 3:].count_nonzero().item(), 0)
+        with self.assertRaises(ValueError):
+            HebbianTS(3, rate=0.01, mix=0.25, mode="unknown")
+
     def test_normalized_update_and_reload(self):
         layer = HebbianTS(3, rate=0.01, mix=0.25)
         self.assertFalse(list(layer.parameters()))
