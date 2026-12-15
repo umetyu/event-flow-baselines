@@ -23,13 +23,20 @@ MVSECのテストは、従来のチェックポイントと同じepoch 0、1、2
 | Reset TS 20 ms | 200 | s6_evflownet-tsv20_w1000_seed0 |
 | Reset TS 80 ms | 200 | s6_evflownet-tsv80_w1000_seed0 |
 | Reset TS 5/20/80 ms | 200 | s6_evflownet-tsvm_w1000_seed0 |
+| ConvGRU Reset TS 5 ms | 200 | s6_gru-evflownet-tsv5-lr5e-05_w1000_seed0 |
+| ConvGRU Reset TS 20 ms | 200 | s6_gru-evflownet-tsv20-lr5e-05_w1000_seed0 |
+| ConvGRU Reset TS 80 ms | 200 | s6_gru-evflownet-tsv80-lr5e-05_w1000_seed0 |
+| ConvGRU Reset TS 5/20/80 ms | 200 | s6_gru-evflownet-tsvm-lr5e-05_w1000_seed0 |
+| EV-FlowNet Reset TS 5 ms、Affine K=1 | 200 | s7_evflownet-tsv5-aff1_w1000_seed0 |
 | Reset TS 5/20/80 ms＋Temporal Hebbian | 200 | s9_evflownet-tsvm-hebb-temporal_w1000_seed0 |
 | Reset TS 5/20/80 ms＋Spatial Hebbian | 200 | s9_evflownet-tsvm-hebb-spatial_w1000_seed0 |
 | Reset TS 5/20/80 ms＋Spatiotemporal Hebbian | 200 | s9_evflownet-tsvm-hebb_w1000_seed0 |
 | Voxel＋窓長、速度出力 | 200 | s8_evflownet-voxel5-vel-dt_w1000_seed0 |
 | 持ち越しTS 20 ms＋窓長、変位出力 | 200 | s8_evflownet-tsw20-dt_w1000_seed0 |
 
-Reset TS 20 msは[最初の100 epoch](metrics/s6_evflownet-tsv20_w1000_seed0.csv)から再開します。検証lossと毎epochのAEEは再開後のepoch 100から記録します。この実験のテストAEEの記録対象はepoch 149、199です。
+ConvGRUは入力のTSを毎窓リセットし、隠れ状態は同一系列内で引き継ぎます。学習率はConvGRUで5×10⁻⁵、通常のEV-FlowNetとAffineで2×10⁻⁴です。Affineは5 msのEV-FlowNetと同じ入力から画像全体に1つのアフィン変位を推定します。
+
+通常のEV-FlowNetのReset TS 20 msは[最初の100 epoch](metrics/s6_evflownet-tsv20_w1000_seed0.csv)から再開します。検証lossと毎epochのAEEは再開後のepoch 100から記録します。この実験のテストAEEの記録対象はepoch 149、199です。
 
 Izarの学習ジョブはMLflowに記録し、各epoch終了時に実験名ごとのCSVを更新します。GitHubには同期した時点の値が表示されます。検証AEEは重みの選択には使いません。
 

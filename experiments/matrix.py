@@ -284,6 +284,15 @@ def build():
         reset["loader"]["n_epochs"] = 200
         train["s6_evflownet-{}_w1000_seed0".format(tag)] = reset
 
+    # Reset the input time surface each window. The ConvGRU state still follows the sequence.
+    for tag in ("tsv5", "tsv20", "tsv80", "tsvm"):
+        for lr in STEP6_GRU_LRS:
+            config = copy.deepcopy(train[f"s6_evflownet-{tag}_w1000_seed0"])
+            config["model"]["name"] = MODELS[STEP6_NETS["gru-evflownet"]][0]
+            config["optimizer"]["lr"] = lr
+            config["loader"]["n_epochs"] = 200
+            train[f"s6_gru-evflownet-{tag}-lr{lr:g}_w1000_seed0"] = config
+
     # Step 6c: EV-FlowNet with the classic time surface (decay, kept across windows) and a velocity output:
     # the network predicts pixels per dt_ref = 14.37 ms (mean training window); the displacement over a
     # window is that times dt_input / dt_ref, in the loss and in the evaluation. Same as tsw5/20/80 otherwise.
@@ -364,6 +373,12 @@ def build():
         config["checkpoints"] = copy.deepcopy(STEP6_CHECKPOINTS)
         config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
         train["s7_evflownet-voxel5-{}_w1000_seed0".format(tag)] = config
+
+    # One global affine displacement with the same input as the dense reset 5 ms baseline.
+    config = copy.deepcopy(train["s6_evflownet-tsv5_w1000_seed0"])
+    config["experiment"] = "step7"
+    config["model"].update(flow_head="affine", affine_k=1)
+    train["s7_evflownet-tsv5-aff1_w1000_seed0"] = config
 
     # Give the two step 6 models the time span missing from their input. Keep output units unchanged.
     for condition in ("voxel5-vel", "tsw20"):
