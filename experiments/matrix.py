@@ -147,6 +147,15 @@ STEP6_CHECKPOINTS = {"epochs": [0, 1, 2, 3, 4, 9, 19, 49], "every": 50}
 STEP6_COLLAPSE = {"factor": 1.5, "epochs": 2}
 
 
+def monitor_aee(config):
+    """Record current weights, independent of best-loss checkpoint selection."""
+    config["epoch_aee"] = {
+        "aee_od2_dt1": "configs/exp/eval_od2_dt1.yml",
+        "aee_mvsec_dt1": "configs/exp/eval_mvsec_dt1.yml",
+    }
+    config["epoch_aee_steps"] = {"aee_mvsec_dt1": STEP6_CHECKPOINTS["epochs"] + [99, 149, 199]}
+
+
 def step6_input(config, kind):
     model = config["model"]
     if kind == "voxel5":
@@ -259,11 +268,21 @@ def build():
                     train["s6_{}-{}-lr{:g}_w1000_seed0".format(net, kind, lr)] = config_lr
 
     # Step 6b: EV-FlowNet with the decayed time surface built from the window only (tau = 20 ms), as a control
-    # for the carry-over; no validation and no intermediate checkpoints
+    # for the carry-over. OD2 monitoring added for the reset sweep (tsv20 from epoch 100 onward).
     config = train_config("evflownet-cnt", 1000, 0, "step6")
     step6_input(config, "tsv20")
+    config["validation_extra"] = {"od2": copy.deepcopy(VALIDATION_OD2)}
     config["collapse"] = copy.deepcopy(STEP6_COLLAPSE)
+    monitor_aee(config)
     train["s6_evflownet-tsv20_w1000_seed0"] = config
+
+    # Reset TS sweep: continue tsv20 to 200 with --resume and --n_epochs 200.
+    # Match its displacement head and training settings for the three new runs.
+    for tag, taus in [("tsv5", [5]), ("tsv80", [80]), ("tsvm", STEP6_TAUS_MS)]:
+        reset = copy.deepcopy(train["s6_evflownet-tsv20_w1000_seed0"])
+        reset["model"].update(num_bins=2 * len(taus), ts_taus=[t / 1000.0 for t in taus])
+        reset["loader"]["n_epochs"] = 200
+        train["s6_evflownet-{}_w1000_seed0".format(tag)] = reset
 
     # Step 6c: EV-FlowNet with the classic time surface (decay, kept across windows) and a velocity output:
     # the network predicts pixels per dt_ref = 14.37 ms (mean training window); the displacement over a
@@ -353,6 +372,7 @@ def build():
         config["experiment"] = "step8"
         config["model"]["input_dt_ref"] = STEP6_FLOW_DT_REF
         config["loader"]["n_epochs"] = 200
+        monitor_aee(config)
         train["s8_evflownet-{}-dt_w1000_seed0".format(condition)] = config
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).

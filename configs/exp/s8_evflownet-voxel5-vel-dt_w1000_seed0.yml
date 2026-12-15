@@ -75,3 +75,19 @@ checkpoints:
 collapse:
   factor: 1.5
   epochs: 2
+epoch_aee:
+  aee_od2_dt1: configs/exp/eval_od2_dt1.yml
+  aee_mvsec_dt1: configs/exp/eval_mvsec_dt1.yml
+epoch_aee_steps:
+  aee_mvsec_dt1:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 9
+  - 19
+  - 49
+  - 99
+  - 149
+  - 199

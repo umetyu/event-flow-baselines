@@ -1,0 +1,37 @@
+# EV-FlowNetの学習曲線
+
+[各実験のCSV](metrics/) では、1行が1 epochです。横軸に `epoch` を使います。番号は0始まりで、200 epoch目は199です。空欄は未測定です。
+
+| 列 | 意味 |
+|---|---|
+| loss | UZH-FPVの学習CMax loss |
+| val_loss_od2 | outdoor_day2の検証用チャンクでのCMax loss |
+| val_loss | 旧実験の検証用チャンクでのCMax loss |
+| epoch_time_s | 検証前に記録した学習時間（秒） |
+| aee_od2_dt1 | outdoor_day2の120秒区間に対する、各epoch終了時の重みの検証AEE（px） |
+| aee_mvsec_dt1 | MVSECテスト4系列のAEEの平均（px）。指定したepochのみ |
+
+MVSECのテストは、従来のチェックポイントと同じepoch 0、1、2、3、4、9、19、49、99、149、199で測ります。OD2の検証AEEは毎epochです。いずれも学習更新や重みの選択には使いません。
+
+## Reset TSと窓長入力の実験
+
+各条件でseedは0です。Reset TSでは1,000イベントごとに履歴を消し、全条件で変位を予測します。
+
+| 実験 | 目標epoch数 | 実験名 |
+|---|---:|---|
+| Reset TS 5 ms | 200 | s6_evflownet-tsv5_w1000_seed0 |
+| Reset TS 20 ms | 200 | s6_evflownet-tsv20_w1000_seed0 |
+| Reset TS 80 ms | 200 | s6_evflownet-tsv80_w1000_seed0 |
+| Reset TS 5/20/80 ms | 200 | s6_evflownet-tsvm_w1000_seed0 |
+| Voxel＋窓長、速度出力 | 200 | s8_evflownet-voxel5-vel-dt_w1000_seed0 |
+| 持ち越しTS 20 ms＋窓長、変位出力 | 200 | s8_evflownet-tsw20-dt_w1000_seed0 |
+
+Reset TS 20 msは[最初の100 epoch](metrics/s6_evflownet-tsv20_w1000_seed0.csv)から再開します。検証lossと毎epochのAEEは再開後のepoch 100から記録します。この実験のテストAEEの記録対象はepoch 149、199です。
+
+Izarの学習ジョブはMLflowに記録し、各epoch終了時に実験名ごとのCSVを更新します。GitHubには同期した時点の値が表示されます。検証AEEは重みの選択には使いません。
+
+## 過去の評価
+
+[保存済みチェックポイントのAEE](checkpoint_aee.csv) は [runs.csv](runs.csv) から抽出しています。過去の実験では重みを保存した一部のepochのみを測定しました。OD2は検証用です。MVSECのテストAEEはindoor_flying1〜3とoutdoor_day1の4系列のAEEを等しく重み付けした平均です。どちらもdt1、単位はpxです。
+
+学習lossが最小の重みによる評価は [summary.md](summary.md) にまとめています。最終epochの値や各epochのAEEとは区別してください。

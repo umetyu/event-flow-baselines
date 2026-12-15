@@ -27,5 +27,9 @@ export EVFLOW_ARCHIVE="${EVFLOW_ARCHIVE:-/scratch/izar/$USER/mlruns_archive}"
 # public code of Shiba et al. (GPL-3.0, not part of this repository): see cluster/setup_shiba.sh
 export EVFLOW_SHIBA_REPO="${EVFLOW_SHIBA_REPO:-$PWD/third_party/event_based_optical_flow}"
 export EVFLOW_SHIBA_SCRATCH="${EVFLOW_SHIBA_SCRATCH:-${TMPDIR:-/tmp}}"
+# Named Slurm training jobs mirror their MLflow history for plotting. Set to empty to disable.
+if [[ -n "${SLURM_JOB_ID:-}" && -n "${CONFIG:-}" ]]; then
+    export EVFLOW_METRICS_DIR="${EVFLOW_METRICS_DIR-$PWD/report_data/metrics}"
+fi
 export MLFLOW_ALLOW_FILE_STORE=true
 export PYTHONUNBUFFERED=1

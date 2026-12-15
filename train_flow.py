@@ -8,11 +8,12 @@ import numpy as np
 
 import mlflow
 import torch
+import yaml
 from torch.optim import *
 
 from configs.parser import YAMLParser
 from dataloader.h5 import H5Loader
-from loss.flow import EventWarping
+from loss.flow import AEE, EventWarping
 from models.model import (
     FireNet,
     RNNFireNet,
@@ -80,13 +81,24 @@ def build_validation_sets(config):
         config_val = build_validation_config(config, val)
         if config_val is not None:
             sets.append(("val_loss_" + name, "val_{}_best".format(name), config_val))
+    # Reuse the evaluation suite including event mask settings, GT timing and flow units.
+    for metric, path in config.get("epoch_aee", {}).items():
+        with open(path) as fid:
+            suite = yaml.safe_load(fid)
+        if (suite["data"]["mode"] != "gtflow_dt1" or suite["data"]["window"] != 1
+                or suite["loader"]["batch_size"] != 1 or suite["metrics"]["name"] != ["AEE"]):
+            raise ValueError("epoch_aee requires a full dt1 window and batch size one")
+        config_val = copy.deepcopy(config)
+        for key, values in suite.items():
+            config_val.setdefault(key, {}).update(values)
+        config_val["data"]["path"] = YAMLParser.expand(config_val["data"]["path"])
+        sets.append((metric, None, config_val))  # monitoring only, never used for weight selection
     return sets
 
 
 def validate(model, config_val, device):
     """
-    Average CMax loss per sample over one pass on the validation sequences, computed exactly as the
-    training loss (window, loss window, regularization) but without gradients. The random number
+    Average CMax loss per sample or dt1 AEE averaged over sequences. The random number
     generators and the recurrent states of the model are restored afterwards, so the validation
     pass does not change the training run.
     """
@@ -103,7 +115,12 @@ def validate(model, config_val, device):
     dataloader = torch.utils.data.DataLoader(
         data, drop_last=True, batch_size=config_val["loader"]["batch_size"], collate_fn=data.custom_collate
     )
-    loss_function = EventWarping(config_val, device)
+    is_aee = config_val["data"]["mode"] == "gtflow_dt1"
+    if is_aee:
+        loss_function = AEE(config_val, device, flow_scaling=config_val["metrics"]["flow_scaling"])
+        by_sequence = [[] for _ in data.files]
+    else:
+        loss_function = EventWarping(config_val, device)
     model.reset_states()
 
     total, samples, done = 0.0, 0, False
@@ -119,6 +136,14 @@ def validate(model, config_val, device):
                     break
                 x = model(model_input(inputs, config_val["model"], device), inputs["event_cnt"].to(device))
                 x = velocity_to_window(x, inputs, config_val["model"].get("flow_dt_ref", 0), device)
+                if is_aee:
+                    # AEE.num_events is infinite: eval_flow scores every valid dt1 interval.
+                    if inputs["dt_gt"].item() > 0 and inputs["dt_input"].item() > 0:
+                        loss_function.event_flow_association(x["flow"], inputs)
+                        aee, _ = loss_function()
+                        by_sequence[data.seq_num].append(aee.item())
+                        loss_function.reset()
+                    continue
                 loss_function.event_flow_association(
                     x["flow"],
                     inputs["event_list"].to(device),
@@ -143,6 +168,10 @@ def validate(model, config_val, device):
     torch.set_rng_state(rng_state[2])
     if cuda_state is not None:
         torch.cuda.set_rng_state_all(cuda_state)
+    if is_aee:
+        if not all(by_sequence):
+            raise ValueError("No valid dt1 sample for at least one sequence")
+        return float(np.mean([np.mean(values) for values in by_sequence]))
     if samples == 0:
         print("WARNING: no validation sample in {} (fewer events than window_loss?)".format(config_val["data"]["path"]))
         return float("nan")
@@ -401,16 +430,30 @@ def train(args, config_parser):
                 mlflow.log_metric("epoch_time_s", epoch_time, step=data.epoch)
                 val_text = ""
                 for metric, ckpt_name, config_val in val_sets:
+                    steps = config.get("epoch_aee_steps", {}).get(metric)
+                    if steps is not None and data.epoch not in steps:
+                        continue
                     t_val = time.time()
                     val_loss = validate(model, config_val, device)
                     mlflow.log_metric(metric, val_loss, step=data.epoch)
                     val_text += " | {} {:.6f} ({:.0f} s)".format(metric, val_loss, time.time() - t_val)
-                    if config.get("checkpoints", None) and val_loss < best_val_loss[metric]:
+                    if ckpt_name and config.get("checkpoints", None) and val_loss < best_val_loss[metric]:
                         # weights of the lowest loss on this validation set
                         with torch.no_grad():
                             save_model(model, ckpt_name)
                         best_val_loss[metric] = val_loss
                         val_text += " (best)"
+                # MLflow remains the source of truth. A failed CSV export must not stop training.
+                csv_dir = os.environ.get("EVFLOW_METRICS_DIR")
+                if csv_dir and args.run_name:
+                    try:
+                        from tools.export_report_data import export_metrics
+
+                        info = mlflow.active_run().info
+                        run_dir = os.path.join(args.path_mlflow, info.experiment_id, info.run_id)
+                        export_metrics(run_dir, args.run_name, csv_dir)
+                    except Exception as exc:
+                        print("WARNING: epoch CSV export failed: {}".format(exc), flush=True)
                 print(
                     "Epoch {:04d} done | loss {:.6f} | {:.0f} s{}".format(
                         data.epoch, train_loss / (data.samples + 1), epoch_time, val_text
@@ -455,6 +498,7 @@ def train(args, config_parser):
                 # finish training loop
                 if data.epoch == config["loader"]["n_epochs"]:
                     end_train = True
+                    break  # loader length is unrelated to the number of sequences per epoch
 
             # input statistics of the time surface channels over the first passes (sanity check of the time
             # constants: a channel that is ~0 or ~1 everywhere carries no information)

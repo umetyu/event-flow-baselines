@@ -12,6 +12,7 @@ Usage: python tests/smoke_test.py [--keep] [--models EVFlowNet:cnt:2 ...]
 """
 
 import argparse
+import csv
 import math
 import os
 import shutil
@@ -193,12 +194,20 @@ def main():
         try:
             # training
             cfg = os.path.join(tmp, "train.yml")
+            train_cfg = train_config(data_dir, name, encoding, int(num_bins))
+            epoch_suite = os.path.join(tmp, "epoch_dt1.yml")
+            with open(epoch_suite, "w") as fid:
+                yaml.safe_dump(eval_config(data_dir, "gtflow_dt1"), fid)
+            train_cfg["epoch_aee"] = {"aee_od2_dt1": epoch_suite}
             with open(cfg, "w") as fid:
-                yaml.safe_dump(train_config(data_dir, name, encoding, int(num_bins)), fid)
+                yaml.safe_dump(train_cfg, fid)
             out = run(
                 [sys.executable, "train_flow.py", "--config", cfg, "--path_mlflow", path_mlflow, "--run_name", entry],
-                ROOT,
+                ROOT, env=dict(os.environ, EVFLOW_METRICS_DIR=tmp),
             )
+            with open(os.path.join(tmp, entry + ".csv")) as fid:
+                rows = list(csv.DictReader(fid))
+            assert [row["epoch"] for row in rows] == ["0"], "expected exactly one epoch"
             runid = [line for line in out.splitlines() if line.startswith("MLflow run ID:")][0].split()[-1]
             epoch = [line for line in out.splitlines() if line.startswith("Epoch 0000 done")]
             assert len(epoch) == 1, "training did not finish its epoch"
@@ -243,6 +252,9 @@ def main():
                 check_finite(metrics, entry + "/" + mode)
                 results[mode] = {k: sum(float(v) for v in d.values()) / len(d) for k, d in metrics.items()}
 
+            # Epoch 0 is the only saved model, so the independent evaluator must agree.
+            assert math.isclose(float(rows[0]["aee_od2_dt1"]), results["gtflow_dt1"]["AEE"],
+                                rel_tol=1e-5, abs_tol=1e-5), "in-training AEE differs from eval_flow"
             print(
                 "OK   {:28s} loss {:.4f} | AEE dt1 {:.2f} dt4 {:.2f} | FWL {:.3f} RSAT {:.3f}".format(
                     entry,
