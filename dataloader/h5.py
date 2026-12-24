@@ -12,6 +12,45 @@ from .utils import ProgressBar
 from .encodings import binary_search_array
 
 
+def sum_surfaces(xs, ys, ts_raw, ps, resolution, taus, steps=1):
+    """Each event contributes once per cumulative prefix. Raw time in seconds, reset per call."""
+    h,w = resolution
+    size = h*w
+    ids = (ps.numpy() <= 0).astype(np.int64)*size + ys.numpy().astype(np.int64)*w + xs.numpy().astype(np.int64)
+    out = np.zeros((steps,2,len(taus),size),dtype=np.float32)
+    times = np.asarray(ts_raw,dtype=np.float64)
+    for k in range(steps):
+        end = len(times)*(k+1)//steps
+        if not end:
+            continue
+        idx = ids[:end]
+        age = times[end-1] - times[:end]
+        for j,tau in enumerate(taus):
+            # Repeated events at the same pixel and polarity are additive.
+            np.add.at(out[k,:,j,:], (idx//size,idx%size), np.exp(-age/tau).astype(np.float32))
+    return torch.from_numpy(out.reshape(steps,2*len(taus),h,w))
+
+
+def prefix_surfaces(xs, ys, ts_raw, ps, resolution, taus, steps):
+    """Cumulative reset exponential TS up to each split, excluding the full endpoint.
+
+    Match create_ts_encoding using raw seconds and latest per-polarity event.
+    Only exponentiate active sites, since training windows are sparse.
+    """
+    height, width = resolution
+    size = height * width
+    ids = (ps.numpy() <= 0).astype(np.int64) * size + ys.numpy().astype(np.int64) * width + xs.numpy().astype(np.int64)
+    out = np.zeros((steps - 1, 2, len(taus), size), dtype=np.float32)
+    for k in range(1, steps):
+        end = len(ts_raw) * k // steps
+        if end == 0:
+            continue
+        pixels, reverse = np.unique(ids[:end][::-1], return_index=True)
+        age = ts_raw[end - 1] - ts_raw[end - 1 - reverse]
+        out[k - 1, pixels // size, :, pixels % size] = np.exp(-age[:, None] / taus[None, :])
+    return torch.from_numpy(out.reshape(steps - 1, 2 * len(taus), height, width))
+
+
 class Frames:
     """
     Utility class for reading the APS frames encoded in the HDF5 files.
@@ -289,7 +328,14 @@ class H5Loader(BaseDataLoader):
             # events to tensors
             event_cnt = self.create_cnt_encoding(xs, ys, ps)
             event_mask = self.create_mask_encoding(xs, ys, ps)
-            if self.ts_taus is not None:
+            summed = self.config["model"].get("ts_accumulate", False)
+            if summed:
+                if self.ts_memory or not self.ts_split or self.ts_mode != 'exp':
+                    raise ValueError("Accumulated TS requires polarity-split reset exponential surfaces")
+                stack = sum_surfaces(xs,ys,ts_raw,ps,self.config["loader"]["resolution"],
+                                     self.ts_taus,self.config["model"].get("trace_fusion",{}).get("steps",1))
+                event_voxel = stack[-1]
+            elif self.ts_taus is not None:
                 event_voxel = self.create_ts_encoding(xs, ys, ts_raw, ps, batch)  # fed through the voxel slot
             else:
                 event_voxel = self.create_voxel_encoding(xs, ys, ts, ps)
@@ -341,6 +387,13 @@ class H5Loader(BaseDataLoader):
         output = {}
         output["event_cnt"] = event_cnt
         output["event_voxel"] = event_voxel
+        trace = self.config["model"].get("trace_fusion")
+        if trace is not None:
+            prefixes = stack[:-1] if summed else prefix_surfaces(xs, ys, ts_raw, ps, self.config["loader"]["resolution"],
+                                       self.ts_taus, trace["steps"])
+            if self.config["hot_filter"]["enabled"]:
+                prefixes *= hot_mask_voxel.unsqueeze(0)
+            output["ts_prefixes"] = prefixes
         output["event_mask"] = event_mask
         output["event_list"] = event_list
         output["event_list_pol_mask"] = event_list_pol_mask

@@ -355,10 +355,42 @@ def train(args, config_parser):
     optimizer = eval(config["optimizer"]["name"])(model.parameters(), lr=config["optimizer"]["lr"])
     optimizer.zero_grad()
 
+    depth_meter = None
+    if getattr(model, "depth_gn_zero", False):
+        from models.depth_meter import DepthMeter
+        depth_meter = DepthMeter()
+
     # simulation variables
     train_loss = 0
     best_loss = 1.0e6
     best_val_loss = {metric: 1.0e6 for metric, _, _ in val_sets}
+    from models.trace_fusion import SaturationMeter
+    meter=getattr(model,"hebbian",None)
+    meter=meter if isinstance(meter,SaturationMeter) else None
+    if meter is not None:
+        meter.monitor=True
+
+    def flush_meter(split,epoch):
+        if meter is None:
+            return
+        active,n95,n99,nonfinite=meter.take_counts()
+        if nonfinite:
+            raise FloatingPointError("non-finite fusion activations")
+        if not active:
+            return
+        sat=n99/active
+        mlflow.log_metric("sat99_"+split,sat,step=epoch)
+        print("TANH",split,epoch+1,active,n95,n99,round(sat,7),flush=True)
+        folder=os.environ.get("EVFLOW_METRICS_DIR")
+        if folder and args.run_name:
+            os.makedirs(folder,exist_ok=True)
+            fn=os.path.join(folder,args.run_name+".tanh.csv")
+            header=not os.path.exists(fn)
+            with open(fn,"a") as f:
+                if header:
+                    print("epoch,split,active,n95,n99,fraction99",file=f)
+                print(epoch+1,split,active,n95,n99,sat,sep=",",file=f)
+
     collapsed_epochs = 0
 
     if resume_dir is not None:
@@ -428,6 +460,9 @@ def train(args, config_parser):
                 epoch_loss = train_loss / (data.samples + 1)
                 mlflow.log_metric("loss", epoch_loss, step=data.epoch)
                 mlflow.log_metric("epoch_time_s", epoch_time, step=data.epoch)
+                flush_meter("train",data.epoch)
+                if depth_meter is not None:
+                    depth_meter.flush(os.environ.get("EVFLOW_METRICS_DIR"), args.run_name, data.epoch+1)
                 val_text = ""
                 for metric, ckpt_name, config_val in val_sets:
                     steps = config.get("epoch_aee_steps", {}).get(metric)
@@ -435,6 +470,7 @@ def train(args, config_parser):
                         continue
                     t_val = time.time()
                     val_loss = validate(model, config_val, device)
+                    flush_meter(metric,data.epoch)
                     mlflow.log_metric(metric, val_loss, step=data.epoch)
                     val_text += " | {} {:.6f} ({:.0f} s)".format(metric, val_loss, time.time() - t_val)
                     if ckpt_name and config.get("checkpoints", None) and val_loss < best_val_loss[metric]:
@@ -532,6 +568,8 @@ def train(args, config_parser):
                 data.samples += config["loader"]["batch_size"]
 
                 loss.backward()
+                if depth_meter is not None:
+                    depth_meter.observe(model)
 
                 # clip and save grads
                 if config["loss"]["clip_grad"] is not None:

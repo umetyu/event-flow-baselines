@@ -6,6 +6,7 @@ import torch
 
 from .base import BaseModel
 from .hebbian import HebbianTS
+from .trace_fusion import TraceFusion, SpatialFusion
 from .model_util import copy_states, CropParameters
 from .spiking_submodules import (
     ConvALIF,
@@ -73,13 +74,41 @@ class AffineFlowHead(torch.nn.Module):
         return flows, masks, params
 
 
+def relative_depth_flow(params, logits):
+    """K=1 affine plus learned relative inverse depth, not a metric pose estimate.
+
+    Global translation and isotropic expansion carry parallax. Roll and
+    trace-free deformation stay independent of depth. Uniform depth exactly
+    recovers the six-parameter affine field.
+    """
+    n,_,h,w=logits.shape
+    rho=torch.nn.functional.softplus(logits)+1e-4
+    rho=rho/rho.mean(dim=(2,3),keepdim=True)
+    x=torch.linspace(-1,1,w,device=logits.device,dtype=logits.dtype).view(1,1,1,w)
+    y=torch.linspace(-1,1,h,device=logits.device,dtype=logits.dtype).view(1,1,h,1)
+    a,b,c,d,e,f=params.reshape(n,6,1,1).split(1,dim=1)
+    radial=(a+e)*0.5
+    u=a*x+b*y+c+(rho-1)*(c+radial*x)
+    v=d*x+e*y+f+(rho-1)*(f+radial*y)
+    return torch.cat((u,v),1),rho
+
+
+class DepthAffineHead(AffineFlowHead):
+    def forward(self,bottleneck,logits):
+        params=self.fc(bottleneck.mean((2,3))).tanh().view(-1,1,2,3)
+        fields=[relative_depth_flow(params,l) for l in logits]
+        return [p[0] for p in fields],[p[1] for p in fields],params
+
+
 def pop_flow_head(unet_kwargs, net_kwargs):
     """Reads flow_head ("dense", "affine" or "quadratic") and affine_k (number of motions K); for the parametric
     heads the UNet predicts K mask logits."""
 
     head = unet_kwargs.pop("flow_head", "dense") or "dense"
     num_motions = int(unet_kwargs.pop("affine_k", 1) or 1)
-    if head not in ("dense", "affine", "quadratic"):
+    if head == "affine_depth" and num_motions != 1:
+        raise ValueError("Depth head requires one global affine")
+    if head not in ("dense", "affine", "quadratic", "affine_depth"):
         raise ValueError("flow_head must be dense, affine or quadratic, got " + str(head))
     if head != "dense":
         net_kwargs["num_output_channels"] = num_motions
@@ -384,27 +413,34 @@ class EVFlowNet(BaseModel):
 
         hebbian = unet_kwargs.pop("hebbian", None)
         self.hebbian = None
-        if hebbian is not None:
+        trace = unet_kwargs.pop("trace_fusion", None)
+        if hebbian is not None and trace is not None:
+            raise ValueError("Choose only one time-surface frontend")
+        if hebbian is not None or trace is not None:
             taus = unet_kwargs.get("ts_taus", [])
             if (self.encoding != "ts" or not unet_kwargs.get("ts_split_polarity")
                     or unet_kwargs.get("ts_memory", True) or unet_kwargs.get("ts_mode") != "exp"
                     or self.num_bins != 2 * len(taus) or self.norm_input or "input_dt_ref" in unet_kwargs):
                 raise ValueError("HebbianTS requires unnormalized, polarity-split reset exponential TS")
-            self.hebbian = HebbianTS(len(taus), **hebbian)
+            if trace is not None:
+                fusion = SpatialFusion if trace.get("spatial_fixed",False) else TraceFusion
+                self.hebbian = fusion(len(taus), **trace)
+                unet_kwargs["num_bins"] = 2
+            else:
+                self.hebbian = HebbianTS(len(taus), **hebbian)
+                unet_kwargs["num_bins"] = 2 * self.hebbian.outputs
 
+        self.depth_gn_zero = unet_kwargs.pop("depth_gn_zero", False)
+        if self.depth_gn_zero and self.flow_head != "affine_depth":
+            raise ValueError("depth_gn_zero requires affine_depth")
         unet_kwargs.update(EVFlowNet_kwargs)
         unet_kwargs.pop("name", None)
         unet_kwargs.pop("eval", None)
         unet_kwargs.pop("encoding", None)
         unet_kwargs.pop("round_encoding", None)
-        unet_kwargs.pop("ts_taus", None)
-        unet_kwargs.pop("ts_split_polarity", None)
-        unet_kwargs.pop("ts_mode", None)
-        unet_kwargs.pop("ts_memory", None)
-        unet_kwargs.pop("flow_dt_ref", None)
-        unet_kwargs.pop("mask_output", None)
-        unet_kwargs.pop("norm_input", None)
-        unet_kwargs.pop("spiking_neuron", None)
+        for key in ("ts_taus","ts_split_polarity","ts_mode","ts_memory","flow_dt_ref",
+                    "mask_output","norm_input","spiking_neuron","ts_accumulate"):
+            unet_kwargs.pop(key,None)
 
         # Only the first convolution gets an extra channel. Keep the voxel/TS bin count unchanged.
         if unet_kwargs.pop("input_dt_ref", None) is not None:
@@ -412,8 +448,20 @@ class EVFlowNet(BaseModel):
                 raise ValueError("Duration input requires voxel or TS with norm_input=False")
             unet_kwargs["num_bins"] += 1
         self.multires_unet = MultiResUNet(unet_kwargs)
+        if self.depth_gn_zero:
+            # Reuse the existing 1x1 convolutions so random initialization
+            # of the other layers and the optimizer parameter order stay fixed.
+            heads = self.multires_unet.preds
+            for index, pred in enumerate(heads):
+                conv = pred.conv2d
+                torch.nn.init.zeros_(conv.weight)
+                torch.nn.init.zeros_(conv.bias)
+                heads[index] = torch.nn.Sequential(
+                    torch.nn.GroupNorm(1, conv.in_channels, affine=False), pred
+                )
         self.affine = (
-            AffineFlowHead(self.multires_unet.max_num_channels, num_motions, self.flow_head == "quadratic")
+            (DepthAffineHead if self.flow_head=="affine_depth" else AffineFlowHead)(
+                self.multires_unet.max_num_channels, num_motions, self.flow_head == "quadratic")
             if self.flow_head != "dense"
             else None
         )
@@ -461,9 +509,13 @@ class EVFlowNet(BaseModel):
 
         # forward pass
         multires_flow = self.multires_unet.forward(x)
+        if self.depth_gn_zero and self.training:
+            self.depth_logits = [v.detach() for v in multires_flow]
         masks = None
         if self.affine is not None:
             multires_flow, masks, _ = self.affine(self.multires_unet.bottleneck, multires_flow)
+            if self.depth_gn_zero and self.training:
+                self.depth_maps = [v.detach() for v in masks]
 
         # log activity
         if log:
@@ -495,7 +547,7 @@ class EVFlowNet(BaseModel):
             mask = masks[-1]
             if self.crop is not None:
                 mask = mask[:, :, self.crop.iy0 : self.crop.iy1, self.crop.ix0 : self.crop.ix1].contiguous()
-            out["masks"] = mask
+            out["relative_inverse_depth" if self.flow_head=="affine_depth" else "masks"] = mask
         return out
 
 

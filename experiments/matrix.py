@@ -395,10 +395,26 @@ def build():
     config["experiment"] = "step9"
     config["model"]["hebbian"] = {"rate": 0.01, "mix": 0.25}
     train["s9_evflownet-tsvm-hebb_w1000_seed0"] = config
-    for mode in ("temporal", "spatial"):
+    for mode in ("temporal", "spatial", "pixelwise", "pixelwise-spatiotemporal", "global-adaptive"):
         variant = copy.deepcopy(config)
         variant["model"]["hebbian"]["mode"] = mode
         train[f"s9_evflownet-tsvm-hebb-{mode}_w1000_seed0"] = variant
+
+    # Same final TS, two-channel encoder and window-level supervision for both arms.
+    for tag, plastic in (("learnable-mixing", False), ("differentiable-hebbian", True)):
+        variant = copy.deepcopy(train["s6_evflownet-tsvm_w1000_seed0"])
+        variant["experiment"] = "step9"
+        variant["model"]["trace_fusion"] = {"plastic": plastic, "steps": 4}
+        train[f"s9_evflownet-tsvm-{tag}_w1000_seed0"] = variant
+
+    # Single extension of the within-window differentiable Hebbian model.
+    lagged = copy.deepcopy(train["s9_evflownet-tsvm-differentiable-hebbian_w1000_seed0"])
+    lagged["model"]["trace_fusion"]["lagged_spatial"] = True
+    train["s9_evflownet-tsvm-hebb-lagged-spatial_w1000_seed0"] = lagged
+    # Three reset scales per polarity become one weighted plane per polarity.
+    fused = copy.deepcopy(config)
+    fused["model"]["hebbian"].update(mode="pixelwise-fused2", mix=1.0)
+    train["s9_evflownet-tsvm-hebb-pixelwise-fused2_w1000_seed0"] = fused
 
     # MVSEC with ground truth, as in the paper (configs/eval_MVSEC.yml without the display).
     # The paper has no validation set: training uses UZH-FPV only and MVSEC is used for evaluation only.

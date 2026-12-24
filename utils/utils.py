@@ -183,6 +183,9 @@ def save_diff(fname="git_diff.txt"):
 def model_input(inputs, model_config, device):
     """Append the observed event span in reference windows, independently of the output units."""
     events = inputs["event_voxel"].to(device)
+    if model_config.get("trace_fusion") is not None:
+        prefixes = inputs["ts_prefixes"].to(device)
+        return torch.cat((prefixes, events.unsqueeze(1)), dim=1)
     ref = model_config.get("input_dt_ref")
     if ref is None:
         return events

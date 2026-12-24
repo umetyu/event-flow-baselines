@@ -1,0 +1,13 @@
+s10_01_evflownet-ts5-dense_w1000_seed0
+s10_02_evflownet-ts5-ad1_w1000_seed0
+s10_03_evflownet-ts20-dense_w1000_seed0
+s10_04_evflownet-ts20-ad1_w1000_seed0
+s10_05_evflownet-ts80-dense_w1000_seed0
+s10_06_evflownet-ts80-ad1_w1000_seed0
+s10_07_evflownet-multi-dense_w1000_seed0
+s10_08_evflownet-multi-ad1_w1000_seed0
+s10_09_evflownet-miconi-dense_w1000_seed0
+s10_10_evflownet-miconi-ad1_w1000_seed0
+s10_11_evflownet-spatial-dense_w1000_seed0
+s10_12_evflownet-spatial-ad1_w1000_seed0
+s10_13_evflownet-voxel5-ad1_w1000_seed0
