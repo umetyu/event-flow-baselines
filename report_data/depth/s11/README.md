@@ -1,4 +1,4 @@
-# S11 初期の逆深度評価
+# S11 逆深度の途中評価
 
 [フレーム別CSV](DepthGN-GT-frames.csv) · [集計CSV](DepthGN-GT-summary.csv) · [予測マップ](DepthGN-maps.npz) · [解析コード](../../../analysis/depth/s11/)
 
@@ -12,9 +12,20 @@ Kuma 5392238 で学習途中の2本を測定しました。両モデルとも深
 
 両モデルとも画素によって予測値は変化しますが、現時点では平均誤差が一様予測を上回っています。イベント発生画素だけで再計算した値は集計CSVの event 行にあります。学習途中の異なるepochのため、最終性能の比較には使えません。
 
+## 2回目の評価（Kuma 5392686）
+
+[フレーム別CSV](check-5392686/DepthGN-GT-frames.csv) · [集計CSV](check-5392686/DepthGN-GT-summary.csv) · [予測マップ](check-5392686/DepthGN-maps.npz)
+
+初回と同じ10時点と有効画素を使いました。固定80 msは22→44 epochでMAEが0.3891から0.4205に、Miconiは16→32 epochで0.4028から0.4129に上昇しました。両モデルとも平均誤差が一様予測（0.3722）を上回りました。
+
+| 条件 | Epoch | Spearman順位相関 ↑ | MAE ↓ | 一様予測よりMAEが小さい時点 |
+|---|---:|---:|---:|---:|
+| 固定80 ms | 44 | 0.023 | 0.4205 | 0/10 |
+| Miconi | 32 | 0.022 | 0.4129 | 1/10 |
+
 ## 再計算
 
-[元の手順](../../../analysis/depth/)で作成した同じ10フレームの `if1_gt10.npz` と、このフォルダの `DepthGN-maps.npz` を作業用ディレクトリに置き、後者を `depth.npz` として読み込ませます。マップの counts はイベントの有無だけを含みます。metrics_gt.py はGTフレームの時刻とインデックスが一致することを確認します。
+[元の手順](../../../analysis/depth/)で作成した同じ10フレームの `if1_gt10.npz` と、評価回に対応する `DepthGN-maps.npz` を作業用ディレクトリに置き、後者を `depth.npz` として読み込ませます。マップの counts はイベントの有無だけを含みます。metrics_gt.py はGTフレームの時刻とインデックスが一致することを確認します。
 
 ~~~bash
 ln -s DepthGN-maps.npz depth.npz
