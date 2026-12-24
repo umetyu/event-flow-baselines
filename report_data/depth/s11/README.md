@@ -23,6 +23,25 @@ Kuma 5392238 で学習途中の2本を測定しました。両モデルとも深
 | 固定80 ms | 44 | 0.023 | 0.4205 | 0/10 |
 | Miconi | 32 | 0.022 | 0.4129 | 1/10 |
 
+## 3回目の評価（Kuma 5392702）
+
+![Indoor Flying 1のGTとS11予測の比較](check-5392702/S11-depth-comparison.png)
+
+[フレーム別CSV](check-5392702/DepthGN-GT-frames.csv) · [集計CSV](check-5392702/DepthGN-GT-summary.csv) · [予測マップ](check-5392702/DepthGN-maps.npz) · [作図コード](../../../analysis/depth/s11/compare.py)
+
+左から参照画像、GT、固定80 ms（45 epoch）、Miconi（33 epoch）。赤が近く、青が遠く、灰色はGTの欠損です。各マップをGT有効画素の平均逆深度で個別に正規化し、共通の色範囲0.4〜1.6で表示しました。評価は表示範囲で切り詰める前の数値を使います。カメラ画像は比較用でモデルには入力していません。GTとの時刻差は各行に記載しています。
+
+| 条件 | Epoch | Spearman順位相関 ↑ | MAE ↓ | 一様予測よりMAEが小さい時点 |
+|---|---:|---:|---:|---:|
+| 固定80 ms | 45 | −0.003 | 0.4005 | 2/10 |
+| Miconi | 33 | 0.069 | 0.4149 | 2/10 |
+
+作図にはMVSEC Indoor Flying 1の同じ時点の参照画像が必要です。extract.py の depth.npz からは参照画像とフレーム番号のみを読み、予測は保存済みのマップを使います。
+
+~~~bash
+python analysis/depth/s11/compare.py report_data/depth/s11/check-5392702 if1_gt10.npz depth.npz plots
+~~~
+
 ## 再計算
 
 [元の手順](../../../analysis/depth/)で作成した同じ10フレームの `if1_gt10.npz` と、評価回に対応する `DepthGN-maps.npz` を作業用ディレクトリに置き、後者を `depth.npz` として読み込ませます。マップの counts はイベントの有無だけを含みます。metrics_gt.py はGTフレームの時刻とインデックスが一致することを確認します。
