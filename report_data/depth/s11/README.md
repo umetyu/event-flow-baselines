@@ -25,6 +25,8 @@ Kuma 5392238 で学習途中の2本を測定しました。両モデルとも深
 
 ## 3回目の評価（Kuma 5392702）
 
+[模様への反応と逆深度を平滑化した場合の比較](check-5392702/)
+
 ![Indoor Flying 1のGTとS11予測の比較](check-5392702/S11-depth-comparison.png)
 
 [フレーム別CSV](check-5392702/DepthGN-GT-frames.csv) · [集計CSV](check-5392702/DepthGN-GT-summary.csv) · [予測マップ](check-5392702/DepthGN-maps.npz) · [作図コード](../../../analysis/depth/s11/compare.py)
