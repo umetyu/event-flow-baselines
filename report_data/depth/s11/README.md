@@ -44,6 +44,10 @@ Kuma 5392238 で学習途中の2本を測定しました。両モデルとも深
 python analysis/depth/s11/compare.py report_data/depth/s11/check-5392702 if1_gt10.npz depth.npz plots
 ~~~
 
+## 4回目の評価（Kuma 5395733）
+
+[固定80 msの166 epochとMiconiの123 epochの比較図・評価CSV](check-5395733/)
+
 ## 再計算
 
 [元の手順](../../../analysis/depth/)で作成した同じ10フレームの `if1_gt10.npz` と、評価回に対応する `DepthGN-maps.npz` を作業用ディレクトリに置き、後者を `depth.npz` として読み込ませます。マップの counts はイベントの有無だけを含みます。metrics_gt.py はGTフレームの時刻とインデックスが一致することを確認します。
