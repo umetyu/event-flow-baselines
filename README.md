@@ -7,7 +7,7 @@
 | 見たいもの | 開くファイル |
 |---|---|
 | Kumaで学習した35条件と進捗 | [実験一覧・設定・各epochのCSV](report_data/kuma/) · [集計CSV](report_data/kuma/scores.csv) · [Slurm ID](report_data/kuma/jobs.csv) |
-| 以前のベースラインとIzarの結果 | [旧集計](report_data/summary.md) · [全記録](report_data/runs.csv) · [チェックポイント別AEE](report_data/checkpoint_aee.csv) · [旧学習曲線](report_data/metrics/) |
+| 以前のベースラインとIzarの結果 | [旧集計](report_data/summary.md) · [全記録](report_data/runs.csv) · [チェックポイント別AEE](report_data/checkpoint_aee.csv) · [旧学習曲線](report_data/metrics/) · [初期実験](analysis/pilot/) |
 | 学習後に別ジョブで測定した4系列のスコア | [系列別の評価CSV](report_data/kuma/evaluation.csv) · [以前のAEEワークブック](report_data/history/MVSEC-AEE-dt1.xlsx) |
 | Affine＋Depthの検証 | [深度比較・GT・飽和の原因](report_data/depth/) · [深度診断コード](analysis/depth/) |
 | Voxel、固定τ、Multi-τ、Hebbian、ConvGRU、Affineの比較 | [比較図・動画と元データ](analysis/flow/) · [速度とτごとの重み](analysis/tau_speed/) |
@@ -64,13 +64,13 @@
 
 | 論文の行 | 中身 | ここでの設定 |
 |---|---|---|
-| EV-FlowNet\* [56](Zhu et al., CVPR 2019) | 再帰のないEV-FlowNet。入力は時間方向9ビンのvoxel | `evflownet-voxel9`(クラス `EVFlowNet`) |
+| EV-FlowNet\* [56] (Zhu et al., CVPR 2019) | 再帰のないEV-FlowNet。入力は時間方向9ビンのvoxel | `evflownet-voxel9`(クラス `EVFlowNet`) |
 
 - 番号なしの「EV-FlowNet」は著者がConvGRUを足した再帰版で、[56]とは別物です。両方を対象に入れています。
 - **[56]の行は再現ではなく「同じ土俵での対応物」です。** 論文によれば\*付きの文献モデルはMVSECの系列で学習されており、ここではUZH-FPVとこのリポジトリの損失で学習します。数値が[56]の値に一致することは期待できません。
 - [56]に合わせたのは入力だけです: 9ビン、順伝播1回で損失1回、1画素あたりのイベント数(原論文は256×256で30,000イベント → 128×128では7,500)。
 - [56]そのものの再現(MVSECの `outdoor_day2` で学習、イベント数固定での評価)は用意していません。`outdoor_day2` が配布データにあるかも未確認です。
-- [54](Zhu et al., RSS 2018)は学習に輝度画像を使う別の方式なので対象外です。参照値だけ記録してあります。
+- [54] (Zhu et al., RSS 2018)は学習に輝度画像を使う別の方式なので対象外です。参照値だけ記録してあります。
 - SNNの8モデル(LIF、ALIF、PLIF、XLIF)は対象外です。配布済みの重みは手元に来るので、評価だけなら `MODELS` にクラス名を足せば加えられます。再学習の設定は用意していません。
 - さらに減らすなら、EV-FlowNet系の3つと `evflownet-voxel9` の4つでも比較は成立します。
 

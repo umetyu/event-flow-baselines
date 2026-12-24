@@ -30,8 +30,8 @@ for title, selected in groups:
     lines += ["", "## "+title,""]
     if "S11" in title:
         lines += ["S10の06と10を対照とします。4段すべての深度予測で1×1畳み込みの重みとバイアスをゼロにし、その直前にGroupNormを追加しました。Depthの空間標準偏差と勾配を .depth.csv に記録します。",""]
-    lines += ["| 設定 | 学習済みepoch | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |",
-              "|:--|--:|--:|--:|--:|:--|"]
+    lines += ["| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |",
+              "|:--|:--|--:|--:|--:|:--|"]
     for s in filter(selected,scores):
         n=s['run']
         j=jobs[n]
@@ -39,6 +39,10 @@ for title, selected in groups:
         progress=s['epochs_done']
         if (base / "metrics" / (n+".csv")).exists():
             progress=f"[{progress}](metrics/{n}.csv)"
+        for suffix, label in (("depth","逆深度・勾配"), ("tanh","飽和率")):
+            record = f"metrics/{n}.{suffix}.csv"
+            if (base / record).exists():
+                progress += f" · [{label}]({record})"
         recent=fmt(s['latest_mvsec_dt1'])
         if s['latest_test_epoch']:
             recent+=f" (ep. {s['latest_test_epoch']})"
