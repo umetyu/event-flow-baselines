@@ -1,4 +1,10 @@
-# EV-FlowNetの学習曲線
+# 実験データ
+
+- [Kumaの実験一覧](kuma/) から条件ごとの設定、進捗、各epochのlossとAEEを確認できます。
+- [深度マップとGTの比較](depth/) には途中の重みでの分析をまとめました。
+- [過去のAEE表](history/MVSEC-AEE-dt1.xlsx) と [Izarの再開記録](history/Izar-reset12-20261216.csv) も参照できます。
+
+## 以前のEV-FlowNetの学習曲線
 
 [各実験のCSV](metrics/) では、1行が1 epochです。横軸に `epoch` を使います。番号は0始まりで、200 epoch目は199です。空欄は未測定です。
 

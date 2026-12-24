@@ -1,0 +1,12 @@
+s9_evflownet-tsvm-hebb_w1000_seed0	3a2425c1500949af81d2e7ad956a384e	42
+s9_evflownet-tsvm-hebb-temporal_w1000_seed0	8389cc0bf27b4dca920ed40a92b389d0	2
+s9_evflownet-tsvm-hebb-spatial_w1000_seed0	1b3464aa37b846bba3a50b1a899f17b1	2
+s6_evflownet-tsvm_w1000_seed0	deacf56e23754a4a9ef05c2859239c79	24
+s6_evflownet-tsv5_w1000_seed0	4a0618efd657479d988dadf5aec145c1	25
+s6_evflownet-tsv80_w1000_seed0	ba3263903ee54c21a8ad2343d9642171	25
+s6_evflownet-tsv20_w1000_seed0	049032ba6a374a439e6d959c2518a91e	128
+s6_gru-evflownet-tsvm-lr5e-05_w1000_seed0	-	0
+s6_gru-evflownet-tsv5-lr5e-05_w1000_seed0	-	0
+s6_gru-evflownet-tsv20-lr5e-05_w1000_seed0	-	0
+s6_gru-evflownet-tsv80-lr5e-05_w1000_seed0	-	0
+s7_evflownet-tsv5-aff1_w1000_seed0	-	0

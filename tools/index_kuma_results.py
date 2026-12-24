@@ -1,0 +1,51 @@
+"""Regenerate the compact dt1 table from a Kuma directory exported by export_kuma_snapshot.py."""
+import csv
+from pathlib import Path
+import sys
+
+base = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("report_data/kuma")
+def read(name):
+    with (base / name).open() as stream:
+        return list(csv.DictReader(stream))
+def fmt(value):
+    return f"{float(value):.4f}" if value else "—"
+
+jobs = {r["run"]:r for r in read("jobs.csv")}
+scores = read("scores.csv")
+assert sorted(jobs)==sorted(s['run'] for s in scores)
+stamp = next(iter(jobs.values()))["as_of"]
+groups = [
+    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_"))),
+    ("全イベント積算とVoxel（S10）",lambda s: s["run"].startswith("s10_")),
+    ("Depthのゼロ初期化とGroupNorm（S11）",lambda s: s["run"].startswith("s11_")),
+]
+lines = ["# Kuma 実験一覧", "", f"集計日時 {stamp}。{len(scores)} 条件のうち {sum(bool(s['epoch200_mvsec_dt1']) for s in scores)} 条件で200 epoch目のMVSEC AEEを記録済み。",
+         "", "[数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)",
+         "", "AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。",
+         "", "- **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。",
+         "- **別評価** は従来版では学習lossが最小の重み、S10・S11では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。",
+         "- 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。",
+         "- 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。"]
+for title, selected in groups:
+    lines += ["", "## "+title,""]
+    if "S11" in title:
+        lines += ["S10の06と10を対照とします。4段すべての深度予測で1×1畳み込みの重みとバイアスをゼロにし、その直前にGroupNormを追加しました。Depthの空間標準偏差と勾配を .depth.csv に記録します。",""]
+    lines += ["| 設定 | 学習済みepoch | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |",
+              "|:--|--:|--:|--:|--:|:--|"]
+    for s in filter(selected,scores):
+        n=s['run']
+        j=jobs[n]
+        display=n.replace('_w1000_seed0','').replace('evflownet-','').replace('-lr5e-05','')
+        progress=s['epochs_done']
+        if (base / "metrics" / (n+".csv")).exists():
+            progress=f"[{progress}](metrics/{n}.csv)"
+        recent=fmt(s['latest_mvsec_dt1'])
+        if s['latest_test_epoch']:
+            recent+=f" (ep. {s['latest_test_epoch']})"
+        state=" / ".join(j[k].lower() for k in ('train_state','eval_state'))
+        lines.append(f"| [{display}](configs/{n}.yml) | {progress} | {recent} | {fmt(s['epoch200_mvsec_dt1'])} | {fmt(s['eval_mean'])} | {state} |")
+lines += ["", "## 再集計", "",
+          "Kumaのプロジェクト所有者の環境で、別ディレクトリに最新のCSVとYAMLを出力できます。実行中のジョブは変更しません。", "",
+          "~~~bash", 'python tools/export_kuma_snapshot.py "/scratch/$USER" /tmp/kuma-snapshot-$$',
+          "python tools/index_kuma_results.py /tmp/kuma-snapshot-$$", "~~~",""]
+(base/"README.md").write_text("\n".join(lines))

@@ -1,0 +1,105 @@
+"""Export only numerical results, configs and job identifiers from the 35 Kuma runs."""
+import argparse
+import csv
+import math
+import shutil
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+FOLDERS = (
+    "evflow-reset12-kuma-20261221", "evflow-voxel-aff1-to200",
+    "evflow-pixelwise-20261222", "evflow-global-adaptive-20261222",
+    "evflow-miconi-20261222", "evflow-lagged-spatial-20261223",
+    "evflow-acc13-20261224", "evflow-depthgn-20261224",
+)
+SEQS = ["indoor_flying1", "indoor_flying2", "indoor_flying3", "outdoor_day1"]
+
+
+def table(p):
+    if not p.exists():
+        return []
+    with p.open() as f:
+        return list(csv.DictReader(f))
+
+
+def save(path, rows):
+    with path.open("w", newline="") as f:
+        w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def collect(root, out):
+    for subdir in ("metrics", "configs"):
+        (out / subdir).mkdir(exist_ok=True, parents=True)
+    timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    retry = root / FOLDERS[0] / "retry-cuda"
+    jobs, evaluation, scores = [], [], []
+    for group in FOLDERS:
+        folder = root / group
+        voxel = group == FOLDERS[1]
+        runs = [next(folder.glob("s7*.yml")).stem] if voxel else sorted(
+            d.name for d in (folder / "runs").iterdir() if d.is_dir() and d.name.startswith("s"))
+        for name in runs:
+            run = folder if voxel else folder / "runs" / name
+            cfg = (folder if voxel else folder / ("configs" if group == FOLDERS[0]
+                   else "code/configs/exp")) / (name + ".yml")
+            shutil.copyfile(cfg, out / "configs" / cfg.name)
+            if (retry / "fresh" / name).is_dir():
+                run = retry / "fresh" / name
+            job = dict(batch=group, run=name)
+            for part in ("train", "eval"):
+                job_id = retry / "ids" / (name+"."+part)
+                if not job_id.is_file():
+                    job_id = run / (part+".id")
+                job[part+"_id"] = job_id.read_text().strip()
+                assert job[part+"_id"].isdigit()
+            jobs.append(job)
+            for path in (folder / "metrics").glob(name+".*"):
+                if path.suffix == ".csv":
+                    (out / "metrics" / path.name).write_text(path.read_text())
+            rows = table(out / "metrics" / (name+".csv"))
+            if rows:
+                epochs = [int(r["epoch"]) for r in rows]
+                assert epochs == sorted(set(epochs)), name
+                for r in rows:
+                    assert all(math.isfinite(float(v)) for v in r.values() if v), name
+            last = rows[-1] if rows else {}
+            measured = [r for r in rows if r["aee_mvsec_dt1"]]
+            recent = measured[-1] if measured else {}
+            final = next((r for r in measured if int(r["epoch"]) == 199), {})
+            checkpoint = "epoch_0199" if group in FOLDERS[-2:] else "min_train_loss"
+            evalpath = retry/"voxel-results" if voxel else run/"results"
+            detailed = [dict(r,checkpoint=checkpoint) for r in table(evalpath/"runs.csv")
+                        if r["suite"] in ("train","MVSEC_dt1")]
+            evaluation.extend(detailed)
+            aee = {r["sequence"].replace("_data",""):float(r["value"]) for r in detailed
+                   if r["suite"]=="MVSEC_dt1" and r["metric"]=="AEE"}
+            scores.append(dict(run=name, epochs_done=(int(last["epoch"])+1 if rows else 0),
+                               last_train_loss=last.get("loss",""), last_od2_dt1=last.get("aee_od2_dt1",""),
+                               latest_test_epoch=(int(recent["epoch"])+1 if recent else ""),
+                               latest_mvsec_dt1=recent.get("aee_mvsec_dt1",""),
+                               epoch200_mvsec_dt1=final.get("aee_mvsec_dt1",""),
+                               eval_checkpoint=checkpoint, **{k:aee.get(k,"") for k in SEQS},
+                               eval_mean=sum(aee[k] for k in SEQS)/4 if all(k in aee for k in SEQS) else ""))
+    assert len(set(j["run"] for j in jobs)) == len(jobs) == 35
+    ids = [j[p+"_id"] for j in jobs for p in ("train","eval")]
+    assert len(set(ids)) == len(ids)
+    lines = subprocess.check_output(["sacct","-nXP","-j",",".join(ids),"-o","JobIDRaw,State"],text=True)
+    states = dict(x.split("|")[:2] for x in lines.splitlines() if "|" in x)
+    for job in jobs:
+        for part in ("train","eval"):
+            job[part+"_state"] = states.get(job[part+"_id"],"unknown")
+        job["as_of"] = timestamp
+    save(out/"jobs.csv", jobs)
+    save(out/"scores.csv", scores)
+    save(out/"evaluation.csv", evaluation)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("scratch", type=Path)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    collect(args.scratch, args.out)

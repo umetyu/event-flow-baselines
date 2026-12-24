@@ -1,5 +1,35 @@
 # event-flow-baselines
 
+イベントカメラの自己教師あり光フロー推定を、入力表現と運動モデルの両面から比較します。主な指標はMVSEC dt1のAEEです。数値は小さいほど良く、単位はpxです。
+
+## 結果と再現方法
+
+| 見たいもの | 開くファイル |
+|---|---|
+| Kumaで学習した35条件と進捗 | [実験一覧・設定・各epochのCSV](report_data/kuma/) · [集計CSV](report_data/kuma/scores.csv) · [Slurm ID](report_data/kuma/jobs.csv) |
+| 以前のベースラインとIzarの結果 | [旧集計](report_data/summary.md) · [全記録](report_data/runs.csv) · [チェックポイント別AEE](report_data/checkpoint_aee.csv) · [旧学習曲線](report_data/metrics/) |
+| 学習後に別ジョブで測定した4系列のスコア | [系列別の評価CSV](report_data/kuma/evaluation.csv) · [以前のAEEワークブック](report_data/history/MVSEC-AEE-dt1.xlsx) |
+| Affine＋Depthの検証 | [深度比較・GT・飽和の原因](report_data/depth/) · [深度診断コード](analysis/depth/) |
+| Voxel、固定τ、Multi-τ、Hebbian、ConvGRU、Affineの比較 | [比較図・動画と元データ](analysis/flow/) · [速度とτごとの重み](analysis/tau_speed/) |
+| 実験コード | [モデル](models/model.py) · [Hebbian](models/hebbian.py) · [MiconiとSpatial](models/trace_fusion.py) · [イベント積算](dataloader/h5.py) · [学習](train_flow.py) · [設定生成](experiments/matrix.py) · [Kuma実行記録](cluster/kuma/) |
+
+### 比較の読み方
+
+- S6・S7・S9には最新イベントを用いるTime Surfaceの実験が含まれます。過去の持ち越し有無、速度・変位、学習回数は各設定を確認してください。
+- S10は1,000イベントの窓内で同じ画素の全イベントの指数減衰値を加算し、窓ごとにリセットします。固定τは5、20、80 msです。DenseとAffine K=1＋Depthを比較し、VoxelのAffine＋Depthも測定します。
+- S11はS10の06と10に対応する再学習です。4段の深度予測すべてにGroupNormとゼロ初期化を適用しました。解像度やlossの変更はありません。[出力と勾配の記録方法](models/depth_meter.py)
+- 200 epoch目の重みと最小訓練lossの重みではAEEが異なります。実験一覧では別の列に分けました。入力表現の比較では運動モデル、データ、学習回数を揃えます。OD2は検証用です。
+
+[![Indoor Flying 1での相対逆深度とGTの比較](report_data/depth/Acc13-GT-comparison.png)](report_data/depth/)
+
+上図はS10の学習途中の例です。赤は手前、青は奥、灰色は正解深度がない画素を表します。
+
+---
+
+## ベースライン構築時の記録
+
+以下は初期実験の仕様と実行手順です。進捗と数値は上の実験一覧を参照してください。
+
 イベントカメラの光フロー推定で、**「過去のイベントをどこに持たせるか(入力表現か、ネットワークの状態か)」**を比べるためのベースライン実験一式です。Hebbian機構を入れる前の参照表を作ることが目的です。
 
 - 土台: [tudelft/event_flow](https://github.com/tudelft/event_flow)(Hagenaars et al., NeurIPS 2021、MITライセンス)。履歴ごと取り込み、取り込み時点を `upstream-base` ブランチとして残しています。`git diff origin/upstream-base` でこのリポジトリでの変更が全部見えます。元のREADMEは [docs/README_event_flow.md](docs/README_event_flow.md) です。

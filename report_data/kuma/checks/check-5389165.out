@@ -1,0 +1,70 @@
+PASS cuda coordinates, interpolation weights, gradients
+unit checks OK
+Initial saturation from the same code {
+  "training": {
+    "windows": 256,
+    "active": 246162,
+    "n95": 600,
+    "n99": 127,
+    "pct95": 0.24374192604869963,
+    "pct99": 0.051592041013641426
+  },
+  "mvsec": {
+    "windows": 128,
+    "active": 693111,
+    "n95": 4807,
+    "n99": 607,
+    "pct95": 0.6935397072041852,
+    "pct99": 0.08757616023984614
+  }
+}
+plastic gradients 0 0.01178909745067358 0.0
+s10_09_evflownet-miconi-dense_w1000_seed0 0 10.677450180053711 30.712158203125
+plastic gradients 1 0.02697334811091423 6.933603799552657e-06
+s10_09_evflownet-miconi-dense_w1000_seed0 1 9.837510108947754 72.56098937988281
+TANH_TRAIN s10_09_evflownet-miconi-dense_w1000_seed0 [151335, 308, 66, 0]
+REAL_OK s10_09_evflownet-miconi-dense_w1000_seed0
+plastic gradients 0 0.0 0.0
+s10_10_evflownet-miconi-ad1_w1000_seed0 0 6.569014072418213 157.3595428466797
+plastic gradients 1 0.00047017206088639796 0.0
+s10_10_evflownet-miconi-ad1_w1000_seed0 1 6.898792743682861 139.4539794921875
+plastic gradients 2 0.005312436260282993 1.0847808198377606e-06
+s10_10_evflownet-miconi-ad1_w1000_seed0 2 6.950746059417725 175.97259521484375
+TANH_TRAIN s10_10_evflownet-miconi-ad1_w1000_seed0 [228253, 399, 73, 0]
+REAL_OK s10_10_evflownet-miconi-ad1_w1000_seed0
+s10_11_evflownet-spatial-dense_w1000_seed0 0 10.677720069885254 37.599830627441406
+s10_11_evflownet-spatial-dense_w1000_seed0 1 9.656876564025879 53.35445022583008
+TANH_TRAIN s10_11_evflownet-spatial-dense_w1000_seed0 [151335, 339, 72, 0]
+REAL_OK s10_11_evflownet-spatial-dense_w1000_seed0
+s10_12_evflownet-spatial-ad1_w1000_seed0 0 6.569014072418213 157.3602752685547
+s10_12_evflownet-spatial-ad1_w1000_seed0 1 6.8989176750183105 137.31195068359375
+TANH_TRAIN s10_12_evflownet-spatial-ad1_w1000_seed0 [151335, 339, 72, 0]
+REAL_OK s10_12_evflownet-spatial-ad1_w1000_seed0
+s10_13_evflownet-voxel5-ad1_w1000_seed0 0 6.569014072418213 156.56927490234375
+s10_13_evflownet-voxel5-ad1_w1000_seed0 1 6.909895420074463 88.17607879638672
+REAL_OK s10_13_evflownet-voxel5-ad1_w1000_seed0
+s10_01_evflownet-ts5-dense_w1000_seed0 0 10.680224418640137 41.43946838378906
+s10_01_evflownet-ts5-dense_w1000_seed0 1 9.558869361877441 55.00860595703125
+REAL_OK s10_01_evflownet-ts5-dense_w1000_seed0
+s10_02_evflownet-ts5-ad1_w1000_seed0 0 6.569014072418213 157.33203125
+s10_02_evflownet-ts5-ad1_w1000_seed0 1 6.899240493774414 134.52574157714844
+REAL_OK s10_02_evflownet-ts5-ad1_w1000_seed0
+s10_03_evflownet-ts20-dense_w1000_seed0 0 10.652789115905762 24.095766067504883
+s10_03_evflownet-ts20-dense_w1000_seed0 1 10.066062927246094 64.582763671875
+REAL_OK s10_03_evflownet-ts20-dense_w1000_seed0
+s10_04_evflownet-ts20-ad1_w1000_seed0 0 6.569014072418213 157.42755126953125
+s10_04_evflownet-ts20-ad1_w1000_seed0 1 6.901675224304199 94.89688873291016
+REAL_OK s10_04_evflownet-ts20-ad1_w1000_seed0
+s10_05_evflownet-ts80-dense_w1000_seed0 0 10.633151054382324 38.083274841308594
+s10_05_evflownet-ts80-dense_w1000_seed0 1 10.443109512329102 70.29715728759766
+REAL_OK s10_05_evflownet-ts80-dense_w1000_seed0
+s10_06_evflownet-ts80-ad1_w1000_seed0 0 6.569014072418213 157.5066680908203
+s10_06_evflownet-ts80-ad1_w1000_seed0 1 6.903014659881592 158.26727294921875
+REAL_OK s10_06_evflownet-ts80-ad1_w1000_seed0
+s10_07_evflownet-multi-dense_w1000_seed0 0 10.086761474609375 45.96315002441406
+s10_07_evflownet-multi-dense_w1000_seed0 1 10.119744300842285 35.40089797973633
+REAL_OK s10_07_evflownet-multi-dense_w1000_seed0
+s10_08_evflownet-multi-ad1_w1000_seed0 0 6.569014072418213 157.29310607910156
+s10_08_evflownet-multi-ad1_w1000_seed0 1 6.910285949707031 186.9933319091797
+REAL_OK s10_08_evflownet-multi-ad1_w1000_seed0
+ACC13_OK

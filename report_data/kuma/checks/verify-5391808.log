@@ -1,0 +1,52 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_causality_neighbours_and_polarity (tests.test_hebbian.TestHebbianTS) ... ok
+test_connection_modes (tests.test_hebbian.TestHebbianTS) ... ok
+test_matched_baseline (tests.test_hebbian.TestHebbianTS) ... ok
+test_normalized_update_and_reload (tests.test_hebbian.TestHebbianTS) ... ok
+test_distant_context (tests.test_global_adaptive.TestGlobalAdaptive) ... ok
+test_global_reference (tests.test_global_adaptive.TestGlobalAdaptive) ... ok
+test_matched_config (tests.test_global_adaptive.TestGlobalAdaptive) ... ok
+test_ratio_changes_with_local_context (tests.test_pixelwise.TestPixelwise) ... ok
+test_reset_and_weights (tests.test_pixelwise.TestPixelwise) ... ok
+test_spatial_offsets_and_temporal_centers (tests.test_pixelwise.TestPixelwise) ... ok
+test_training_step (tests.test_pixelwise.TestPixelwise) ... pixelwise encoder channels 6 train/eval OK
+pixelwise-spatiotemporal encoder channels 6 train/eval OK
+pixelwise-fused2 encoder channels 2 train/eval OK
+global-adaptive encoder channels 6 train/eval OK
+ok
+test_causality_reset_and_gradients (tests.test_trace_fusion.TestTrace) ... ok
+test_model (tests.test_trace_fusion.TestTrace) ... ok
+test_pair (tests.test_trace_fusion.TestTrace) ... ok
+test_prefixes (tests.test_trace_fusion.TestTrace) ... ok
+test_real_batch (tests.test_trace_fusion.TestTrace) ... s9_evflownet-tsvm-learnable-mixing_w1000_seed0 0 11.20103931427002 {'w': 0.00868797767907381}
+s9_evflownet-tsvm-learnable-mixing_w1000_seed0 1 10.630449295043945 {'w': 0.07703769207000732}
+s9_evflownet-tsvm-learnable-mixing_w1000_seed0 MVSEC dt1 OK
+s9_evflownet-tsvm-differentiable-hebbian_w1000_seed0 0 11.20103931427002 {'w': 0.008688571862876415, 'alpha': 0.008937452919781208, 'eta_logit': 0.0}
+s9_evflownet-tsvm-differentiable-hebbian_w1000_seed0 1 10.629986763000488 {'w': 0.051787104457616806, 'alpha': 0.005825140979140997, 'eta_logit': 1.571887423779117e-06}
+s9_evflownet-tsvm-differentiable-hebbian_w1000_seed0 MVSEC dt1 OK
+s9_evflownet-tsvm-hebb-lagged-spatial_w1000_seed0 0 11.20103931427002 {'w': 0.00868807639926672, 'spatial_alpha': 0.0034703812561929226, 'alpha': 0.008937613107264042, 'eta_logit': 0.0}
+s9_evflownet-tsvm-hebb-lagged-spatial_w1000_seed0 1 10.630125045776367 {'w': 0.04203568026423454, 'spatial_alpha': 0.005854686722159386, 'alpha': 0.0046975817531347275, 'eta_logit': 3.075437007282744e-07}
+s9_evflownet-tsvm-hebb-lagged-spatial_w1000_seed0 MVSEC dt1 OK
+ok
+test_boundary_and_reference (tests.test_lagged_spatial.TestLaggedSpatial) ... ok
+test_config_and_encoder (tests.test_lagged_spatial.TestLaggedSpatial) ... ok
+test_initial_match_and_gradients (tests.test_lagged_spatial.TestLaggedSpatial) ... ok
+test_lag_direction_and_read_before_write (tests.test_lagged_spatial.TestLaggedSpatial) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 23.936s
+
+OK
+s11_06_evflownet-ts80-ad1-gn0_w1000_seed0 1 loss 6.569014072418213 gradient [0.0, 0.0, 0.0, 0.0] std [0.0, 0.0, 0.0, 0.0]
+s11_06_evflownet-ts80-ad1-gn0_w1000_seed0 2 loss 6.902756690979004 gradient [0.10527793318033218, 0.05866627022624016, 0.09002405405044556, 0.0977080911397934] std [0.0, 0.0, 0.0, 0.0]
+s11_06_evflownet-ts80-ad1-gn0_w1000_seed0 3 loss 6.901908874511719 gradient [0.16145314276218414, 0.10029907524585724, 0.174338698387146, 0.3872203230857849] std [0.0035043922252953053, 0.0010248454054817557, 0.0006998068420216441, 0.00046830630162730813]
+s11_06_evflownet-ts80-ad1-gn0_w1000_seed0 4 loss 6.706778526306152 gradient [0.2705932855606079, 0.11178228259086609, 0.08751776814460754, 0.11554645746946335] std [0.0026135891675949097, 0.0012480017030611634, 0.0007516366895288229, 0.00028171995654702187]
+DEPTH 1 steps 4 finest [0.00014224834740161896, 0.00018750083108898252, 0.5, 0.15011872351169586, -0.001646075863391161, 0.998354971408844, 0.007119711488485336, 1.005203366279602]
+MVSEC_OK s11_06_evflownet-ts80-ad1-gn0_w1000_seed0 9.382200369145721e-05
+s11_10_evflownet-miconi-ad1-gn0_w1000_seed0 1 loss 6.569014072418213 gradient [0.0, 0.0, 0.0, 0.0] std [0.0, 0.0, 0.0, 0.0]
+s11_10_evflownet-miconi-ad1-gn0_w1000_seed0 2 loss 6.898871421813965 gradient [0.1354881227016449, 0.07395917177200317, 0.04053867608308792, 0.06085779517889023] std [0.0, 0.0, 0.0, 0.0]
+s11_10_evflownet-miconi-ad1-gn0_w1000_seed0 3 loss 7.04080867767334 gradient [0.21950502693653107, 0.23527929186820984, 0.08060833811759949, 0.13146981596946716] std [0.0035183862783014774, 0.0012813997454941273, 0.00037920824252068996, 0.00030558754224330187]
+s11_10_evflownet-miconi-ad1-gn0_w1000_seed0 4 loss 6.776718616485596 gradient [0.13982193171977997, 0.05887952819466591, 0.053666647523641586, 0.08760011196136475] std [0.0026341252960264683, 0.0033633962739259005, 0.000453741115052253, 0.000344808999216184]
+DEPTH 1 steps 4 finest [-0.0003644739917945117, 0.00016259416588582098, 0.5, 0.06998193264007568, -0.0026634468231350183, 0.9984909892082214, 0.004736858885735273, 1.0038387775421143]
+MVSEC_OK s11_10_evflownet-miconi-ad1-gn0_w1000_seed0 9.894699178403243e-05
+DEPTH2_OK
