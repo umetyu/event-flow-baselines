@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-24T13:12:26+01:00。35 条件のうち 20 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-24T14:45:59+01:00。35 条件のうち 24 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -40,19 +40,19 @@ AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系�
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s10_01_ts5-dense](configs/s10_01_evflownet-ts5-dense_w1000_seed0.yml) | [178](metrics/s10_01_evflownet-ts5-dense_w1000_seed0.csv) | 0.9877 (ep. 150) | — | — | running / pending |
-| [s10_02_ts5-ad1](configs/s10_02_evflownet-ts5-ad1_w1000_seed0.yml) | [169](metrics/s10_02_evflownet-ts5-ad1_w1000_seed0.csv) | 1.1242 (ep. 150) | — | — | running / pending |
-| [s10_03_ts20-dense](configs/s10_03_evflownet-ts20-dense_w1000_seed0.yml) | [177](metrics/s10_03_evflownet-ts20-dense_w1000_seed0.csv) | 0.9149 (ep. 150) | — | — | running / pending |
-| [s10_04_ts20-ad1](configs/s10_04_evflownet-ts20-ad1_w1000_seed0.yml) | [175](metrics/s10_04_evflownet-ts20-ad1_w1000_seed0.csv) | 1.0161 (ep. 150) | — | — | running / pending |
-| [s10_05_ts80-dense](configs/s10_05_evflownet-ts80-dense_w1000_seed0.yml) | [177](metrics/s10_05_evflownet-ts80-dense_w1000_seed0.csv) | 1.1603 (ep. 150) | — | — | running / pending |
-| [s10_06_ts80-ad1](configs/s10_06_evflownet-ts80-ad1_w1000_seed0.yml) | [169](metrics/s10_06_evflownet-ts80-ad1_w1000_seed0.csv) | 1.1931 (ep. 150) | — | — | running / pending |
-| [s10_07_multi-dense](configs/s10_07_evflownet-multi-dense_w1000_seed0.yml) | [172](metrics/s10_07_evflownet-multi-dense_w1000_seed0.csv) | 0.8163 (ep. 150) | — | — | running / pending |
-| [s10_08_multi-ad1](configs/s10_08_evflownet-multi-ad1_w1000_seed0.yml) | [162](metrics/s10_08_evflownet-multi-ad1_w1000_seed0.csv) | 0.9773 (ep. 150) | — | — | running / pending |
-| [s10_09_miconi-dense](configs/s10_09_evflownet-miconi-dense_w1000_seed0.yml) | [135](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.csv) · [飽和率](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.tanh.csv) | 0.8691 (ep. 100) | — | — | running / pending |
-| [s10_10_miconi-ad1](configs/s10_10_evflownet-miconi-ad1_w1000_seed0.yml) | [128](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.tanh.csv) | 0.9981 (ep. 100) | — | — | running / pending |
-| [s10_11_spatial-dense](configs/s10_11_evflownet-spatial-dense_w1000_seed0.yml) | [135](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.csv) · [飽和率](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.tanh.csv) | 1.0285 (ep. 100) | — | — | running / pending |
-| [s10_12_spatial-ad1](configs/s10_12_evflownet-spatial-ad1_w1000_seed0.yml) | [130](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.tanh.csv) | 1.3706 (ep. 100) | — | — | running / pending |
-| [s10_13_voxel5-ad1](configs/s10_13_evflownet-voxel5-ad1_w1000_seed0.yml) | [169](metrics/s10_13_evflownet-voxel5-ad1_w1000_seed0.csv) | 0.9223 (ep. 150) | — | — | running / pending |
+| [s10_01_ts5-dense](configs/s10_01_evflownet-ts5-dense_w1000_seed0.yml) | [200](metrics/s10_01_evflownet-ts5-dense_w1000_seed0.csv) | 0.9635 (ep. 200) | 0.9635 | 0.9635 | completed / completed |
+| [s10_02_ts5-ad1](configs/s10_02_evflownet-ts5-ad1_w1000_seed0.yml) | [196](metrics/s10_02_evflownet-ts5-ad1_w1000_seed0.csv) | 1.1242 (ep. 150) | — | — | running / pending |
+| [s10_03_ts20-dense](configs/s10_03_evflownet-ts20-dense_w1000_seed0.yml) | [200](metrics/s10_03_evflownet-ts20-dense_w1000_seed0.csv) | 0.8809 (ep. 200) | 0.8809 | 0.8809 | completed / completed |
+| [s10_04_ts20-ad1](configs/s10_04_evflownet-ts20-ad1_w1000_seed0.yml) | [200](metrics/s10_04_evflownet-ts20-ad1_w1000_seed0.csv) | 1.0082 (ep. 200) | 1.0082 | 1.0082 | completed / completed |
+| [s10_05_ts80-dense](configs/s10_05_evflownet-ts80-dense_w1000_seed0.yml) | [200](metrics/s10_05_evflownet-ts80-dense_w1000_seed0.csv) | 0.9770 (ep. 200) | 0.9770 | 0.9770 | completed / completed |
+| [s10_06_ts80-ad1](configs/s10_06_evflownet-ts80-ad1_w1000_seed0.yml) | [197](metrics/s10_06_evflownet-ts80-ad1_w1000_seed0.csv) | 1.1931 (ep. 150) | — | — | running / pending |
+| [s10_07_multi-dense](configs/s10_07_evflownet-multi-dense_w1000_seed0.yml) | [198](metrics/s10_07_evflownet-multi-dense_w1000_seed0.csv) | 0.8163 (ep. 150) | — | — | running / pending |
+| [s10_08_multi-ad1](configs/s10_08_evflownet-multi-ad1_w1000_seed0.yml) | [187](metrics/s10_08_evflownet-multi-ad1_w1000_seed0.csv) | 0.9773 (ep. 150) | — | — | running / pending |
+| [s10_09_miconi-dense](configs/s10_09_evflownet-miconi-dense_w1000_seed0.yml) | [155](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.csv) · [飽和率](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.tanh.csv) | 0.8386 (ep. 150) | — | — | running / pending |
+| [s10_10_miconi-ad1](configs/s10_10_evflownet-miconi-ad1_w1000_seed0.yml) | [147](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.tanh.csv) | 0.9981 (ep. 100) | — | — | running / pending |
+| [s10_11_spatial-dense](configs/s10_11_evflownet-spatial-dense_w1000_seed0.yml) | [155](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.csv) · [飽和率](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.tanh.csv) | 0.9626 (ep. 150) | — | — | running / pending |
+| [s10_12_spatial-ad1](configs/s10_12_evflownet-spatial-ad1_w1000_seed0.yml) | [150](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.tanh.csv) | 1.1201 (ep. 150) | — | — | running / pending |
+| [s10_13_voxel5-ad1](configs/s10_13_evflownet-voxel5-ad1_w1000_seed0.yml) | [194](metrics/s10_13_evflownet-voxel5-ad1_w1000_seed0.csv) | 0.9223 (ep. 150) | — | — | running / pending |
 
 ## Depthのゼロ初期化とGroupNorm（S11）
 
@@ -60,8 +60,28 @@ S10の06と10を対照とします。4段すべての深度予測で1×1畳み�
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s11_06_ts80-ad1-gn0](configs/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.yml) | [1](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.depth.csv) | 1.5492 (ep. 1) | — | — | running / pending |
-| [s11_10_miconi-ad1-gn0](configs/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.yml) | [1](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.depth.csv) · [飽和率](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.tanh.csv) | 1.5486 (ep. 1) | — | — | running / pending |
+| [s11_06_ts80-ad1-gn0](configs/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.yml) | [25](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.depth.csv) | 1.5172 (ep. 20) | — | — | running / pending |
+| [s11_10_miconi-ad1-gn0](configs/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.yml) | [18](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.depth.csv) · [飽和率](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.tanh.csv) | 1.9065 (ep. 10) | — | — | running / pending |
+
+## Voxel 5 · Affine K=1 と Affine K=1＋Depth
+
+MVSEC dt1の4系列平均AEE。両方で測定したepochだけを表示します。改善率は正ならDepthありの方が低誤差です。
+
+Affine単体は[Izarの100 epochまで](../checkpoint_aee.csv)と[Kumaで再開した続き](metrics/s7_evflownet-voxel5-aff1_w1000_seed0.csv)をつなぎ、[Depthあり](metrics/s10_13_evflownet-voxel5-ad1_w1000_seed0.csv)と比較します。両方ともseed 0です。
+固定5 msの旧Affineは最新イベントのみ、新しいDepthありは全イベント積算のため、この比較からは除外しています。
+
+| Epoch | Affine (px) | ＋Depth (px) | 改善率 |
+|--:|--:|--:|--:|
+| 1 | 1.5524 | 1.5415 | +0.70% |
+| 2 | 1.5626 | 1.7440 | -11.61% |
+| 3 | 1.5480 | 1.5541 | -0.39% |
+| 4 | 1.6449 | 1.5885 | +3.43% |
+| 5 | 1.8300 | 1.5077 | +17.61% |
+| 10 | 1.4629 | 1.3256 | +9.39% |
+| 20 | 1.3381 | 0.9905 | +25.98% |
+| 50 | 0.9570 | 0.9914 | -3.59% |
+| 100 | 0.9444 | 0.9362 | +0.87% |
+| 150 | 0.9078 | 0.9223 | -1.60% |
 
 ## 再集計
 

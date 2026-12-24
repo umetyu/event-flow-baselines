@@ -71,11 +71,12 @@ def collect(root, out):
             final = next((r for r in measured if int(r["epoch"]) == 199), {})
             checkpoint = "epoch_0199" if group in FOLDERS[-2:] else "min_train_loss"
             evalpath = retry/"voxel-results" if voxel else run/"results"
+            suite = "MVSEC_dt1_ckpt-epoch_0199" if checkpoint == "epoch_0199" else "MVSEC_dt1"
             detailed = [dict(r,checkpoint=checkpoint) for r in table(evalpath/"runs.csv")
-                        if r["suite"] in ("train","MVSEC_dt1")]
+                        if r["suite"] in ("train",suite)]
             evaluation.extend(detailed)
             aee = {r["sequence"].replace("_data",""):float(r["value"]) for r in detailed
-                   if r["suite"]=="MVSEC_dt1" and r["metric"]=="AEE"}
+                   if r["suite"]==suite and r["metric"]=="AEE"}
             scores.append(dict(run=name, epochs_done=(int(last["epoch"])+1 if rows else 0),
                                last_train_loss=last.get("loss",""), last_od2_dt1=last.get("aee_od2_dt1",""),
                                latest_test_epoch=(int(recent["epoch"])+1 if recent else ""),

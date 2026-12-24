@@ -48,6 +48,29 @@ for title, selected in groups:
             recent+=f" (ep. {s['latest_test_epoch']})"
         state=" / ".join(j[k].lower() for k in ('train_state','eval_state'))
         lines.append(f"| [{display}](configs/{n}.yml) | {progress} | {recent} | {fmt(s['epoch200_mvsec_dt1'])} | {fmt(s['eval_mean'])} | {state} |")
+# Earlier Izar checkpoints are not repeated in the resumed run's CSV.
+def mvsec_epochs(rows):
+    return {int(r["epoch"])+1: float(r["aee_mvsec_dt1"]) for r in rows if r["aee_mvsec_dt1"]}
+
+
+voxel = "s7_evflownet-voxel5-aff1_w1000_seed0"
+depth = "s10_13_evflownet-voxel5-ad1_w1000_seed0"
+history = Path(__file__).resolve().parents[1] / "report_data/checkpoint_aee.csv"
+plain = {}
+if history.exists():
+    with history.open() as f:
+        plain = mvsec_epochs(r for r in csv.DictReader(f) if r["run"] == voxel)
+plain.update(mvsec_epochs(read(f"metrics/{voxel}.csv")))
+with_depth = mvsec_epochs(read(f"metrics/{depth}.csv"))
+lines += ["", "## Voxel 5 · Affine K=1 と Affine K=1＋Depth", "",
+          "MVSEC dt1の4系列平均AEE。両方で測定したepochだけを表示します。改善率は正ならDepthありの方が低誤差です。", "",
+          f"Affine単体は[Izarの100 epochまで](../checkpoint_aee.csv)と[Kumaで再開した続き](metrics/{voxel}.csv)をつなぎ、[Depthあり](metrics/{depth}.csv)と比較します。両方ともseed 0です。",
+          "固定5 msの旧Affineは最新イベントのみ、新しいDepthありは全イベント積算のため、この比較からは除外しています。", "",
+          "| Epoch | Affine (px) | ＋Depth (px) | 改善率 |", "|--:|--:|--:|--:|"]
+for epoch in sorted(plain.keys() & with_depth.keys()):
+    a, b = plain[epoch], with_depth[epoch]
+    lines.append(f"| {epoch} | {a:.4f} | {b:.4f} | {100*(1-b/a):+.2f}% |")
+
 lines += ["", "## 再集計", "",
           "Kumaのプロジェクト所有者の環境で、別ディレクトリに最新のCSVとYAMLを出力できます。実行中のジョブは変更しません。", "",
           "~~~bash", 'python tools/export_kuma_snapshot.py "/scratch/$USER" /tmp/kuma-snapshot-$$',
