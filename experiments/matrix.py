@@ -436,6 +436,40 @@ def build():
             "${AFFINE_DATA}/test/recordings_h5/", "events", window, 50000, ["FWL", "RSAT"], [480, 640], 640
         )
 
+    # Steps 10–11. Preserve full per-window event sums and train only
+    # the designated affine-depth controls alongside the dense models.
+    variants = [("ts5", "tsv5"), ("ts20", "tsv20"), ("ts80", "tsv80"),
+                ("multi", "tsvm"), ("miconi", "tsvm"), ("spatial", "tsvm"),
+                ("voxel5", "tsv5")]
+    number = 0
+    for tag, source in variants:
+        for head in (("ad1",) if tag == "voxel5" else ("dense", "ad1")):
+            number += 1
+            config = copy.deepcopy(train[f"s6_evflownet-{source}_w1000_seed0"])
+            config["experiment"] = "step10"
+            config["loader"]["n_epochs"] = 200
+            config["checkpoints"] = {"epochs": [199]}
+            model = config["model"]
+            if tag == "voxel5":
+                for key in list(model):
+                    if key.startswith("ts_"):
+                        del model[key]
+                model.update(encoding="voxel", num_bins=5)
+            else:
+                model["ts_accumulate"] = True
+            if tag in ("miconi", "spatial"):
+                mode = "plastic" if tag == "miconi" else "spatial_fixed"
+                model["trace_fusion"] = {mode: True, "steps": 4}
+            if head == "ad1":
+                model.update(flow_head="affine_depth", affine_k=1)
+            key = f"s10_{number:02d}_evflownet-{tag}-{head}_w1000_seed0"
+            train[key] = config
+            if number in (6, 10):
+                stabilized = copy.deepcopy(config)
+                stabilized["experiment"] = "step11"
+                stabilized["model"]["depth_gn_zero"] = True
+                train[key.replace("s10_", "s11_").replace("ad1_", "ad1-gn0_")] = stabilized
+
     return train, evals
 
 
