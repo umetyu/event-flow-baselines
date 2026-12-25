@@ -1,6 +1,6 @@
 # 相対逆深度とMVSECの正解深度
 
-[修正版S11の途中評価（τ80とMiconi）](s11/)
+[S12の学習初期の動きと深度](s12/check-5402807/) · [S11の200 epoch評価と途中評価](s11/)
 
 [GT比較の全10時点](Acc13-GT-10frames.pdf) · [予測の全10時点](Acc13-Depth-10frames.pdf) · [31.182秒の全モデル](Acc13-GT-31s.png) · [集計CSV](Acc13-GT-summary.csv) · [フレーム別CSV](Acc13-GT-frames.csv) · [解析コード](../../analysis/depth/)
 
