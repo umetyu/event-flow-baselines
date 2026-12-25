@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-25T04:20:22+01:00。35 条件のうち 34 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-25T12:11:14+01:00。35 条件のうち 35 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -61,7 +61,7 @@ S10の06と10を対照とします。4段すべての深度予測で1×1畳み�
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
 | [s11_06_ts80-ad1-gn0](configs/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.yml) | [200](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.depth.csv) | 1.0699 (ep. 200) | 1.0699 | 1.0699 | completed / completed |
-| [s11_10_miconi-ad1-gn0](configs/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.yml) | [185](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.depth.csv) · [飽和率](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.tanh.csv) | 0.9690 (ep. 150) | — | — | running / pending |
+| [s11_10_miconi-ad1-gn0](configs/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.yml) | [200](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.depth.csv) · [飽和率](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.tanh.csv) | 0.9319 (ep. 200) | 0.9319 | 0.9319 | completed / completed |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 
