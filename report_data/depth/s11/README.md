@@ -1,4 +1,8 @@
-# S11 逆深度の途中評価
+# S11 逆深度の評価
+
+[200 epoch の最終評価と比較画像](check-5402517/) — 固定80 ms と Miconi の両方を同じ10時点で評価しました。
+
+## 途中評価
 
 [フレーム別CSV](DepthGN-GT-frames.csv) · [集計CSV](DepthGN-GT-summary.csv) · [予測マップ](DepthGN-maps.npz) · [解析コード](../../../analysis/depth/s11/)
 
