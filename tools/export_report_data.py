@@ -27,7 +27,10 @@ def export_metrics(run_dir, name, directory):
     """Snapshot all logged epochs, including any before a resume, without exposing partial CSVs."""
     if not name or name != os.path.basename(name):
         return None
-    series = {key: dict(read_metric(run_dir, key)) for key in KEYS}
+    keys = KEYS.copy()
+    if os.path.isfile(os.path.join(run_dir, "metrics", "depth_tv")):
+        keys.extend(["loss_without_tv", "depth_tv", "weighted_depth_tv"])
+    series = {key: dict(read_metric(run_dir, key)) for key in keys}
     steps = sorted(set().union(*series.values()))
     if not steps:
         return None
@@ -35,9 +38,9 @@ def export_metrics(run_dir, name, directory):
     with tempfile.NamedTemporaryFile(mode="w", dir=directory, newline="", delete=False) as fid:
         try:
             writer = csv.writer(fid, lineterminator="\n")
-            writer.writerow(["epoch"] + KEYS)
+            writer.writerow(["epoch"] + keys)
             for step in steps:
-                writer.writerow([step] + [series[key].get(step, "") for key in KEYS])
+                writer.writerow([step] + [series[key].get(step, "") for key in keys])
             fid.flush()
         except BaseException:
             os.unlink(fid.name)

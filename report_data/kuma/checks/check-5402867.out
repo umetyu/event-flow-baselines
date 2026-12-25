@@ -1,0 +1,24 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_depth_independent_roll_and_offset (tests.test_separate_translation.TestSeparateTranslation) ... ok
+test_lateral_and_forward_parallax (tests.test_separate_translation.TestSeparateTranslation) ... ok
+test_legacy_is_a_special_case (tests.test_separate_translation.TestSeparateTranslation) ... ok
+test_training (tests.test_separate_translation.TestSeparateTranslation) ... ok
+test_constant (tests.test_depth_tv.TestTV) ... ok
+test_s12_controls (tests.test_depth_tv.TestTV) ... ok
+test_space_time_and_batch (tests.test_depth_tv.TestTV) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.297s
+
+OK
+s13_06 1 base 0.8211267590522766 tv 0.0 grad_base 0.0 grad_tv 0.0 ratio 0.0
+s13_06 2 base 0.8469117879867554 tv 0.0 grad_base 0.0580834224820137 grad_tv 0.0 ratio 0.0
+s13_06 3 base 0.8567295074462891 tv 0.00023744282952975482 grad_base 0.09814810007810593 grad_tv 3.2320427894592285 ratio 0.1646513193845749
+s13_06 4 base 0.8359431028366089 tv 0.00031682272674515843 grad_base 0.12004915624856949 grad_tv 2.8686797618865967 ratio 0.11947938054800034
+MVSEC_OK s13_06_evflownet-ts80-ad1-tv_w1000_seed0 0.00014809049025643617
+s13_10 1 base 0.8211267590522766 tv 0.0 grad_base 0.0 grad_tv 0.0 ratio 0.0
+s13_10 2 base 0.8473442792892456 tv 0.0 grad_base 0.05060483515262604 grad_tv 0.0 ratio 0.0
+s13_10 3 base 0.9156922698020935 tv 0.00016602945106569678 grad_base 0.43281736969947815 grad_tv 2.298769950866699 ratio 0.02655588835477829
+s13_10 4 base 0.8768666386604309 tv 0.00019920295744668692 grad_base 0.10822636634111404 grad_tv 2.1763556003570557 ratio 0.1005464568734169
+MVSEC_OK s13_10_evflownet-miconi-ad1-tv_w1000_seed0 0.00015370994515251368
+S13_OK

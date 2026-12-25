@@ -476,6 +476,12 @@ def build():
                 separate["model"]["depth_composition"] = "separate_translation"
                 train[key.replace("s10_", "s12_").replace("ad1_", "ad1-separate_")] = separate
 
+                # S13 keeps S12's motion head and only changes the training objective.
+                tv = copy.deepcopy(separate)
+                tv["experiment"] = "step13"
+                tv["loss"]["depth_tv_weight"] = 0.005
+                train[key.replace("s10_", "s13_").replace("ad1_", "ad1-tv_")] = tv
+
     return train, evals
 
 

@@ -15,20 +15,23 @@ scores = read("scores.csv")
 assert sorted(jobs)==sorted(s['run'] for s in scores)
 stamp = next(iter(jobs.values()))["as_of"]
 groups = [
-    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_"))),
+    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_"))),
     ("全イベント積算とVoxel（S10）",lambda s: s["run"].startswith("s10_")),
     ("Depthのゼロ初期化とGroupNorm（S11）",lambda s: s["run"].startswith("s11_")),
     ("Affineと並進を分離（S12）",lambda s: s["run"].startswith("s12_")),
+    ("逆深度の平滑化（S13）",lambda s: s["run"].startswith("s13_")),
 ]
 lines = ["# Kuma 実験一覧", "", f"集計日時 {stamp}。{len(scores)} 条件のうち {sum(bool(s['epoch200_mvsec_dt1']) for s in scores)} 条件で200 epoch目のMVSEC AEEを記録済み。",
          "", "[数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)",
          "", "AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。",
          "", "- **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。",
-         "- **別評価** は従来版では学習lossが最小の重み、S10〜S12では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。",
+         "- **別評価** は従来版では学習lossが最小の重み、S10〜S13では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。",
          "- 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。",
          "- 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。"]
 for title, selected in groups:
     lines += ["", "## "+title,""]
+    if "S13" in title:
+        lines += ["S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-depthtv-20261225/)を追加しました。CSVの loss は合計、loss_without_tv は従来項、weighted_depth_tv は追加分です。",""]
     if "S12" in title:
         lines += ["S11と同じ設定で、[Affine 6係数と並進3係数を分けて推定](../../docs/affine-depth-s12.md)します。固定80 msとMiconiをそれぞれS11の同じ入力と比較します。",""]
     if "S11" in title:

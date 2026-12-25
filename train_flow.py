@@ -14,6 +14,7 @@ from torch.optim import *
 from configs.parser import YAMLParser
 from dataloader.h5 import H5Loader
 from loss.flow import AEE, EventWarping
+from loss.depth_tv import depth_tv, window_tv
 from models.model import (
     FireNet,
     RNNFireNet,
@@ -361,6 +362,13 @@ def train(args, config_parser):
         depth_meter = DepthMeter()
 
     # simulation variables
+    tv_weight = float(config["loss"].get("depth_tv_weight", 0.0))
+    if not np.isfinite(tv_weight) or tv_weight < 0:
+        raise ValueError("depth_tv_weight must be finite and nonnegative")
+    if tv_weight and config["model"].get("flow_head") != "affine_depth":
+        raise ValueError("Depth TV requires the affine_depth model")
+    tv_terms = []
+    tv_sum = 0.
     train_loss = 0
     best_loss = 1.0e6
     best_val_loss = {metric: 1.0e6 for metric, _, _ in val_sets}
@@ -451,6 +459,7 @@ def train(args, config_parser):
             if data.new_seq:
                 data.new_seq = False
 
+                tv_terms.clear()
                 loss_function.reset()
                 model.reset_states()
                 optimizer.zero_grad()
@@ -459,6 +468,13 @@ def train(args, config_parser):
                 epoch_time = time.time() - t_epoch
                 epoch_loss = train_loss / (data.samples + 1)
                 mlflow.log_metric("loss", epoch_loss, step=data.epoch)
+                if tv_weight:
+                    mean_tv = tv_sum / (data.samples + 1)
+                    mlflow.log_metric("depth_tv", mean_tv, step=data.epoch)
+                    mlflow.log_metric("weighted_depth_tv", tv_weight * mean_tv, step=data.epoch)
+                    mlflow.log_metric("loss_without_tv", epoch_loss - tv_weight * mean_tv, step=data.epoch)
+                    tv_sum = 0.
+                    print("Depth TV", data.epoch+1, mean_tv, "weighted", tv_weight * mean_tv, flush=True)
                 mlflow.log_metric("epoch_time_s", epoch_time, step=data.epoch)
                 flush_meter("train",data.epoch)
                 if depth_meter is not None:
@@ -553,6 +569,9 @@ def train(args, config_parser):
                 inputs["event_mask"].to(device),
             )
 
+            if tv_weight:
+                tv_terms.append(depth_tv(x["relative_inverse_depth"]))
+
             # backward pass
             if loss_function.num_events >= config["data"]["window_loss"]:
 
@@ -562,6 +581,11 @@ def train(args, config_parser):
 
                 # loss
                 loss = loss_function()
+                if tv_weight:
+                    tv = window_tv(tv_terms)
+                    loss = loss + tv_weight * tv
+                    tv_sum += tv.detach().item()
+                    tv_terms.clear()
                 train_loss += loss.item()
 
                 # update number of loss samples seen by the network

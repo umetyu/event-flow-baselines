@@ -40,7 +40,7 @@ def rows(path):
         return {row["run"]:row for row in csv.DictReader(f)}
 old = rows(dest/"scores.csv")
 new = rows(temp/"scores.csv")
-expected = set(Path("separate2.txt").read_text().splitlines())
+expected = set(Path("tv2.txt").read_text().splitlines())
 if (old.keys() | expected) != new.keys() or any(
     int(r["epochs_done"]) > int(new[n]["epochs_done"]) or
     any(r[k] and not new[n][k] for k in ("epoch200_mvsec_dt1", "eval_mean"))
