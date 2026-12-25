@@ -1,13 +1,13 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-25T12:11:14+01:00。35 条件のうち 35 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-25T12:30:29+01:00。37 条件のうち 35 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
 AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。
 
 - **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。
-- **別評価** は従来版では学習lossが最小の重み、S10・S11では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
+- **別評価** は従来版では学習lossが最小の重み、S10〜S12では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
 - 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。
 - 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。
 
@@ -62,6 +62,15 @@ S10の06と10を対照とします。4段すべての深度予測で1×1畳み�
 |:--|:--|--:|--:|--:|:--|
 | [s11_06_ts80-ad1-gn0](configs/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.yml) | [200](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_06_evflownet-ts80-ad1-gn0_w1000_seed0.depth.csv) | 1.0699 (ep. 200) | 1.0699 | 1.0699 | completed / completed |
 | [s11_10_miconi-ad1-gn0](configs/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.yml) | [200](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.csv) · [逆深度・勾配](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.depth.csv) · [飽和率](metrics/s11_10_evflownet-miconi-ad1-gn0_w1000_seed0.tanh.csv) | 0.9319 (ep. 200) | 0.9319 | 0.9319 | completed / completed |
+
+## Affineと並進を分離（S12）
+
+S11と同じ設定で、[Affine 6係数と並進3係数を分けて推定](../../docs/affine-depth-s12.md)します。固定80 msとMiconiをそれぞれS11の同じ入力と比較します。
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s12_06_ts80-ad1-separate](configs/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | running / pending |
+| [s12_10_miconi-ad1-separate](configs/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | running / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 

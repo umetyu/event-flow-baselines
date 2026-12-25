@@ -7,11 +7,18 @@ import torch
 from check13 import EVFlowNet, H5Loader, EventWarping, model_input, config, YAMLParser, device, mv
 from models.depth_meter import DepthMeter
 
-def test(name, idx):
+def test(name, idx, separate=False):
     c = YAMLParser("configs/exp/" + name + ".yml").config
-    old = config(idx-1)
+    if separate:
+        baseline = name.replace("s12_", "s11_").replace("-separate_", "-gn0_")
+        old = YAMLParser("configs/exp/" + baseline + ".yml").config
+    else:
+        old = config(idx-1)
     original = copy.deepcopy(c)
-    assert original["model"].pop("depth_gn_zero") is True
+    if separate:
+        assert original["model"].pop("depth_composition") == "separate_translation"
+    else:
+        assert original["model"].pop("depth_gn_zero") is True
     original["experiment"] = old["experiment"]
     assert original == old
     m = c["model"]
@@ -19,9 +26,9 @@ def test(name, idx):
     base = EVFlowNet(old['model'].copy())
     torch.manual_seed(0)
     net = EVFlowNet(m.copy())
-    assert sum(p.numel() for p in net.parameters()) == sum(p.numel() for p in base.parameters())
+    assert sum(p.numel() for p in net.parameters()) == sum(p.numel() for p in base.parameters()) + (1539 if separate else 0)
     for k,w in net.state_dict().items():
-        if '.preds.' in k:
+        if '.preds.' in k or k.startswith('affine.translation.'):
             assert not torch.count_nonzero(w)
         else:
             assert torch.equal(w,base.state_dict()[k]), k
@@ -51,6 +58,8 @@ def test(name, idx):
         if step==0:
             assert all(torch.allclose(r,torch.ones_like(r)) for r in net.depth_maps)
             assert net.affine.fc.weight.grad.norm()>0 and not any(gradients)
+            if separate:
+                assert net.affine.translation.weight.grad.norm()>0
         if step==1: assert min(gradients)>0
         if step>=2: assert min(spread)>0 and net.multires_unet.decoders[-1].conv2d.weight.grad.norm()>0
         if step==3 and idx==10:
@@ -75,8 +84,12 @@ def test(name, idx):
         print('MVSEC_OK',name,float(rho.std()),flush=True)
 
 if __name__=='__main__':
-    names=Path('depth2.txt').read_text().splitlines()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--separate', action='store_true')
+    separate = parser.parse_args().separate
+    names=Path('separate2.txt' if separate else 'depth2.txt').read_text().splitlines()
     assert len(names)==2
     for name,idx in zip(names,[6,10]):
-        test(name,idx)
-    print('DEPTH2_OK')
+        test(name,idx,separate)
+    print('S12_OK' if separate else 'DEPTH2_OK')

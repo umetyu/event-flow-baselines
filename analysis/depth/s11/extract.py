@@ -7,8 +7,8 @@ from dataloader.encodings import binary_search_array,events_to_voxel
 from utils.utils import model_input
 from train_flow import build_validation_sets
 root=Path(os.getenv('DEPTHGN_ROOT', Path.cwd().parent))
-dest=Path(__file__).parent
-names={int(n.split('_')[1])-1:n for n in Path('depth2.txt').read_text().splitlines()}
+dest=Path(os.getenv('DEPTH_OUTPUT', Path(__file__).parent))
+names={int(n.split('_')[1])-1:n for n in Path(os.getenv('DEPTH_MANIFEST','depth2.txt')).read_text().splitlines()}
 ids=[6,10]
 frames=[450,700,950,977,1000,1030,1061,1300,1550,1800]
 def cfg(i):
