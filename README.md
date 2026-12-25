@@ -9,7 +9,7 @@
 | Kumaで学習した35条件と進捗 | [実験一覧・設定・各epochのCSV](report_data/kuma/) · [集計CSV](report_data/kuma/scores.csv) · [Slurm ID](report_data/kuma/jobs.csv) |
 | 以前のベースラインとIzarの結果 | [旧集計](report_data/summary.md) · [全記録](report_data/runs.csv) · [チェックポイント別AEE](report_data/checkpoint_aee.csv) · [旧学習曲線](report_data/metrics/) · [初期実験](analysis/pilot/) |
 | 学習後に別ジョブで測定した4系列のスコア | [系列別の評価CSV](report_data/kuma/evaluation.csv) · [以前のAEEワークブック](report_data/history/MVSEC-AEE-dt1.xlsx) |
-| Affine＋Depthの検証 | [深度比較・GT・飽和の原因](report_data/depth/) · [深度診断コード](analysis/depth/) |
+| Affine＋Depthの検証 | [深度比較・GT・飽和の原因](report_data/depth/) · [深度診断コード](analysis/depth/) · [S12の合成式とテスト](docs/affine-depth-s12.md) |
 | Voxel、固定τ、Multi-τ、Hebbian、ConvGRU、Affineの比較 | [比較図・動画と元データ](analysis/flow/) · [速度とτごとの重み](analysis/tau_speed/) |
 | 実験コード | [モデル](models/model.py) · [Hebbian](models/hebbian.py) · [MiconiとSpatial](models/trace_fusion.py) · [イベント積算](dataloader/h5.py) · [学習](train_flow.py) · [設定生成](experiments/matrix.py) · [Kuma実行記録](cluster/kuma/) |
 

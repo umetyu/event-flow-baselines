@@ -74,12 +74,13 @@ class AffineFlowHead(torch.nn.Module):
         return flows, masks, params
 
 
-def relative_depth_flow(params, logits):
+def relative_depth_flow(params, logits, translation=None):
     """K=1 affine plus learned relative inverse depth, not a metric pose estimate.
 
-    Global translation and isotropic expansion carry parallax. Roll and
-    trace-free deformation stay independent of depth. Uniform depth exactly
-    recovers the six-parameter affine field.
+    S10/S11 tie parallax to the affine offset and trace. S12 predicts an
+    independent 3-vector for the first-order translational motion field.
+    Its image-plane coefficients absorb focal length and unknown scale.
+    For constant depth both formulations yield an affine field.
     """
     n,_,h,w=logits.shape
     rho=torch.nn.functional.softplus(logits)+1e-4
@@ -87,6 +88,14 @@ def relative_depth_flow(params, logits):
     x=torch.linspace(-1,1,w,device=logits.device,dtype=logits.dtype).view(1,1,1,w)
     y=torch.linspace(-1,1,h,device=logits.device,dtype=logits.dtype).view(1,1,h,1)
     a,b,c,d,e,f=params.reshape(n,6,1,1).split(1,dim=1)
+    if translation is not None:
+        # Image x right, y down. Positive tz expands the field outwards.
+        # The base affine remains independent of the inverse-depth map.
+        tx, ty, tz = translation.reshape(n, 3, 1, 1).split(1, dim=1)
+        u = a*x + b*y + c + rho*(x*tz - tx)
+        v = d*x + e*y + f + rho*(y*tz - ty)
+        return torch.cat((u, v), 1), rho
+
     radial=(a+e)*0.5
     u=a*x+b*y+c+(rho-1)*(c+radial*x)
     v=d*x+e*y+f+(rho-1)*(f+radial*y)
@@ -94,10 +103,24 @@ def relative_depth_flow(params, logits):
 
 
 class DepthAffineHead(AffineFlowHead):
-    def forward(self,bottleneck,logits):
-        params=self.fc(bottleneck.mean((2,3))).tanh().view(-1,1,2,3)
-        fields=[relative_depth_flow(params,l) for l in logits]
-        return [p[0] for p in fields],[p[1] for p in fields],params
+    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False):
+        if num_motions != 1 or quadratic:
+            raise ValueError("Depth head requires a single affine motion")
+        super().__init__(in_channels, num_motions)
+        self.translation = None
+        if separate_translation:
+            # Match S11's zero-flow start without changing subsequent RNG draws.
+            with torch.random.fork_rng(devices=[]):
+                self.translation = torch.nn.Linear(in_channels, 3)
+            torch.nn.init.zeros_(self.translation.weight)
+            torch.nn.init.zeros_(self.translation.bias)
+
+    def forward(self, bottleneck, logits):
+        pooled = bottleneck.mean((2, 3))
+        params = self.fc(pooled).tanh().view(-1, 1, 2, 3)
+        translation = None if self.translation is None else self.translation(pooled).tanh()
+        fields = [relative_depth_flow(params, z, translation) for z in logits]
+        return [p[0] for p in fields], [p[1] for p in fields], params
 
 
 def pop_flow_head(unet_kwargs, net_kwargs):
@@ -430,6 +453,11 @@ class EVFlowNet(BaseModel):
                 self.hebbian = HebbianTS(len(taus), **hebbian)
                 unet_kwargs["num_bins"] = 2 * self.hebbian.outputs
 
+        composition = unet_kwargs.pop("depth_composition", "legacy")
+        if composition not in ("legacy", "separate_translation"):
+            raise ValueError(f"Unknown depth_composition: {composition}")
+        if composition != "legacy" and self.flow_head != "affine_depth":
+            raise ValueError("separate_translation requires affine_depth")
         self.depth_gn_zero = unet_kwargs.pop("depth_gn_zero", False)
         if self.depth_gn_zero and self.flow_head != "affine_depth":
             raise ValueError("depth_gn_zero requires affine_depth")
@@ -459,12 +487,15 @@ class EVFlowNet(BaseModel):
                 heads[index] = torch.nn.Sequential(
                     torch.nn.GroupNorm(1, conv.in_channels, affine=False), pred
                 )
-        self.affine = (
-            (DepthAffineHead if self.flow_head=="affine_depth" else AffineFlowHead)(
-                self.multires_unet.max_num_channels, num_motions, self.flow_head == "quadratic")
-            if self.flow_head != "dense"
-            else None
-        )
+        channels = self.multires_unet.max_num_channels
+        if self.flow_head == "affine_depth":
+            self.affine = DepthAffineHead(
+                channels, num_motions, separate_translation=composition == "separate_translation"
+            )
+        elif self.flow_head == "dense":
+            self.affine = None
+        else:
+            self.affine = AffineFlowHead(channels, num_motions, self.flow_head == "quadratic")
 
     def detach_states(self):
         pass

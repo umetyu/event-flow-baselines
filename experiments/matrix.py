@@ -470,6 +470,12 @@ def build():
                 stabilized["model"]["depth_gn_zero"] = True
                 train[key.replace("s10_", "s11_").replace("ad1_", "ad1-gn0_")] = stabilized
 
+                # S12 changes only how the global coefficients and inverse depth interact.
+                separate = copy.deepcopy(stabilized)
+                separate["experiment"] = "step12"
+                separate["model"]["depth_composition"] = "separate_translation"
+                train[key.replace("s10_", "s12_").replace("ad1_", "ad1-separate_")] = separate
+
     return train, evals
 
 
