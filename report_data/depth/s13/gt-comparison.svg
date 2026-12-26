@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620">
+<rect width="1080" height="620" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#17314a">
+<text x="25" y="38" fill="#17314a" font-size="26" text-anchor="start">Relative inverse depth at epoch 200</text>
+<text x="25" y="66" fill="#17314a" font-size="15" text-anchor="start">Indoor Flying 1   /   Mean over 10 matched frames   /   Dashed line marks the uniform prediction</text>
+<text x="25" y="116" fill="#17314a" font-size="21" text-anchor="start">All valid pixels</text>
+<text x="195" y="155" fill="#17314a" font-size="16" text-anchor="start">MAE  ↓</text>
+<text x="420" y="155" fill="#17314a" font-size="16" text-anchor="start">Spearman  ↑</text>
+<path d="M153.0,175v335" stroke="#dfe6eb"/>
+<text x="153.0" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.30</text>
+<path d="M225.5,175v335" stroke="#dfe6eb"/>
+<text x="225.5" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.35</text>
+<path d="M298.00000000000006,175v335" stroke="#dfe6eb"/>
+<text x="298.00000000000006" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.40</text>
+<path d="M370.5,175v335" stroke="#dfe6eb"/>
+<text x="370.5" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.45</text>
+<path d="M257.6784472082843,175v335" stroke="#405a70" stroke-dasharray="5 5"/>
+<text x="25" y="585" fill="#17314a" font-size="16" text-anchor="start">Uniform MAE   0.3722</text>
+<text x="25" y="194" fill="#17314a" font-size="17" text-anchor="start">Fixed 80 ms</text>
+<text x="43" y="233" fill="#275399" font-size="16" text-anchor="start">S11</text>
+<path d="M257.6784472082843,228H301.3053439633674" stroke="#275399" stroke-width="2"/>
+<circle cx="301.3053439633674" cy="228" r="5" fill="#275399"/>
+<text x="311.3053439633674" y="233" fill="#275399" font-size="15" text-anchor="start">0.4023</text>
+<text x="465" y="233" fill="#275399" font-size="16" text-anchor="middle">0.023</text>
+<text x="43" y="275" fill="#047e73" font-size="16" text-anchor="start">S12</text>
+<path d="M257.6784472082843,270H267.3059406841606" stroke="#047e73" stroke-width="2"/>
+<circle cx="267.3059406841606" cy="270" r="5" fill="#047e73"/>
+<text x="277.3059406841606" y="275" fill="#047e73" font-size="15" text-anchor="start">0.3788</text>
+<text x="465" y="275" fill="#047e73" font-size="16" text-anchor="middle">0.129</text>
+<text x="43" y="317" fill="#b14321" font-size="16" text-anchor="start">S13</text>
+<path d="M257.6784472082843,312H272.6510107605027" stroke="#b14321" stroke-width="2"/>
+<circle cx="272.6510107605027" cy="312" r="5" fill="#b14321"/>
+<text x="282.6510107605027" y="317" fill="#b14321" font-size="15" text-anchor="start">0.3825</text>
+<text x="465" y="317" fill="#b14321" font-size="16" text-anchor="middle">0.008</text>
+<text x="25" y="360" fill="#17314a" font-size="17" text-anchor="start">Miconi</text>
+<text x="43" y="399" fill="#275399" font-size="16" text-anchor="start">S11</text>
+<path d="M257.6784472082843,394H284.1750789632106" stroke="#275399" stroke-width="2"/>
+<circle cx="284.1750789632106" cy="394" r="5" fill="#275399"/>
+<text x="294.1750789632106" y="399" fill="#275399" font-size="15" text-anchor="start">0.3905</text>
+<text x="465" y="399" fill="#275399" font-size="16" text-anchor="middle">0.005</text>
+<text x="43" y="441" fill="#047e73" font-size="16" text-anchor="start">S12</text>
+<path d="M257.6784472082843,436H318.73510789102784" stroke="#047e73" stroke-width="2"/>
+<circle cx="318.73510789102784" cy="436" r="5" fill="#047e73"/>
+<text x="328.73510789102784" y="441" fill="#047e73" font-size="15" text-anchor="start">0.4143</text>
+<text x="465" y="441" fill="#047e73" font-size="16" text-anchor="middle">0.075</text>
+<text x="43" y="483" fill="#b14321" font-size="16" text-anchor="start">S13</text>
+<path d="M257.6784472082843,478H340.2051761277851" stroke="#b14321" stroke-width="2"/>
+<circle cx="340.2051761277851" cy="478" r="5" fill="#b14321"/>
+<text x="350.2051761277851" y="483" fill="#b14321" font-size="15" text-anchor="start">0.4291</text>
+<text x="465" y="483" fill="#b14321" font-size="16" text-anchor="middle">0.013</text>
+<text x="555" y="116" fill="#17314a" font-size="21" text-anchor="start">Valid pixels with events</text>
+<text x="725" y="155" fill="#17314a" font-size="16" text-anchor="start">MAE  ↓</text>
+<text x="950" y="155" fill="#17314a" font-size="16" text-anchor="start">Spearman  ↑</text>
+<path d="M683.0,175v335" stroke="#dfe6eb"/>
+<text x="683.0" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.30</text>
+<path d="M755.5,175v335" stroke="#dfe6eb"/>
+<text x="755.5" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.35</text>
+<path d="M828.0,175v335" stroke="#dfe6eb"/>
+<text x="828.0" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.40</text>
+<path d="M900.5,175v335" stroke="#dfe6eb"/>
+<text x="900.5" y="537" fill="#17314a" font-size="14" text-anchor="middle">0.45</text>
+<path d="M726.7495614131527,175v335" stroke="#405a70" stroke-dasharray="5 5"/>
+<text x="555" y="585" fill="#17314a" font-size="16" text-anchor="start">Uniform MAE   0.3302</text>
+<text x="555" y="194" fill="#17314a" font-size="17" text-anchor="start">Fixed 80 ms</text>
+<text x="573" y="233" fill="#275399" font-size="16" text-anchor="start">S11</text>
+<path d="M726.7495614131527,228H800.1464410172099" stroke="#275399" stroke-width="2"/>
+<circle cx="800.1464410172099" cy="228" r="5" fill="#275399"/>
+<text x="810.1464410172099" y="233" fill="#275399" font-size="15" text-anchor="start">0.3808</text>
+<text x="995" y="233" fill="#275399" font-size="16" text-anchor="middle">0.074</text>
+<text x="573" y="275" fill="#047e73" font-size="16" text-anchor="start">S12</text>
+<path d="M726.7495614131527,270H780.5753414765474" stroke="#047e73" stroke-width="2"/>
+<circle cx="780.5753414765474" cy="270" r="5" fill="#047e73"/>
+<text x="790.5753414765474" y="275" fill="#047e73" font-size="15" text-anchor="start">0.3673</text>
+<text x="995" y="275" fill="#047e73" font-size="16" text-anchor="middle">0.205</text>
+<text x="573" y="317" fill="#b14321" font-size="16" text-anchor="start">S13</text>
+<path d="M726.7495614131527,312H786.6569798918215" stroke="#b14321" stroke-width="2"/>
+<circle cx="786.6569798918215" cy="312" r="5" fill="#b14321"/>
+<text x="796.6569798918215" y="317" fill="#b14321" font-size="15" text-anchor="start">0.3715</text>
+<text x="995" y="317" fill="#b14321" font-size="16" text-anchor="middle">0.006</text>
+<text x="555" y="360" fill="#17314a" font-size="17" text-anchor="start">Miconi</text>
+<text x="573" y="399" fill="#275399" font-size="16" text-anchor="start">S11</text>
+<path d="M726.7495614131527,394H760.0576011199701" stroke="#275399" stroke-width="2"/>
+<circle cx="760.0576011199701" cy="394" r="5" fill="#275399"/>
+<text x="770.0576011199701" y="399" fill="#275399" font-size="15" text-anchor="start">0.3531</text>
+<text x="995" y="399" fill="#275399" font-size="16" text-anchor="middle">0.062</text>
+<text x="573" y="441" fill="#047e73" font-size="16" text-anchor="start">S12</text>
+<path d="M726.7495614131527,436H838.9703978777146" stroke="#047e73" stroke-width="2"/>
+<circle cx="838.9703978777146" cy="436" r="5" fill="#047e73"/>
+<text x="848.9703978777146" y="441" fill="#047e73" font-size="15" text-anchor="start">0.4076</text>
+<text x="995" y="441" fill="#047e73" font-size="16" text-anchor="middle">0.120</text>
+<text x="573" y="483" fill="#b14321" font-size="16" text-anchor="start">S13</text>
+<path d="M726.7495614131527,478H829.2412219564649" stroke="#b14321" stroke-width="2"/>
+<circle cx="829.2412219564649" cy="478" r="5" fill="#b14321"/>
+<text x="839.2412219564649" y="483" fill="#b14321" font-size="15" text-anchor="start">0.4009</text>
+<text x="995" y="483" fill="#b14321" font-size="16" text-anchor="middle">0.080</text>
+</g></svg>

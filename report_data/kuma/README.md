@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-26T05:38:13+01:00。49 条件のうち 38 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-26T07:37:00+01:00。49 条件のうち 39 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -79,7 +79,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
 | [s13_06_ts80-ad1-tv](configs/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.yml) | [200](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.depth.csv) | 1.1389 (ep. 200) | 1.1389 | — | completed / pending |
-| [s13_10_miconi-ad1-tv](configs/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.yml) | [184](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.depth.csv) · [飽和率](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.tanh.csv) | 0.9604 (ep. 150) | — | — | running / pending |
+| [s13_10_miconi-ad1-tv](configs/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.yml) | [200](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.depth.csv) · [飽和率](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.tanh.csv) | 0.8983 (ep. 200) | 0.8983 | — | completed / pending |
 
 ## τペアの共活動（S14）
 

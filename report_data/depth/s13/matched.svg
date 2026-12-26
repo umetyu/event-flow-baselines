@@ -48,12 +48,12 @@
 <circle cx="374" cy="275.27" r="4" fill="#b14321"/>
 <path d="M379,275.27 L397,260.64" stroke="#b14321"/>
 <text x="401" y="265.6428268753344" text-anchor="start" font-size="15" fill="#b14321">1.1389</text>
-<text x="539" y="143" text-anchor="start" font-size="19" fill="#17283d">Miconi   ·   epoch 150</text>
+<text x="539" y="143" text-anchor="start" font-size="19" fill="#17283d">Miconi   ·   epoch 200</text>
 <rect x="503" y="438" width="410" height="75" rx="6" fill="#f0f4f8"/>
 <text x="517" y="462" text-anchor="start" font-size="15" fill="#17283d">Epoch 200   /   AEE (px)</text>
 <text x="517" y="491" text-anchor="start" font-size="15" fill="#275399">S11  0.9319</text>
 <text x="647" y="491" text-anchor="start" font-size="15" fill="#047e73">S12  0.9258</text>
-<text x="777" y="491" text-anchor="start" font-size="15" fill="#b14321">S13  pending</text>
+<text x="777" y="491" text-anchor="start" font-size="15" fill="#b14321">S13  0.8983</text>
 <text x="527" y="365.0" text-anchor="end" font-size="13" fill="#17283d">0.8</text>
 <path d="M539,360.0h300" stroke="#d8e0eb"/>
 <text x="527" y="315.0" text-anchor="end" font-size="13" fill="#17283d">1.0</text>
@@ -69,22 +69,25 @@
 <text x="739" y="383" text-anchor="middle" font-size="14" fill="#17283d">150</text>
 <text x="839" y="383" text-anchor="middle" font-size="14" fill="#17283d">200</text>
 <text x="689" y="415" text-anchor="middle" font-size="15" fill="#17283d">Epoch</text>
-<polyline points="539,202.41 639,297.07 739,317.76" fill="none" stroke="#275399" stroke-width="2.6"/>
+<polyline points="539,202.41 639,297.07 739,317.76 839,327.02" fill="none" stroke="#275399" stroke-width="2.6"/>
 <circle cx="539" cy="202.41" r="4" fill="#275399"/>
 <circle cx="639" cy="297.07" r="4" fill="#275399"/>
 <circle cx="739" cy="317.76" r="4" fill="#275399"/>
-<path d="M744,317.76 L762,300.63" stroke="#275399"/>
-<text x="766" y="305.62999682874766" text-anchor="start" font-size="15" fill="#275399">0.9690</text>
-<polyline points="539,239.42 639,313.79 739,327.23" fill="none" stroke="#047e73" stroke-width="2.6"/>
+<circle cx="839" cy="327.02" r="4" fill="#275399"/>
+<path d="M844,327.02 L862,309.34" stroke="#275399"/>
+<text x="866" y="314.33648799724534" text-anchor="start" font-size="15" fill="#275399">0.9319</text>
+<polyline points="539,239.42 639,313.79 739,327.23 839,328.56" fill="none" stroke="#047e73" stroke-width="2.6"/>
 <circle cx="539" cy="239.42" r="4" fill="#047e73"/>
 <circle cx="639" cy="313.79" r="4" fill="#047e73"/>
 <circle cx="739" cy="327.23" r="4" fill="#047e73"/>
-<path d="M744,327.23 L762,342.63" stroke="#047e73"/>
-<text x="766" y="347.62999682874766" text-anchor="start" font-size="15" fill="#047e73">0.9311</text>
-<polyline points="539,240.99 639,316.05 739,319.90" fill="none" stroke="#b14321" stroke-width="2.6"/>
+<circle cx="839" cy="328.56" r="4" fill="#047e73"/>
+<path d="M844,328.56 L862,330.34" stroke="#047e73"/>
+<text x="866" y="335.33648799724534" text-anchor="start" font-size="15" fill="#047e73">0.9258</text>
+<polyline points="539,240.99 639,316.05 739,319.90 839,335.43" fill="none" stroke="#b14321" stroke-width="2.6"/>
 <circle cx="539" cy="240.99" r="4" fill="#b14321"/>
 <circle cx="639" cy="316.05" r="4" fill="#b14321"/>
 <circle cx="739" cy="319.90" r="4" fill="#b14321"/>
-<path d="M744,319.90 L762,321.63" stroke="#b14321"/>
-<text x="766" y="326.62999682874766" text-anchor="start" font-size="15" fill="#b14321">0.9604</text>
+<circle cx="839" cy="335.43" r="4" fill="#b14321"/>
+<path d="M844,335.43 L862,351.34" stroke="#b14321"/>
+<text x="866" y="356.33648799724534" text-anchor="start" font-size="15" fill="#b14321">0.8983</text>
 </g></svg>
