@@ -1,0 +1,26 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_configs (tests.test_tied.TiedTest) ... ok
+test_zero_correction (tests.test_tied.TiedTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.494s
+
+OK
+s17_01 1 0.8211267590522766 156.7046356201172
+s17_01 2 0.8637679219245911 177.83639526367188
+s17_01 3 0.8553627729415894 170.37794494628906
+DEPTH 1 steps 4 finest [0.00041104311821982265, 0.00012979355233255774, 0.5, 0.08027835190296173, -0.0011331632267683744, 0.9988534450531006, 0.005431321915239096, 1.002905249595642]
+s17_01 4 0.833149790763855 94.04590606689453
+MVSEC_OK s17_01_evflownet-voxel5-ad1-tied_w1000_seed0
+s17_02 1 0.8211267590522766 157.51502990722656
+s17_02 2 0.8627434968948364 110.97119140625
+s17_02 3 0.8695143461227417 195.9987030029297
+DEPTH 1 steps 4 finest [-5.319398769643158e-05, 0.0002391015732428059, 0.5, 0.11492501199245453, -0.001861259457655251, 0.9990044832229614, 0.00783650390803814, 1.0053561925888062]
+s17_02 4 0.8428055047988892 144.31005859375
+MVSEC_OK s17_02_evflownet-ts20-ad1-tied_w1000_seed0
+S17_OK

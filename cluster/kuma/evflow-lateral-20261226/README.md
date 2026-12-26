@@ -91,3 +91,31 @@ PixelはStaticより検証AEEが20 epochで7.8%、50 epochで4.0%低い。近傍
 OD2検証AEEの46〜50 epoch平均では、SmoothがCenteredよりVoxelで9.2%、加算TSで8.7%高い。20 epochでの改善は続かなかった。平滑化の採用を保留し、50 epochで両入力の検証誤差が最も小さかったCenteredを[補正3係数の必要性を調べる比較](../evflow-tied-20261226/)の基準にする。初期値は1種類で、訓練は継続する。
 
 [20 epochのIF1評価](../../../report_data/kuma/metrics/gt-s15-ep020-summary.csv)は[同じ10フレーム](../../../report_data/kuma/metrics/gt-s15-ep020-frames.csv)で検算した。全有効画素での平均相対逆深度MAEは6条件で0.3897〜0.4166、一様予測で0.3722。平均Spearman相関は−0.166〜0.032。深度の値は画素ごとに変化し、勾配もあるが、この時点では正解値に近づいたとはいえない。深度評価は報告のみに使用する。
+
+## 100 epoch時点のフロー
+
+OD2は96〜100 epochの検証平均、MVSECは100 epochのテスト4系列平均。どちらもAEE（px）。学習はseed 0のみ。
+
+| Dense入力 | OD2 | MVSEC |
+|---|---:|---:|
+| S10 Multi-τ | 2.1159 | 0.8182 |
+| S10 Miconi | 3.1048 | 0.8691 |
+| S14 Static | 2.1346 | 0.8811 |
+| S14 Pixel | 2.0281 | 0.8344 |
+| S14 Spatial | 2.0799 | 0.8473 |
+| S14 Oja | 1.9851 | 0.8167 |
+
+20・50 epochではPixelを上回っていたOjaの検証誤差が、100 epochで初めて4条件中最小になった。100 epochではPixelより2.1%低い。テストのMulti-τとの差は0.0015 pxだけで、優位性は未確定。Pixelは3時点ともStaticより検証AEEが低い。時間差を導入したS16とSpatialの比較が揃うまで次の変更は保留する。
+
+| Affine＋Depth | Voxel OD2 | Voxel MVSEC | 加算20 ms OD2 | 加算20 ms MVSEC |
+|---|---:|---:|---:|---:|
+| S10 | 2.9978 | 0.9362 | 2.5480 | 1.3760 |
+| S15 Separate | 2.9194 | 0.9245 | 2.4162 | 1.3880 |
+| S15 Centered | 2.8833 | 0.9453 | 2.3428 | 1.3251 |
+| S15 Smooth | 2.6582 | 0.8735 | 2.8452 | 1.3247 |
+
+SmoothはCenteredに比べて検証AEEがVoxelでは7.8%低く、加算20 msでは21.4%高い。入力と時点をまたいで再現しないため一律には採用しない。100 epochの最終解像度では全6条件で一様化率が0、勾配ノルムは0.208〜0.709だった。
+
+[50 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep050-summary.csv)で、Voxel Centeredの相対逆深度MAEは全有効画素で0.3656。一様予測の0.3722より1.76%低く、[IF1の10時点](../../../report_data/kuma/metrics/gt-s15-ep050-frames.csv)のうち6時点で改善した。平均順位相関は0.085で、イベント画素ではMAEが0.3333と一様予測の0.3302を上回った。深度の再現性は後続の評価で確認する。
+
+[100 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep100-summary.csv)では同じVoxel CenteredのMAEが0.3744、平均順位相関が0.011になった。50 epochでの改善は続かず、全6条件で[IF1の10時点](../../../report_data/kuma/metrics/gt-s15-ep100-frames.csv)の平均MAEが一様予測を超えた。フロー推定と深度推定の評価は引き続き分ける。
