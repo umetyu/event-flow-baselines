@@ -78,7 +78,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s13_06_ts80-ad1-tv](configs/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.yml) | [200](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.depth.csv) | 1.1389 (ep. 200) | 1.1389 | — | completed / pending |
+| [s13_06_ts80-ad1-tv](configs/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.yml) | [200](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.depth.csv) | 1.1389 (ep. 200) | 1.1389 | 1.1389 | completed / completed |
 | [s13_10_miconi-ad1-tv](configs/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.yml) | [200](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.depth.csv) · [飽和率](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.tanh.csv) | 0.8983 (ep. 200) | 0.8983 | — | completed / pending |
 
 ## τペアの共活動（S14）
