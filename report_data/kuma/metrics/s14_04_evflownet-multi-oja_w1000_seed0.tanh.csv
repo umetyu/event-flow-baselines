@@ -1,0 +1,5 @@
+epoch,split,active,n95,n99,fraction99
+1,train,1001906076,0,0,0.0
+1,val_loss_od2,78800944,0,0,0.0
+1,aee_od2_dt1,334849265,0,0,0.0
+1,aee_mvsec_dt1,614193201,0,0,0.0
