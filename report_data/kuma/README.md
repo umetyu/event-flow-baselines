@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-26T09:36:31+01:00。50 条件のうち 39 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-26T11:44:24+01:00。50 条件のうち 39 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -87,10 +87,10 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [9](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 1.8540 (ep. 5) | — | — | running / pending |
-| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [6](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 1.8850 (ep. 5) | — | — | running / pending |
-| [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | [2](metrics/s14_03_evflownet-multi-spatial_w1000_seed0.csv) | 1.7457 (ep. 2) | — | — | running / pending |
-| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [1](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 1.7411 (ep. 1) | — | — | running / pending |
+| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [38](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 1.1250 (ep. 20) | — | — | running / pending |
+| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [35](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 1.0185 (ep. 20) | — | — | running / pending |
+| [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | [29](metrics/s14_03_evflownet-multi-spatial_w1000_seed0.csv) | 1.1956 (ep. 20) | — | — | running / pending |
+| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [25](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 1.1566 (ep. 20) | — | — | running / pending |
 
 ## Voxelと加算TS 20 msの逆深度（S15）
 
@@ -98,12 +98,12 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s15_01_voxel5-ad1-separate](configs/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s15_02_voxel5-ad1-centered](configs/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s15_03_voxel5-ad1-smooth](configs/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s15_04_ts20-ad1-separate](configs/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s15_06_ts20-ad1-smooth](configs/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_01_voxel5-ad1-separate](configs/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.yml) | [28](metrics/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.depth.csv) | 0.9318 (ep. 20) | — | — | running / pending |
+| [s15_02_voxel5-ad1-centered](configs/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.yml) | [26](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.depth.csv) | 1.3078 (ep. 20) | — | — | running / pending |
+| [s15_03_voxel5-ad1-smooth](configs/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.yml) | [16](metrics/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.depth.csv) | 1.2742 (ep. 10) | — | — | running / pending |
+| [s15_04_ts20-ad1-separate](configs/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.yml) | [13](metrics/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.depth.csv) | 1.6491 (ep. 10) | — | — | running / pending |
+| [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | [12](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.depth.csv) | 1.7167 (ep. 10) | — | — | running / pending |
+| [s15_06_ts20-ad1-smooth](configs/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.yml) | [11](metrics/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.depth.csv) | 1.5830 (ep. 10) | — | — | running / pending |
 
 ## τペアの時間差（S16）
 

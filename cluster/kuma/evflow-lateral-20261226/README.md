@@ -39,3 +39,18 @@
 - 20、50、100、150、200 epochの重みを保存する。[S15のGT診断](../../../analysis/depth/s15/extract.py)では同じIF1の10フレームについて全有効画素とイベント画素を分けて、正規化した逆深度のMAE、一様予測との比較、Spearman相関を測定する。GTは評価のみに使う。AEEの改善だけで深度が正しいとは判断しない。
 - Kumaの実行先は /scratch/umetsu/evflow-lateral-20261226 。既存のS13実行環境を独立コピーし、変更ファイルを配置した。実行コードは checked.sha256 で照合する。launch.sh がテストを、submit.sh がテスト成功確認後に学習と成功依存のdt1評価を登録する。GPUテスト5408083、GT初期化確認5408088、更新診断5408113。GT初期化確認は一様予測でのパイプラインテストであり学習結果から除く。
 - 同ディレクトリで python3 status.py と bash -l review.sh を実行する。後者は6本全ての重みが揃った途中epochを一度ずつ登録し、200 epochは6本の学習成功に依存させる。手元では KUMA_HOST=umetsu@kuma1.hpc.epfl.ch bash tools/sync_kuma_results.sh で表を再生成する。GTは metrics/gt-s15-epNNN-{summary,frames}.csv に数値のみ同期する。
+
+## 途中評価　S14の20 epoch
+
+同じイベントがすべてのτに入るため、最終値の積だけでは時間変化を捉えにくいと考えた。変化同士の積を渡すPixelで、静的な積より検証AEEが下がるかを確認した。OD2は16〜20 epochの平均、MVSECは20 epoch時点の4系列平均。いずれもpxで、小さいほど良い。
+
+| 入力 | OD2 検証 | MVSEC dt1 テスト |
+|---|---:|---:|
+| S10 Multi-τ | 2.5273 | 1.2153 |
+| S10 Miconi | 2.9212 | 1.3570 |
+| S14 Static | 2.4553 | 1.1250 |
+| S14 Pixel | 2.2635 | 1.0185 |
+| S14 Spatial | 2.3004 | 1.1956 |
+| S14 Oja | 2.4217 | 1.1566 |
+
+PixelはStaticよりOD2で7.8%低く、近傍平均や逐次正規化を加えた条件も下回った。単一seedでの途中結果なので、50 epochでも同じ方向の差が出るまで採否は保留する。S15は6条件が20 epochに到達してから比較する。
