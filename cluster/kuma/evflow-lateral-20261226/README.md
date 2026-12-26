@@ -119,3 +119,37 @@ SmoothはCenteredに比べて検証AEEがVoxelでは7.8%低く、加算20 msで�
 [50 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep050-summary.csv)で、Voxel Centeredの相対逆深度MAEは全有効画素で0.3656。一様予測の0.3722より1.76%低く、[IF1の10時点](../../../report_data/kuma/metrics/gt-s15-ep050-frames.csv)のうち6時点で改善した。平均順位相関は0.085で、イベント画素ではMAEが0.3333と一様予測の0.3302を上回った。深度の再現性は後続の評価で確認する。
 
 [100 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep100-summary.csv)では同じVoxel CenteredのMAEが0.3744、平均順位相関が0.011になった。50 epochでの改善は続かず、全6条件で[IF1の10時点](../../../report_data/kuma/metrics/gt-s15-ep100-frames.csv)の平均MAEが一様予測を超えた。フロー推定と深度推定の評価は引き続き分ける。
+
+## 150・200 epochの比較
+
+[フローと逆深度の比較図](../../../report_data/paired/) · [対照との差](../../../report_data/paired/deltas.csv)
+
+左がOD2検証の直近5 epoch平均、右がそのepochのMVSEC dt1テスト4系列平均。単位はpx。seed 0の学習ログを使い、別評価は完了後に照合する。
+
+| Dense入力 | 150 OD2 | 150 MVSEC | 200 OD2 | 200 MVSEC |
+|---|---:|---:|---:|---:|
+| S10 Multi-τ | 2.0957 | 0.8163 | 2.0939 | 0.8615 |
+| S10 Miconi | 2.9686 | 0.8386 | 2.9104 | 0.8395 |
+| S14 Static | 2.1404 | 0.8701 | 2.1512 | 0.8612 |
+| S14 Pixel | 1.9896 | 0.8365 | 1.9793 | 0.8581 |
+| S14 Spatial | 2.1068 | 0.8601 | 2.0927 | 0.8611 |
+| S14 Oja | 2.0725 | 0.8931 | — | — |
+
+Pixelは20・50・100・150・200 epochでStaticよりOD2検証AEEが低かった。200 epochでの差は8.0%。近傍集約を加えたSpatialは5時点中4時点でPixelより高く、単純なPixelを比較基準として残す。200 epochのMVSECではPixelとStaticの差は0.0031 pxにとどまり、S10 Miconiの方がPixelより0.0186 px低い。検証とテストの順位は異なる。
+
+| Affine＋相対逆深度 | 150 OD2 | 150 MVSEC | 200 OD2 | 200 MVSEC |
+|---|---:|---:|---:|---:|
+| Voxel S10 | 3.0784 | 0.9223 | 2.7406 | 0.9070 |
+| Voxel Separate | 2.6477 | 0.9023 | 2.4935 | 0.8789 |
+| Voxel Centered | 2.7448 | 0.8707 | 2.6276 | 0.8738 |
+| Voxel Smooth | 2.4557 | 0.8676 | 2.3136 | 0.8753 |
+| TS 20 ms S10 | 2.7268 | 1.0161 | 2.7257 | 1.0082 |
+| TS 20 ms Separate | 2.4557 | 1.0273 | 2.7623 | 0.9520 |
+| TS 20 ms Centered | 2.5099 | 0.9989 | 2.7444 | 0.9325 |
+| TS 20 ms Smooth | 2.5765 | 1.1878 | 2.9925 | 1.0086 |
+
+平滑化でフローが改善するという仮説に対し、Smoothの200 epochの検証AEEはCenteredに比べVoxelで12.0%低く、加算TSでは9.0%高かった。入力を問わず平滑化を採用する根拠は得られなかった。S17ではCenteredから補正3係数だけを外して検証する。
+
+[200 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep200-summary.csv)では、加算TSのCenteredとSmoothがIF1の10時点中7時点で一様予測を上回った。全有効画素の平均相対逆深度MAEは一様予測0.3722に対し0.3654と0.3633。平均順位相関は0.108と0.090にとどまる。Voxelでは全条件で一様予測より誤差が大きい。全6条件で最終解像度の一様化率は0、深度ヘッドの勾配ノルムは0.236〜0.523だった。
+
+[150 epochの深度評価](../../../report_data/kuma/metrics/gt-s15-ep150-summary.csv)も同じ10時点で完了。Voxel CenteredのMAEは150 epochで0.3639、200 epochで0.3778となり、一様予測を下回る改善は続かなかった。加算TS Smoothは0.3712から0.3633に下がった。5時点の比較は上の図にまとめた。

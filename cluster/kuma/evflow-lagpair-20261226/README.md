@@ -16,3 +16,5 @@
 **実行記録**　[テスト5409978](../../../report_data/kuma/checks/check-s16-5409978.out)で時間の向き、窓のリセット、同時刻のみ・2段差の除外、条件一致、実データの学習とMVSEC推論を確認。学習5409979、別評価5409980。精度の採否は比較値が揃ってから記録する。
 
 Kumaでは /scratch/umetsu/evflow-lagpair-20261226 以下にS14用のcodeを複製し、[モデル](../../../models/lateral.py)、[設定](../../../configs/exp/s16_01_evflownet-multi-lagpair_w1000_seed0.yml)、行列生成コード、[テスト](../../../tests/test_lagpair.py)、lagpair.txtを更新した。直下のtrain.sbatchとeval.sbatchはS14と共通。run.sh、test.sh、checked.sha256を直下に配置し、bash -l run.sh check でテスト、bash -l run.sh で学習と評価を登録する。
+
+**20 epochの暫定結果**　時間差を付けた場合のOD2検証AEEは2.3979 px、同時刻のSpatialは2.3004 px。時間差で4.2%増えた。MVSECテストは0.9568対1.1956 pxで順序が逆だった。採否は50 epoch以降の検証値を待つ。
