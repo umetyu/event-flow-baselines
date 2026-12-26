@@ -1,12 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445">
-<rect width="960" height="445" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 535" width="960" height="535">
+<rect width="960" height="535" fill="white"/>
 <g font-family="Arial, sans-serif" font-size="15" fill="#17283d">
 <text x="30" y="35" text-anchor="start" font-size="23" fill="#17283d">MVSEC dt1   /   Mean AEE (px)   ↓</text>
-<text x="30" y="62" text-anchor="start" font-size="15" fill="#17283d">Four sequences, equal weight. Each panel ends at the latest checkpoint shared by all three models.</text>
+<text x="30" y="62" text-anchor="start" font-size="15" fill="#17283d">Four sequences, equal weight. Curves end at the last shared epoch. Final scores below are shown as recorded.</text>
 <text x="30" y="96" text-anchor="start" font-size="17" fill="#275399">S11   Tied motion</text>
 <text x="340" y="96" text-anchor="start" font-size="17" fill="#047e73">S12   Separate translation</text>
 <text x="650" y="96" text-anchor="start" font-size="17" fill="#b14321">S13   Separate + depth TV</text>
 <text x="74" y="143" text-anchor="start" font-size="19" fill="#17283d">Fixed 80 ms   ·   epoch 200</text>
+<rect x="38" y="438" width="410" height="75" rx="6" fill="#f0f4f8"/>
+<text x="52" y="462" text-anchor="start" font-size="15" fill="#17283d">Epoch 200   /   AEE (px)</text>
+<text x="52" y="491" text-anchor="start" font-size="15" fill="#275399">S11  1.0699</text>
+<text x="182" y="491" text-anchor="start" font-size="15" fill="#047e73">S12  1.1315</text>
+<text x="312" y="491" text-anchor="start" font-size="15" fill="#b14321">S13  1.1389</text>
 <text x="62" y="365.0" text-anchor="end" font-size="13" fill="#17283d">0.8</text>
 <path d="M74,360.0h300" stroke="#d8e0eb"/>
 <text x="62" y="315.0" text-anchor="end" font-size="13" fill="#17283d">1.0</text>
@@ -44,6 +49,11 @@
 <path d="M379,275.27 L397,260.64" stroke="#b14321"/>
 <text x="401" y="265.6428268753344" text-anchor="start" font-size="15" fill="#b14321">1.1389</text>
 <text x="539" y="143" text-anchor="start" font-size="19" fill="#17283d">Miconi   ·   epoch 150</text>
+<rect x="503" y="438" width="410" height="75" rx="6" fill="#f0f4f8"/>
+<text x="517" y="462" text-anchor="start" font-size="15" fill="#17283d">Epoch 200   /   AEE (px)</text>
+<text x="517" y="491" text-anchor="start" font-size="15" fill="#275399">S11  0.9319</text>
+<text x="647" y="491" text-anchor="start" font-size="15" fill="#047e73">S12  0.9258</text>
+<text x="777" y="491" text-anchor="start" font-size="15" fill="#b14321">S13  pending</text>
 <text x="527" y="365.0" text-anchor="end" font-size="13" fill="#17283d">0.8</text>
 <path d="M539,360.0h300" stroke="#d8e0eb"/>
 <text x="527" y="315.0" text-anchor="end" font-size="13" fill="#17283d">1.0</text>

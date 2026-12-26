@@ -7,8 +7,8 @@ out = root / "depth/s13"
 out.mkdir(exist_ok=True)
 steps = (11, 12, 13)
 colors = ("#275399", "#047e73", "#b14321")
-svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445">',
-       '<rect width="960" height="445" fill="white"/>',
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 535" width="960" height="535">',
+       '<rect width="960" height="535" fill="white"/>',
        '<g font-family="Arial, sans-serif" font-size="15" fill="#17283d">']
 
 
@@ -17,7 +17,7 @@ def label(x, y, text, anchor="start", size=15, color="#17283d"):
 
 
 label(30, 35, "MVSEC dt1   /   Mean AEE (px)   ↓", size=23)
-label(30, 62, "Four sequences, equal weight. Each panel ends at the latest checkpoint shared by all three models.")
+label(30, 62, "Four sequences, equal weight. Curves end at the last shared epoch. Final scores below are shown as recorded.")
 for i, method in enumerate(("S11   Tied motion", "S12   Separate translation", "S13   Separate + depth TV")):
     label(30 + 310*i, 96, method, size=17, color=colors[i])
 with (out/"matched.csv").open("w", newline="") as f:
@@ -36,6 +36,11 @@ with (out/"matched.csv").open("w", newline="") as f:
         end = epochs[-1]
         left = 74 + panel*465
         label(left, 143, f"{title}   ·   epoch {end}", size=19)
+        svg.append(f'<rect x="{left-36}" y="438" width="410" height="75" rx="6" fill="#f0f4f8"/>')
+        label(left-22, 462, "Epoch 200   /   AEE (px)", size=15)
+        for i, step in enumerate(steps):
+            score = f"{aee[step][200]:.4f}" if 200 in aee[step] else "pending"
+            label(left-22+130*i, 491, f"S{step}  {score}", color=colors[i])
         x = lambda e: left + 2*(e-50)
         y = lambda v: 360 - 250*(v-.8)
         for tick in (.8, 1, 1.2, 1.4, 1.6):
