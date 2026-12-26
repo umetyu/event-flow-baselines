@@ -482,6 +482,26 @@ def build():
                 tv["loss"]["depth_tv_weight"] = 0.005
                 train[key.replace("s10_", "s13_").replace("ad1_", "ad1-tv_")] = tv
 
+    # S14: channel-matched dense controls. No memory across event windows.
+    for i, rule in enumerate(("static", "pixel", "spatial", "oja"), 1):
+        cfg = copy.deepcopy(train["s10_07_evflownet-multi-dense_w1000_seed0"])
+        cfg["experiment"] = "step14"
+        cfg["checkpoints"]["epochs"] = [19, 49, 99, 149, 199]
+        cfg["model"]["trace_fusion"] = {"steps": 4, "lateral": rule}
+        train[f"s14_{i:02d}_evflownet-multi-{rule}_w1000_seed0"] = cfg
+
+    # S15: S12 reference, residual parallax, residual + lower-frequency logits.
+    for i, (src, tag) in enumerate(((13, "voxel5"), (4, "ts20"))):
+        for j, mode in enumerate(("separate", "centered", "smooth")):
+            cfg = copy.deepcopy(train[f"s10_{src:02d}_evflownet-{tag}-ad1_w1000_seed0"])
+            cfg["experiment"] = "step15"
+            cfg["checkpoints"]["epochs"] = [19, 49, 99, 149, 199]
+            cfg["model"].update(depth_gn_zero=True,
+                                depth_composition="centered" if j else "separate_translation")
+            if j == 2:
+                cfg["model"]["depth_pool"] = 4
+            train[f"s15_{3*i+j+1:02d}_evflownet-{tag}-ad1-{mode}_w1000_seed0"] = cfg
+
     return train, evals
 
 

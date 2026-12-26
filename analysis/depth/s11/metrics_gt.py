@@ -10,7 +10,7 @@ offset=(a['gt_ts']-a['aps_ts'])*1000
 Z=a['depth_m'].astype(float)
 valid=(Z>0)&np.isfinite(Z)
 cnt=z['counts'].sum(axis=1)
-models={6:'Fixed 80 ms GN0',10:'Miconi GN0'}
+models=dict(enumerate(z['names'].tolist(),1)) if 'names' in z else {6:'Fixed 80 ms GN0',10:'Miconi GN0'}
 t=z['t']
 def rel(v,mask):
  r=np.full(v.shape,np.nan)

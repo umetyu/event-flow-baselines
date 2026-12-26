@@ -6,6 +6,7 @@ import torch
 
 from .base import BaseModel
 from .hebbian import HebbianTS
+from .lateral import LateralPairs
 from .trace_fusion import TraceFusion, SpatialFusion
 from .model_util import copy_states, CropParameters
 from .spiking_submodules import (
@@ -74,7 +75,7 @@ class AffineFlowHead(torch.nn.Module):
         return flows, masks, params
 
 
-def relative_depth_flow(params, logits, translation=None):
+def relative_depth_flow(params, logits, translation=None, *, centered=False):
     """K=1 affine plus learned relative inverse depth, not a metric pose estimate.
 
     S10/S11 tie parallax to the affine offset and trace. S12 predicts an
@@ -88,6 +89,16 @@ def relative_depth_flow(params, logits, translation=None):
     x=torch.linspace(-1,1,w,device=logits.device,dtype=logits.dtype).view(1,1,1,w)
     y=torch.linspace(-1,1,h,device=logits.device,dtype=logits.dtype).view(1,1,h,1)
     a,b,c,d,e,f=params.reshape(n,6,1,1).split(1,dim=1)
+    if centered:
+        # An independent zero-initialized translation times (rho-1) would
+        # starve BOTH heads of gradients. Seed it with affine motion.
+        if translation is None:
+            raise ValueError("Centered parallax requires translation corrections")
+        dx, dy, dz = translation.reshape(n, 3, 1, 1).split(1, dim=1)
+        radial = (a + e)/2 + dz
+        u = a*x + b*y + c + (rho-1)*(c - dx + radial*x)
+        v = d*x + e*y + f + (rho-1)*(f - dy + radial*y)
+        return torch.cat((u, v), 1), rho
     if translation is not None:
         # Image x right, y down. Positive tz expands the field outwards.
         # The base affine remains independent of the inverse-depth map.
@@ -102,11 +113,19 @@ def relative_depth_flow(params, logits, translation=None):
     return torch.cat((u,v),1),rho
 
 
+def smooth_logits(z, factor):
+    """Limit spatial detail before positive inverse-depth normalization."""
+    small = torch.nn.functional.avg_pool2d(z, factor, ceil_mode=True)
+    return torch.nn.functional.interpolate(small, size=z.shape[-2:], mode="bilinear",
+                                           align_corners=False)
+
+
 class DepthAffineHead(AffineFlowHead):
-    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False):
+    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False, centered=False):
         if num_motions != 1 or quadratic:
             raise ValueError("Depth head requires a single affine motion")
         super().__init__(in_channels, num_motions)
+        self.centered = centered
         self.translation = None
         if separate_translation:
             # Match S11's zero-flow start without changing subsequent RNG draws.
@@ -119,7 +138,7 @@ class DepthAffineHead(AffineFlowHead):
         pooled = bottleneck.mean((2, 3))
         params = self.fc(pooled).tanh().view(-1, 1, 2, 3)
         translation = None if self.translation is None else self.translation(pooled).tanh()
-        fields = [relative_depth_flow(params, z, translation) for z in logits]
+        fields = [relative_depth_flow(params, z, translation, centered=self.centered) for z in logits]
         return [p[0] for p in fields], [p[1] for p in fields], params
 
 
@@ -445,7 +464,12 @@ class EVFlowNet(BaseModel):
                     or unet_kwargs.get("ts_memory", True) or unet_kwargs.get("ts_mode") != "exp"
                     or self.num_bins != 2 * len(taus) or self.norm_input or "input_dt_ref" in unet_kwargs):
                 raise ValueError("HebbianTS requires unnormalized, polarity-split reset exponential TS")
-            if trace is not None:
+            if trace is not None and "lateral" in trace:
+                if not unet_kwargs.get("ts_accumulate"):
+                    raise ValueError("Lateral updates require summed time surfaces")
+                self.hebbian = LateralPairs(taus, **trace)
+                unet_kwargs["num_bins"] = 12
+            elif trace is not None:
                 fusion = SpatialFusion if trace.get("spatial_fixed",False) else TraceFusion
                 self.hebbian = fusion(len(taus), **trace)
                 unet_kwargs["num_bins"] = 2
@@ -454,10 +478,13 @@ class EVFlowNet(BaseModel):
                 unet_kwargs["num_bins"] = 2 * self.hebbian.outputs
 
         composition = unet_kwargs.pop("depth_composition", "legacy")
-        if composition not in ("legacy", "separate_translation"):
+        if composition not in ("legacy", "separate_translation", "centered"):
             raise ValueError(f"Unknown depth_composition: {composition}")
         if composition != "legacy" and self.flow_head != "affine_depth":
-            raise ValueError("separate_translation requires affine_depth")
+            raise ValueError("Translation requires affine_depth")
+        self.depth_pool = unet_kwargs.pop("depth_pool", 1)
+        if self.depth_pool != 1 and (self.depth_pool != 4 or self.flow_head != "affine_depth"):
+            raise ValueError("Depth smoothing requires affine_depth with factor 4")
         self.depth_gn_zero = unet_kwargs.pop("depth_gn_zero", False)
         if self.depth_gn_zero and self.flow_head != "affine_depth":
             raise ValueError("depth_gn_zero requires affine_depth")
@@ -490,7 +517,8 @@ class EVFlowNet(BaseModel):
         channels = self.multires_unet.max_num_channels
         if self.flow_head == "affine_depth":
             self.affine = DepthAffineHead(
-                channels, num_motions, separate_translation=composition == "separate_translation"
+                channels, num_motions, separate_translation=composition != "legacy",
+                centered=composition == "centered"
             )
         elif self.flow_head == "dense":
             self.affine = None
@@ -540,6 +568,8 @@ class EVFlowNet(BaseModel):
 
         # forward pass
         multires_flow = self.multires_unet.forward(x)
+        if self.depth_pool > 1:
+            multires_flow = [smooth_logits(z, self.depth_pool) for z in multires_flow]
         if self.depth_gn_zero and self.training:
             self.depth_logits = [v.detach() for v in multires_flow]
         masks = None

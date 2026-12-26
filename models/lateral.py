@@ -1,0 +1,52 @@
+"""Within-window lateral plasticity. No batch statistics or cross-window state."""
+import torch
+from torch.nn import functional as F
+
+from .trace_fusion import SaturationMeter
+
+
+class LateralPairs(SaturationMeter):
+    """Pass through six accumulated TS channels and append three edges per polarity."""
+    def __init__(self, taus, steps, lateral):
+        super().__init__()
+        if list(taus) != [0.005, 0.02, 0.08] or steps != 4:
+            raise ValueError("Expected four snapshots of 5/20/80 ms TS")
+        if lateral not in ("static", "pixel", "spatial", "oja"):
+            raise ValueError("Unknown lateral rule")
+        self.rule = lateral
+        self.steps = steps
+
+    @staticmethod
+    def products(a):
+        x, y, z = a.unbind(-3)
+        return torch.stack((x*y, x*z, y*z), dim=-3)
+
+    def nonlinear(self, a):
+        # Each output starts connected only to its own tau. All three posts
+        # use the same pre-update matrix, separately at every pixel/polarity.
+        w = torch.eye(3, device=a.device, dtype=a.dtype).view(1, 1, 3, 3, 1, 1)
+        for pre in a.unbind(1):
+            post = (w * pre.unsqueeze(2)).sum(3).tanh()
+            if self.monitor:
+                self.measure(pre.abs().unsqueeze(3), post)
+            w = F.normalize(w + post.unsqueeze(3)*pre.unsqueeze(2)/self.steps, dim=3)
+        return torch.stack([(w[:, :, i, j] + w[:, :, j, i])/2
+                            for i, j in ((0, 1), (0, 2), (1, 2))], dim=2)
+
+    @torch.no_grad()
+    def forward(self, stack):
+        if stack.ndim != 5 or stack.shape[1:3] != (self.steps, 6):
+            raise ValueError("Expected N x 4 x 6 x H x W accumulated prefixes")
+        n, _, _, h, w = stack.shape
+        levels = stack.reshape(n, self.steps, 2, 3, h, w).log1p()
+        if self.rule == "static":
+            maps = self.products(levels[:, -1].tanh())
+        else:
+            # A tau can decay while another rises. Products of raw TS cannot
+            # represent this counteractivation. The first prefix starts at zero.
+            a = torch.diff(levels, dim=1, prepend=torch.zeros_like(levels[:, :1])).tanh()
+            if self.rule in ("spatial", "oja"):
+                a = F.avg_pool2d(a.flatten(0, 2), 3, stride=1, padding=1,
+                                 count_include_pad=False).reshape_as(a)
+            maps = self.nonlinear(a) if self.rule == "oja" else self.products(a).mean(1)
+        return torch.cat((stack[:, -1], maps.flatten(1, 2)), dim=1)

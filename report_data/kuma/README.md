@@ -1,13 +1,13 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-26T00:53:15+01:00。39 条件のうち 35 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-26T01:30:35+01:00。49 条件のうち 36 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
 AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。
 
 - **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。
-- **別評価** は従来版では学習lossが最小の重み、S10〜S13では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
+- **別評価** は従来版では学習lossが最小の重み、S10〜S15では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
 - 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。
 - 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。
 
@@ -69,8 +69,8 @@ S11と同じ設定で、[Affine 6係数と並進3係数を分けて推定](../..
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s12_06_ts80-ad1-separate](configs/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.yml) | [199](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.depth.csv) | 1.1947 (ep. 150) | — | — | running / pending |
-| [s12_10_miconi-ad1-separate](configs/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.yml) | [148](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.depth.csv) · [飽和率](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.tanh.csv) | 0.9848 (ep. 100) | — | — | running / pending |
+| [s12_06_ts80-ad1-separate](configs/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.yml) | [200](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.depth.csv) | 1.1315 (ep. 200) | 1.1315 | 1.1315 | completed / completed |
+| [s12_10_miconi-ad1-separate](configs/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.yml) | [155](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.depth.csv) · [飽和率](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.tanh.csv) | 0.9311 (ep. 150) | — | — | running / pending |
 
 ## 逆深度の平滑化（S13）
 
@@ -78,8 +78,32 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s13_06_ts80-ad1-tv](configs/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.yml) | [172](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.depth.csv) | 1.2877 (ep. 150) | — | — | running / pending |
-| [s13_10_miconi-ad1-tv](configs/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.yml) | [126](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.depth.csv) · [飽和率](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.tanh.csv) | 0.9758 (ep. 100) | — | — | running / pending |
+| [s13_06_ts80-ad1-tv](configs/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.yml) | [183](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_06_evflownet-ts80-ad1-tv_w1000_seed0.depth.csv) | 1.2877 (ep. 150) | — | — | running / pending |
+| [s13_10_miconi-ad1-tv](configs/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.yml) | [134](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.csv) · [逆深度・勾配](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.depth.csv) · [飽和率](metrics/s13_10_evflownet-miconi-ad1-tv_w1000_seed0.tanh.csv) | 0.9758 (ep. 100) | — | — | running / pending |
+
+## τペアの共活動（S14）
+
+[同じepochでのAEE比較](matched.csv) · [条件と判定方法](../../cluster/kuma/evflow-lateral-20261226/)。両方の測定が揃うと掲載します。改善率が正なら誤差が減少しています。
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+
+## Voxelと加算TS 20 msの逆深度（S15）
+
+[同じepochでのAEE比較](matched.csv) · [条件と判定方法](../../cluster/kuma/evflow-lateral-20261226/)。両方の測定が揃うと掲載します。改善率が正なら誤差が減少しています。
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s15_01_voxel5-ad1-separate](configs/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_02_voxel5-ad1-centered](configs/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_03_voxel5-ad1-smooth](configs/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_04_ts20-ad1-separate](configs/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s15_06_ts20-ad1-smooth](configs/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 
