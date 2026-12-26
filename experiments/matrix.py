@@ -508,6 +508,13 @@ def build():
     lag["model"]["trace_fusion"]["lateral"] = "lagpair"
     train["s16_01_evflownet-multi-lagpair_w1000_seed0"] = lag
 
+    # S17: S15 centered with the three translation corrections held at zero.
+    for i, (src, tag) in enumerate(((2, "voxel5"), (5, "ts20")), 1):
+        tied = copy.deepcopy(train[f"s15_{src:02d}_evflownet-{tag}-ad1-centered_w1000_seed0"])
+        tied["experiment"] = "step17"
+        tied["model"]["depth_composition"] = "legacy"
+        train[f"s17_{i:02d}_evflownet-{tag}-ad1-tied_w1000_seed0"] = tied
+
     return train, evals
 
 

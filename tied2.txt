@@ -1,0 +1,2 @@
+s17_01_evflownet-voxel5-ad1-tied_w1000_seed0
+s17_02_evflownet-ts20-ad1-tied_w1000_seed0

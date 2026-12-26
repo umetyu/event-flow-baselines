@@ -7,7 +7,7 @@ from pathlib import Path
 def compare(base):
     with (base/'scores.csv').open() as stream:
         names = {r['run'][:6]:r['run'] for r in csv.DictReader(stream)
-                 if r['run'].startswith(('s10_', 's14_', 's15_', 's16_'))}
+                 if r['run'].startswith(('s10_', 's14_', 's15_', 's16_', 's17_'))}
     values = {}
     for tag, name in names.items():
         file = base/'metrics'/(name+'.csv')
@@ -22,6 +22,8 @@ def compare(base):
             i = int(tag[-2:])
             if tag.startswith('s14_'):
                 refs = ['s10_07','s10_09','s14_01','s14_02','s14_03']
+            elif tag.startswith('s17_'):
+                refs = ['s15_02', 's10_13'] if i == 1 else ['s15_05', 's10_04']
             elif tag.startswith('s16_'):
                 refs = ['s14_03']
             elif tag.startswith('s15_'):

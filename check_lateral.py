@@ -33,7 +33,10 @@ def probe(name):
             meter.observe(model)
             if step == 3:
                 assert model.multires_unet.preds[-1][1].conv2d.weight.grad.norm() > 0
-                assert model.affine.translation.weight.grad.norm() > 0
+                if m.get('depth_composition') == 'legacy':
+                    assert model.affine.translation is None and model.affine.fc.weight.grad.norm() > 0
+                else:
+                    assert model.affine.translation.weight.grad.norm() > 0
                 assert out['relative_inverse_depth'].std() > 0
                 meter.flush(None, name, 1)
         elif step == 3:
