@@ -1,0 +1,20 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_causality (tests.test_lagpair.LagTest) ... ok
+test_control (tests.test_lagpair.LagTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.142s
+
+OK
+s16_01 1 1.3867626190185547 19.760053634643555
+s16_01 2 1.2694660425186157 46.74462890625
+s16_01 3 1.3168163299560547 30.337562561035156
+PAIRS s16_01_evflownet-multi-lagpair_w1000_seed0 -0.014518193900585175 0.024133119732141495 78184 [0, 0, 0, 0]
+s16_01 4 1.2811546325683594 54.40138626098633
+MVSEC_OK s16_01_evflownet-multi-lagpair_w1000_seed0
+S16_OK

@@ -502,6 +502,12 @@ def build():
                 cfg["model"]["depth_pool"] = 4
             train[f"s15_{3*i+j+1:02d}_evflownet-{tag}-ad1-{mode}_w1000_seed0"] = cfg
 
+    # S16: only change the alignment of the two factors in S14 Spatial.
+    lag = copy.deepcopy(train["s14_03_evflownet-multi-spatial_w1000_seed0"])
+    lag["experiment"] = "step16"
+    lag["model"]["trace_fusion"]["lateral"] = "lagpair"
+    train["s16_01_evflownet-multi-lagpair_w1000_seed0"] = lag
+
     return train, evals
 
 

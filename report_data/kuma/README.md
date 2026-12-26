@@ -1,13 +1,13 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-26T07:37:00+01:00。49 条件のうち 39 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-26T09:03:13+01:00。50 条件のうち 39 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
 AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。
 
 - **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。
-- **別評価** は従来版では学習lossが最小の重み、S10〜S15では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
+- **別評価** は従来版では学習lossが最小の重み、S10〜S16では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
 - 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。
 - 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。
 
@@ -87,8 +87,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
-| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [3](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 1.7241 (ep. 3) | — | — | running / pending |
+| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [1](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 1.7950 (ep. 1) | — | — | running / pending |
 | [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 | [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 
@@ -104,6 +104,14 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | [s15_04_ts20-ad1-separate](configs/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 | [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 | [s15_06_ts20-ad1-smooth](configs/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+
+## τペアの時間差（S16）
+
+[S14 Spatialとの比較方法](../../cluster/kuma/evflow-lagpair-20261226/) · [同じepochのAEEと直近5 epochのOD2平均](matched.csv)
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 

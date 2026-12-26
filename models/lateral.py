@@ -11,7 +11,7 @@ class LateralPairs(SaturationMeter):
         super().__init__()
         if list(taus) != [0.005, 0.02, 0.08] or steps != 4:
             raise ValueError("Expected four snapshots of 5/20/80 ms TS")
-        if lateral not in ("static", "pixel", "spatial", "oja"):
+        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair"):
             raise ValueError("Unknown lateral rule")
         self.rule = lateral
         self.steps = steps
@@ -45,8 +45,17 @@ class LateralPairs(SaturationMeter):
             # A tau can decay while another rises. Products of raw TS cannot
             # represent this counteractivation. The first prefix starts at zero.
             a = torch.diff(levels, dim=1, prepend=torch.zeros_like(levels[:, :1])).tanh()
-            if self.rule in ("spatial", "oja"):
+            if self.rule in ("spatial", "oja", "lagpair"):
                 a = F.avg_pool2d(a.flatten(0, 2), 3, stride=1, padding=1,
                                  count_include_pad=False).reshape_as(a)
-            maps = self.nonlinear(a) if self.rule == "oja" else self.products(a).mean(1)
+            if self.rule == "lagpair":
+                # Shorter tau now, longer tau one prefix earlier. History is
+                # empty at the first step. Keep S14's four-step denominator.
+                short, mid, long = a.unbind(3)
+                pairs = torch.stack((short[:, 1:]*mid[:, :-1],
+                                     short[:, 1:]*long[:, :-1],
+                                     mid[:, 1:]*long[:, :-1]), dim=3)
+                maps = pairs.sum(1)/self.steps
+            else:
+                maps = self.nonlinear(a) if self.rule == "oja" else self.products(a).mean(1)
         return torch.cat((stack[:, -1], maps.flatten(1, 2)), dim=1)
