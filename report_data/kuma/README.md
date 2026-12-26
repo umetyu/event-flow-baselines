@@ -70,7 +70,7 @@ S11と同じ設定で、[Affine 6係数と並進3係数を分けて推定](../..
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
 | [s12_06_ts80-ad1-separate](configs/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.yml) | [200](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_06_evflownet-ts80-ad1-separate_w1000_seed0.depth.csv) | 1.1315 (ep. 200) | 1.1315 | 1.1315 | completed / completed |
-| [s12_10_miconi-ad1-separate](configs/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.yml) | [200](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.depth.csv) · [飽和率](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.tanh.csv) | 0.9258 (ep. 200) | 0.9258 | — | completed / pending |
+| [s12_10_miconi-ad1-separate](configs/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.yml) | [200](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.depth.csv) · [飽和率](metrics/s12_10_evflownet-miconi-ad1-separate_w1000_seed0.tanh.csv) | 0.9258 (ep. 200) | 0.9258 | 0.9258 | completed / completed |
 
 ## 逆深度の平滑化（S13）
 
