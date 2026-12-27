@@ -1,0 +1,2 @@
+s18_01_evflownet-voxel5-ad1-angular_w1000_seed0
+s18_02_evflownet-ts20-ad1-angular_w1000_seed0

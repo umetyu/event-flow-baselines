@@ -75,7 +75,7 @@ class AffineFlowHead(torch.nn.Module):
         return flows, masks, params
 
 
-def relative_depth_flow(params, logits, translation=None, *, centered=False):
+def relative_depth_flow(params, logits, translation=None, *, centered=False, angular=False):
     """K=1 affine plus learned relative inverse depth, not a metric pose estimate.
 
     S10/S11 tie parallax to the affine offset and trace. S12 predicts an
@@ -88,6 +88,15 @@ def relative_depth_flow(params, logits, translation=None, *, centered=False):
     rho=rho/rho.mean(dim=(2,3),keepdim=True)
     x=torch.linspace(-1,1,w,device=logits.device,dtype=logits.dtype).view(1,1,1,w)
     y=torch.linspace(-1,1,h,device=logits.device,dtype=logits.dtype).view(1,1,h,1)
+    if angular:
+        # S18: first-order spatial approximation near the image centre.
+        # Normalized image-motion coefficients, not a calibrated camera pose.
+        if centered or translation is not None:
+            raise ValueError("Angular motion uses only the six global coefficients")
+        wx, wy, wz, tx, ty, tz = params.reshape(n, 6, 1, 1).split(1, dim=1)
+        u = -wy + y * wz + rho * (x * tz - tx)
+        v =  wx - x * wz + rho * (y * tz - ty)
+        return torch.cat((u, v), 1), rho
     a,b,c,d,e,f=params.reshape(n,6,1,1).split(1,dim=1)
     if centered:
         # An independent zero-initialized translation times (rho-1) would
@@ -121,10 +130,13 @@ def smooth_logits(z, factor):
 
 
 class DepthAffineHead(AffineFlowHead):
-    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False, centered=False):
+    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False, centered=False, angular=False):
         if num_motions != 1 or quadratic:
             raise ValueError("Depth head requires a single affine motion")
         super().__init__(in_channels, num_motions)
+        if angular and (separate_translation or centered):
+            raise ValueError("Angular motion has no extra translation head")
+        self.angular = angular
         self.centered = centered
         self.translation = None
         if separate_translation:
@@ -138,7 +150,7 @@ class DepthAffineHead(AffineFlowHead):
         pooled = bottleneck.mean((2, 3))
         params = self.fc(pooled).tanh().view(-1, 1, 2, 3)
         translation = None if self.translation is None else self.translation(pooled).tanh()
-        fields = [relative_depth_flow(params, z, translation, centered=self.centered) for z in logits]
+        fields = [relative_depth_flow(params, z, translation, centered=self.centered, angular=self.angular) for z in logits]
         return [p[0] for p in fields], [p[1] for p in fields], params
 
 
@@ -478,7 +490,7 @@ class EVFlowNet(BaseModel):
                 unet_kwargs["num_bins"] = 2 * self.hebbian.outputs
 
         composition = unet_kwargs.pop("depth_composition", "legacy")
-        if composition not in ("legacy", "separate_translation", "centered"):
+        if composition not in ("legacy", "separate_translation", "centered", "angular"):
             raise ValueError(f"Unknown depth_composition: {composition}")
         if composition != "legacy" and self.flow_head != "affine_depth":
             raise ValueError("Translation requires affine_depth")
@@ -517,8 +529,8 @@ class EVFlowNet(BaseModel):
         channels = self.multires_unet.max_num_channels
         if self.flow_head == "affine_depth":
             self.affine = DepthAffineHead(
-                channels, num_motions, separate_translation=composition != "legacy",
-                centered=composition == "centered"
+                channels, num_motions, separate_translation=composition in ("separate_translation", "centered"),
+                centered=composition == "centered", angular=composition == "angular"
             )
         elif self.flow_head == "dense":
             self.affine = None

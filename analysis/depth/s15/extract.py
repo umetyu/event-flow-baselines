@@ -35,7 +35,7 @@ def main():
     epoch = int(os.environ['DEPTH_EPOCH'])
     assert epoch in (0, 20, 50, 100, 150, 200)
     stage = os.environ.get("DEPTH_STAGE", "s15")
-    manifest, expected = {"s15": ("lateral10.txt", 6), "s17": ("tied2.txt", 2)}[stage]
+    manifest, expected = {"s15": ("lateral10.txt", 6), "s17": ("tied2.txt", 2), "s18": ("angular2.txt", 2)}[stage]
     names = [n for n in Path(manifest).read_text().splitlines() if n.startswith(stage+"_")]
     assert len(names) == expected
     ids = np.array([450, 700, 950, 977, 1000, 1030, 1061, 1300, 1550, 1800])

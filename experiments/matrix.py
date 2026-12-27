@@ -515,6 +515,13 @@ def build():
         tied["model"]["depth_composition"] = "legacy"
         train[f"s17_{i:02d}_evflownet-{tag}-ad1-tied_w1000_seed0"] = tied
 
+    # S18: keep S17 inputs and heads, change only the six-coefficient motion basis.
+    for i, tag in enumerate(("voxel5", "ts20"), 1):
+        angular = copy.deepcopy(train[f"s17_{i:02d}_evflownet-{tag}-ad1-tied_w1000_seed0"])
+        angular["experiment"] = "step18"
+        angular["model"]["depth_composition"] = "angular"
+        train[f"s18_{i:02d}_evflownet-{tag}-ad1-angular_w1000_seed0"] = angular
+
     return train, evals
 
 

@@ -1,0 +1,28 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_configs (tests.test_tied.TiedTest) ... ok
+test_zero_correction (tests.test_tied.TiedTest) ... ok
+test_flat_depth_is_affine (tests.test_angular.AngularTest) ... ok
+test_gradients_and_zero_initialization (tests.test_angular.AngularTest) ... ok
+test_rotation_is_independent_of_depth (tests.test_angular.AngularTest) ... ok
+test_s17_controls (tests.test_angular.AngularTest) ... ok
+test_translation_is_depth_scaled (tests.test_angular.AngularTest) ... ok
+Ran 12 tests in 1.524s
+OK
+s18_01 1 0.8211267590522766 220.5113525390625
+s18_01 2 0.8466947078704834 95.76593780517578
+s18_01 3 0.846081018447876 119.47086334228516
+DEPTH 1 steps 4 finest [0.00048816256457939744, 0.0001326361671090126, 0.5, 0.04551643878221512, -0.0024730535224080086, 0.9980587959289551, 0.007904544472694397, 1.0044621229171753]
+s18_01 4 0.8571933507919312 445.775634765625
+MVSEC_OK s18_01_evflownet-voxel5-ad1-angular_w1000_seed0
+s18_02 1 0.8211267590522766 221.65663146972656
+s18_02 2 0.8453552722930908 120.3468017578125
+s18_02 3 0.8532010912895203 213.38037109375
+DEPTH 1 steps 4 finest [4.263893060851842e-06, 0.00015987369988579303, 0.5, 0.06667452305555344, -0.005054660607129335, 0.9965268969535828, 0.005874549504369497, 1.004071593284607]
+s18_02 4 0.8432660102844238 205.59230041503906
+MVSEC_OK s18_02_evflownet-ts20-ad1-angular_w1000_seed0
+S18_OK
