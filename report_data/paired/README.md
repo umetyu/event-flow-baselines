@@ -14,3 +14,22 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 The four-sequence test and the ten Indoor Flying 1 frames are reserved for reporting. A lower flow error alone does not establish better depth. The uniform baseline has constant inverse depth, so its rank correlation is undefined.
 
 After syncing the metrics, run `python3 analysis/flow/paired.py` from the repository root to regenerate both figures and the table.
+
+## Camera motion and inverse depth
+
+![Motion and relative inverse-depth accuracy](if1-motion.svg)
+
+For the 200-epoch S15 TS 20 ms checkpoints, we matched the ten [Indoor Flying 1 depth measurements](../kuma/metrics/gt-s15-ep200-frames.csv) to [MVSEC](https://daniilidis-group.github.io/mvsec/download/) left-camera poses. Each dt1 input starts at timestamp i and ends at i + 1 in the processed flow_dt1 array. We linearly interpolated positions and used spherical interpolation of orientations at both endpoints. The speeds below are displacement magnitude and relative rotation angle divided by elapsed time, not accumulated path lengths. Each window lasted approximately 31.86 ms.
+
+A win means lower relative inverse-depth MAE than a uniform prediction on all valid pixels of the same frame. Each model had seven wins and three losses. The two models use the same frames, and the winning sets differ. Spearman correlations compare motion with uniform MAE minus model MAE across the ten frames.
+
+| Model | Mean translation, win / loss (m/s) | Mean rotation, win / loss (deg/s) | Translation correlation | Rotation correlation |
+|---|---:|---:|---:|---:|
+| Centered | 0.479 / 0.631 | 10.54 / 6.59 | −0.37 | +0.30 |
+| Smooth | 0.468 / 0.656 | 10.02 / 7.81 | −0.82 | +0.14 |
+
+With a threefold longer pose window around the same midpoint, translation correlations were −0.28 and −0.75, while angular correlations were −0.03 and +0.08. Frames 950 and 1061 have similar angular speeds (9.61 and 9.53 deg/s) but different translation speeds (0.20 and 0.72 m/s). Both models beat the uniform baseline on 950 and lost on 1061. These selected frames from one sequence cannot isolate the effect of motion from scene geometry or event density. They serve as diagnostics only.
+
+[Per-window motion](if1-motion.csv) · [Sensitivity checks](if1-motion-stats.csv). In the statistics, rho_gain uses MAE reduction, rho_depth_rank uses within-frame depth rank correlation, and loo_min and loo_max are the extremes of rho_gain when omitting one frame. The event region restricts the metric to valid pixels with events.
+
+Run [extract.py](../../analysis/depth/motion/extract.py) in the directory containing indoor_flying1_gt.hdf5 with the processed sequence under ~/evflow-data/MVSEC. Redirect stdout to report_data/paired/if1-motion.csv and run [compare.py](../../analysis/depth/motion/compare.py) to reproduce the statistics and chart. Only derived values are saved.
