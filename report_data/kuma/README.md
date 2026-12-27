@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-27T01:53:17+01:00。55 条件のうち 49 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-27T03:55:14+01:00。55 条件のうち 49 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -121,7 +121,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [62](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 0.8636 (ep. 50) | — | — | running / pending |
+| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [90](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 0.8636 (ep. 50) | — | — | running / pending |
 
 ## Affineの補正3係数を省略（S17）
 
@@ -131,8 +131,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [30](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 0.8947 (ep. 20) | — | — | running / pending |
-| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [33](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 1.5145 (ep. 20) | — | — | running / pending |
+| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [60](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 0.9157 (ep. 50) | — | — | running / pending |
+| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [66](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 1.3715 (ep. 50) | — | — | running / pending |
 
 ## 回転と並進を分けるAffine近似（S18）
 
