@@ -522,6 +522,11 @@ def build():
         angular["model"]["depth_composition"] = "angular"
         train[f"s18_{i:02d}_evflownet-{tag}-ad1-angular_w1000_seed0"] = angular
 
+    # S19: remove only the neighbourhood average from S14 Oja.
+    pixel_oja = copy.deepcopy(train["s14_04_evflownet-multi-oja_w1000_seed0"])
+    pixel_oja["experiment"] = "step19"
+    pixel_oja["model"]["trace_fusion"]["lateral"] = "pixel_oja"
+    train["s19_01_evflownet-multi-pixel-oja_w1000_seed0"] = pixel_oja
     return train, evals
 
 

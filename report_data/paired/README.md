@@ -1,4 +1,4 @@
-# S14–S18 matched checkpoints
+# S14–S19 matched checkpoints
 
 These figures use the [saved measurements](../kuma/metrics/). A dash indicates a missing measurement or an undefined correlation. Results are provisional and use one seed. Compare measured entries in the same column. The shading spans the observed range in each group and can exaggerate small differences.
 
@@ -6,7 +6,7 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 
 [Paired differences in pixels](deltas.csv) subtract the control from the candidate using unrounded values. A negative difference means lower AEE. OD2 averages five consecutive epochs ending at the stated epoch. The four-sequence MVSEC test mean uses the checkpoint at that epoch. Model decisions use OD2 only.
 
-- S14 compares each pair representation with Static, Multi-τ and Miconi. S16 changes the timing of the pair interaction relative to Spatial.
+- S14 compares each pair representation with Static, Multi-τ and Miconi. S16 changes the timing of the pair interaction relative to Spatial. [S19](../../cluster/kuma/evflow-pixel-oja-20261227/) removes the spatial average from S14 Oja and compares with both Oja and Pixel.
 - S15 compares Separate, Centered and Smooth with the original S10 affine model for each input. S17 removes three correction coefficients from Centered. [S18 Angular](../../cluster/kuma/evflow-angular-20261227/) keeps the same six outputs as S17 and separates rotation and translation in the flow equation.
 
 ![Relative inverse depth and ground truth agreement](depth.svg)

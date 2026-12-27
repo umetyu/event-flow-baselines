@@ -11,7 +11,7 @@ class LateralPairs(SaturationMeter):
         super().__init__()
         if list(taus) != [0.005, 0.02, 0.08] or steps != 4:
             raise ValueError("Expected four snapshots of 5/20/80 ms TS")
-        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair"):
+        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair", "pixel_oja"):
             raise ValueError("Unknown lateral rule")
         self.rule = lateral
         self.steps = steps
@@ -57,5 +57,5 @@ class LateralPairs(SaturationMeter):
                                      mid[:, 1:]*long[:, :-1]), dim=3)
                 maps = pairs.sum(1)/self.steps
             else:
-                maps = self.nonlinear(a) if self.rule == "oja" else self.products(a).mean(1)
+                maps = self.nonlinear(a) if self.rule in ("oja", "pixel_oja") else self.products(a).mean(1)
         return torch.cat((stack[:, -1], maps.flatten(1, 2)), dim=1)

@@ -1,13 +1,13 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-27T01:13:00+01:00。54 条件のうち 48 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-27T01:53:17+01:00。55 条件のうち 49 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
 AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。
 
 - **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。
-- **別評価** は従来版では学習lossが最小の重み、S10〜S18では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
+- **別評価** は従来版では学習lossが最小の重み、S10〜S19では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
 - 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。
 - 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。
 
@@ -90,7 +90,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [200](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 0.8612 (ep. 200) | 0.8612 | — | completed / pending |
 | [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [200](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 0.8581 (ep. 200) | 0.8581 | — | completed / pending |
 | [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | [200](metrics/s14_03_evflownet-multi-spatial_w1000_seed0.csv) | 0.8611 (ep. 200) | 0.8611 | — | completed / pending |
-| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [198](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 0.8931 (ep. 150) | — | — | running / pending |
+| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [200](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 0.8150 (ep. 200) | 0.8150 | — | completed / pending |
 
 ## Voxelと加算TS 20 msの逆深度（S15）
 
@@ -121,7 +121,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [53](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 0.8636 (ep. 50) | — | — | running / pending |
+| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [62](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 0.8636 (ep. 50) | — | — | running / pending |
 
 ## Affineの補正3係数を省略（S17）
 
@@ -131,8 +131,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [20](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 0.8947 (ep. 20) | — | — | running / pending |
-| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [22](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 1.5145 (ep. 20) | — | — | running / pending |
+| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [30](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 0.8947 (ep. 20) | — | — | running / pending |
+| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [33](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 1.5145 (ep. 20) | — | — | running / pending |
 
 ## 回転と並進を分けるAffine近似（S18）
 
@@ -142,6 +142,14 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 |:--|:--|--:|--:|--:|:--|
 | [s18_01_voxel5-ad1-angular](configs/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 | [s18_02_ts20-ad1-angular](configs/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+
+## 画素ごとのOja型更新（S19）
+
+[S14 OjaとPixelとの比較方法](../../cluster/kuma/evflow-pixel-oja-20261227/) · [同じepochのAEE](matched.csv)
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s19_01_multi-pixel-oja](configs/s19_01_evflownet-multi-pixel-oja_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 

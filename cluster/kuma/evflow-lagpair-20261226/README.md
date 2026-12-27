@@ -18,3 +18,5 @@
 Kumaでは /scratch/umetsu/evflow-lagpair-20261226 以下にS14用のcodeを複製し、[モデル](../../../models/lateral.py)、[設定](../../../configs/exp/s16_01_evflownet-multi-lagpair_w1000_seed0.yml)、行列生成コード、[テスト](../../../tests/test_lagpair.py)、lagpair.txtを更新した。直下のtrain.sbatchとeval.sbatchはS14と共通。run.sh、test.sh、checked.sha256を直下に配置し、bash -l run.sh check でテスト、bash -l run.sh で学習と評価を登録する。
 
 **20 epochの暫定結果**　時間差を付けた場合のOD2検証AEEは2.3979 px、同時刻のSpatialは2.3004 px。時間差で4.2%増えた。MVSECテストは0.9568対1.1956 pxで順序が逆だった。採否は50 epoch以降の検証値を待つ。
+
+**50 epochの暫定結果**　OD2検証の46〜50 epoch平均は時間差あり2.1304 px、Spatial 2.0664 px。時間差を付けると20 epochで4.2%、50 epochで3.1%高く、初期の検証結果は改善の予想を支持しなかった。時間差の採用を保留して200 epochまで継続する。報告用のMVSECテストは50 epochで0.8636対0.9340 px。テストの順位を次の変更の根拠には用いない。

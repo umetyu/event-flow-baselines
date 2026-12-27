@@ -1,4 +1,4 @@
-"""Plot measured S14–S18 checkpoints. Run with Python 3 from any directory."""
+"""Plot measured S14–S19 checkpoints. Run with Python 3 from any directory."""
 from pathlib import Path
 import csv
 from statistics import mean
@@ -12,7 +12,7 @@ out.mkdir(exist_ok=True)
 epochs = (20, 50, 100, 150, 200)
 dense = [("s10_07", "Multi-τ"), ("s10_09", "Miconi"), ("s14_01", "Static"),
          ("s14_02", "Pixel"), ("s14_03", "Spatial"), ("s14_04", "Oja"),
-         ("s16_01", "Lagged pairs")]
+         ("s16_01", "Lagged pairs"), ("s19_01", "Pixel Oja")]
 voxel = [("s10_13", "Original"), ("s15_01", "Separate"), ("s15_02", "Centered"),
          ("s15_03", "Smooth"), ("s17_01", "Tied"), ("s18_01", "Angular")]
 ts = [("s10_04", "Original"), ("s15_04", "Separate"), ("s15_05", "Centered"),
@@ -73,6 +73,8 @@ with (out / "deltas.csv").open("w", newline="") as stream:
                 continue
             if key.startswith("s16"):
                 controls = ["s14_03"]
+            elif key.startswith("s19"):
+                controls = ["s14_04", "s14_02"]
             elif key.startswith("s18"):
                 controls = [group[4][0], group[2][0]]
             elif key.startswith("s17"):

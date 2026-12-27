@@ -133,9 +133,11 @@ SmoothはCenteredに比べて検証AEEがVoxelでは7.8%低く、加算20 msで�
 | S14 Static | 2.1404 | 0.8701 | 2.1512 | 0.8612 |
 | S14 Pixel | 1.9896 | 0.8365 | 1.9793 | 0.8581 |
 | S14 Spatial | 2.1068 | 0.8601 | 2.0927 | 0.8611 |
-| S14 Oja | 2.0725 | 0.8931 | — | — |
+| S14 Oja | 2.0725 | 0.8931 | 2.0700 | 0.8150 |
 
 Pixelは20・50・100・150・200 epochでStaticよりOD2検証AEEが低かった。200 epochでの差は8.0%。近傍集約を加えたSpatialは5時点中4時点でPixelより高く、単純なPixelを比較基準として残す。200 epochのMVSECではPixelとStaticの差は0.0031 pxにとどまり、S10 Miconiの方がPixelより0.0186 px低い。検証とテストの順位は異なる。
+
+Ojaの200 epochの検証AEEはPixelより0.0907 px高く、Spatialより0.0227 px低かった。最終学習損失は0.6860で、全200 epochの学習中に計測した出力のうち |tanh| ≥ 0.99 は0件だった。MVSECテストのAEEは0.8150 pxで、Staticより5.36%、S10 Multi-τより5.40%、S10 Miconiより2.92%低かった。ただし150 epochでは0.8931 pxと3対照を上回っており、単一seedの最終値で優位性は確定しない。検証でのPixelとSpatialの差をもとに、[Ojaの空間平均を外す比較](../evflow-pixel-oja-20261227/)を追加した。
 
 | Affine＋相対逆深度 | 150 OD2 | 150 MVSEC | 200 OD2 | 200 MVSEC |
 |---|---:|---:|---:|---:|

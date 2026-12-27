@@ -1,0 +1,18 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_control (tests.test_pixel_oja.PixelOjaTest) ... ok
+test_locality_and_reset (tests.test_pixel_oja.PixelOjaTest) ... ok
+test_uniform_neighborhood_and_independent_pixels (tests.test_pixel_oja.PixelOjaTest) ... ok
+Ran 8 tests in 1.127s
+OK
+s19_01 1 1.3873562812805176 21.944385528564453
+s19_01 2 1.3072172403335571 45.31398010253906
+s19_01 3 1.3032721281051636 39.68251037597656
+PAIRS s19_01_evflownet-multi-pixel-oja_w1000_seed0 0.0 0.13673050701618195 0 [794280, 0, 0, 0]
+s19_01 4 1.2581069469451904 29.772891998291016
+MVSEC_OK s19_01_evflownet-multi-pixel-oja_w1000_seed0
+S19_OK
