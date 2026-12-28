@@ -22,6 +22,19 @@ All 16 runs in S14–S19 reached epoch 200. The [evaluation table](../kuma/score
 
 The four-sequence test and the ten Indoor Flying 1 frames are reserved for reporting. A lower flow error alone does not establish better depth. The uniform baseline has constant inverse depth, so its rank correlation is undefined.
 
+### How consistent is the depth signal?
+
+All 15 evaluations across S15, S17 and S18 used the same ten IF1 frames, ground truth indices and pixel counts. The table counts checkpoints with lower mean relative inverse-depth MAE than a uniform prediction. Each column uses its own uniform reference. The five checkpoints share one training run and the same frames.
+
+| Model | All valid pixels | Valid pixels with events |
+|---|---:|---:|
+| S17 Voxel | 5/5 | 5/5 |
+| S18 Voxel | 2/5 | 0/5 |
+| S17 TS 20 ms | 0/5 | 0/5 |
+| S18 TS 20 ms | 0/5 | 0/5 |
+
+S17 Voxel reduced MAE by 2.9–4.1% on all valid pixels and 2.2–4.8% on event pixels. Its mean rank correlation on valid pixels ranged from 0.183 to 0.265. This is a modest, repeatable gain on these frames. S18 Voxel improved by 4.4% at [epoch 150](../kuma/metrics/gt-s18-ep150-summary.csv) and by just 0.1% at [epoch 200](../kuma/metrics/gt-s18-ep200-summary.csv). Its event-pixel MAE exceeded the uniform reference at both checkpoints. For TS 20 ms, S18's improvement over S17 in OD2 flow error did not translate into lower depth error than a uniform prediction on IF1.
+
 After syncing the metrics, run `python3 analysis/flow/paired.py` from the repository root to regenerate both figures and the table.
 
 ## Camera motion and inverse depth

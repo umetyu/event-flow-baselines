@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-28T03:35:05+01:00。56 条件のうち 55 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-28T05:26:45+01:00。56 条件のうち 55 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -133,6 +133,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 [IF1の逆深度とGTの比較 ep100](metrics/gt-s17-ep100-summary.csv)
 
+[IF1の逆深度とGTの比較 ep150](metrics/gt-s17-ep150-summary.csv)
+
 [IF1の逆深度とGTの比較 ep200](metrics/gt-s17-ep200-summary.csv)
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
@@ -143,6 +145,14 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 ## 回転と並進を分けるAffine近似（S18）
 
 [S17との比較方法](../../cluster/kuma/evflow-angular-20261227/) · [同じepochでのAEE](matched.csv)
+
+[IF1の逆深度とGTの比較 ep020](metrics/gt-s18-ep020-summary.csv)
+
+[IF1の逆深度とGTの比較 ep050](metrics/gt-s18-ep050-summary.csv)
+
+[IF1の逆深度とGTの比較 ep100](metrics/gt-s18-ep100-summary.csv)
+
+[IF1の逆深度とGTの比較 ep150](metrics/gt-s18-ep150-summary.csv)
 
 [IF1の逆深度とGTの比較 ep200](metrics/gt-s18-ep200-summary.csv)
 

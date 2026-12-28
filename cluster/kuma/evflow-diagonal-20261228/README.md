@@ -9,3 +9,5 @@ S14 PixelのOD2検証AEEは20・50・100・150・200 epochの全時点でStatic�
 **判定**　[比較図と差分](../../../report_data/paired/)で、20・50・100・150・200 epochのOD2検証AEEの直近5回平均をS14 Pixelと比べる。S20の誤差が継続して高ければ異なるτの積を残す。推移が交差したら保留する。単一seedでの近い値は同等性の証明にはならない。MVSEC dt1の4系列テストは報告専用。
 
 **Kuma**　専用フォルダ /scratch/umetsu/evflow-diagonal-20261228 の code に[設定](../../../configs/exp/s20_01_evflownet-multi-diagonal_w1000_seed0.yml)と実装を置く。親にこのフォルダのスクリプト、ハッシュと[S14共通のtrain.sbatch、eval.sbatch](../evflow-lateral-20261226/)を置く。[単体テスト](../../../tests/test_diagonal.py)を含むCPUテスト11件が成功。GPUテスト5433908、学習5433914、200 epoch別評価5433915を順に成功依存で登録。実行状態は[ジョブ一覧](../../../report_data/kuma/jobs.csv)を参照。
+
+[GPUテスト5433908の抜粋](../../../report_data/kuma/checks/check-s20-5433908.out)でCUDA補間・勾配、単体テスト8件、実データ4更新、MVSEC推論の成功を確認した。4更新目の損失は1.2151、クリップ前勾配ノルムは77.16。追加マップは0〜0.2124で非負。S20はOja型出力を計測しないため、カウンタの全要素がゼロでも飽和率を推定できない。この試験は動作確認用。

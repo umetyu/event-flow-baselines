@@ -1,0 +1,18 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_control (tests.test_diagonal.DiagonalTest) ... ok
+test_equal_scales_match_pixel (tests.test_diagonal.DiagonalTest) ... ok
+test_independent_scales_and_reset (tests.test_diagonal.DiagonalTest) ... ok
+Ran 8 tests in 1.095s
+OK
+s20_01 1 1.3873164653778076 31.81909942626953
+s20_01 2 1.3208568096160889 31.399484634399414
+s20_01 3 1.2802256345748901 55.569950103759766
+PAIRS s20_01_evflownet-multi-diagonal_w1000_seed0 0.0 0.21242022514343262 0 [0, 0, 0, 0]
+s20_01 4 1.215145468711853 77.15548706054688
+MVSEC_OK s20_01_evflownet-multi-diagonal_w1000_seed0
+S20_OK
