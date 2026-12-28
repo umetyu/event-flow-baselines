@@ -11,7 +11,7 @@ class LateralPairs(SaturationMeter):
         super().__init__()
         if list(taus) != [0.005, 0.02, 0.08] or steps != 4:
             raise ValueError("Expected four snapshots of 5/20/80 ms TS")
-        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair", "pixel_oja"):
+        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair", "pixel_oja", "diagonal"):
             raise ValueError("Unknown lateral rule")
         self.rule = lateral
         self.steps = steps
@@ -48,7 +48,10 @@ class LateralPairs(SaturationMeter):
             if self.rule in ("spatial", "oja", "lagpair"):
                 a = F.avg_pool2d(a.flatten(0, 2), 3, stride=1, padding=1,
                                  count_include_pad=False).reshape_as(a)
-            if self.rule == "lagpair":
+            if self.rule == "diagonal":
+                # Matched control for Pixel. Keep only the diagonal of mean(a a^T).
+                maps = a.square().mean(1)
+            elif self.rule == "lagpair":
                 # Shorter tau now, longer tau one prefix earlier. History is
                 # empty at the first step. Keep S14's four-step denominator.
                 short, mid, long = a.unbind(3)

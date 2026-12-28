@@ -1,4 +1,4 @@
-# S14–S19 matched checkpoints
+# S14–S20 matched checkpoints
 
 These figures use the [saved measurements](../kuma/metrics/). A dash indicates a missing measurement or an undefined correlation. Results are provisional and use one seed. Compare measured entries in the same column. The shading spans the observed range in each group and can exaggerate small differences.
 
@@ -8,6 +8,15 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 
 - S14 compares each pair representation with Static, Multi-τ and Miconi. S16 changes the timing of the pair interaction relative to Spatial. [S19](../../cluster/kuma/evflow-pixel-oja-20261227/) removes the spatial average from S14 Oja and compares with both Oja and Pixel.
 - S15 compares Separate, Centered and Smooth with the original S10 affine model for each input. S17 removes three correction coefficients from Centered. [S18 Angular](../../cluster/kuma/evflow-angular-20261227/) keeps the same six outputs as S17 and separates rotation and translation in the flow equation.
+
+## Training results at 200 epochs
+
+All 16 runs in S14–S19 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.
+
+- Pixel had the lowest dense OD2 validation AEE (1.9793 px). Lagging the pair update increased validation error at four of five checkpoints. Removing spatial averaging from Oja helped at four checkpoints, but Pixel Oja still trailed Pixel at four. [S20](../../cluster/kuma/evflow-diagonal-20261228/) tests whether per-scale squared changes suffice without cross-scale products.
+- Oja had the lowest dense test AEE at epoch 200 (0.8150 px), down 5.36% from Static. At epoch 150 it trailed Static. The final ranking is specific to this checkpoint and seed.
+- For Voxel, Smooth had the lowest validation AEE (2.3136 px). Angular improved on Tied in all five TS 20 ms validation comparisons and in just one Voxel comparison. At epoch 200, Angular trailed Tied on the test set for both inputs.
+- On the ten IF1 frames, Voxel Tied had mean relative inverse-depth MAE 0.3584 versus 0.3722 for uniform depth. Its mean rank correlation was 0.265. These measurements do not establish metric depth accuracy.
 
 ![Relative inverse depth and ground truth agreement](depth.svg)
 

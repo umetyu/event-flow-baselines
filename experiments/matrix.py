@@ -527,6 +527,12 @@ def build():
     pixel_oja["experiment"] = "step19"
     pixel_oja["model"]["trace_fusion"]["lateral"] = "pixel_oja"
     train["s19_01_evflownet-multi-pixel-oja_w1000_seed0"] = pixel_oja
+
+    # S20: compare within-scale change energy to S14 Pixel cross-scale products.
+    diagonal = copy.deepcopy(train["s14_02_evflownet-multi-pixel_w1000_seed0"])
+    diagonal["experiment"] = "step20"
+    diagonal["model"]["trace_fusion"]["lateral"] = "diagonal"
+    train["s20_01_evflownet-multi-diagonal_w1000_seed0"] = diagonal
     return train, evals
 
 
