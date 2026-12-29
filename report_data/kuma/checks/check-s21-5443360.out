@@ -1,0 +1,27 @@
+PASS cuda coordinates, interpolation weights, gradients
+test_centered (tests.test_lateral_depth.LateralTest) ... ok
+test_generated (tests.test_lateral_depth.LateralTest) ... ok
+test_sign_and_order (tests.test_lateral_depth.LateralTest) ... ok
+test_smoothing (tests.test_lateral_depth.LateralTest) ... ok
+test_space_and_reset (tests.test_lateral_depth.LateralTest) ... ok
+test_control (tests.test_conv_oja.ConvOjaTest) ... ok
+test_initial_equivalence_and_gradients (tests.test_conv_oja.ConvOjaTest) ... ok
+test_spatial_activation_and_polarity (tests.test_conv_oja.ConvOjaTest) ... ok
+test_updates_drive_subsequent_activations (tests.test_conv_oja.ConvOjaTest) ... ok
+Ran 9 tests in 5.465s
+OK
+CONV_GRAD 1 0.004809208679944277
+s21_01 1 1.3867614269256592 23.430112838745117
+CONV_DELTA 1 0.00019999593496322632
+CONV_GRAD 2 0.00313938339240849
+s21_01 2 1.3636268377304077 22.757625579833984
+CONV_DELTA 2 0.0004002675414085388
+CONV_GRAD 3 0.006522512063384056
+s21_01 3 1.2749907970428467 26.204696655273438
+CONV_DELTA 3 0.0005991756916046143
+CONV_GRAD 4 0.008848855271935463
+PAIRS s21_01_evflownet-multi-conv-oja_w1000_seed0 0.0 0.041587039828300476 0 [4650829, 0, 0, 0]
+s21_01 4 1.2122879028320312 70.8845443725586
+CONV_DELTA 4 0.0007687658071517944
+MVSEC_OK s21_01_evflownet-multi-conv-oja_w1000_seed0
+S21_OK

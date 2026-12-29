@@ -11,10 +11,21 @@ class LateralPairs(SaturationMeter):
         super().__init__()
         if list(taus) != [0.005, 0.02, 0.08] or steps != 4:
             raise ValueError("Expected four snapshots of 5/20/80 ms TS")
-        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair", "pixel_oja", "diagonal"):
+        if lateral not in ("static", "pixel", "spatial", "oja", "lagpair", "pixel_oja", "diagonal", "conv_oja"):
             raise ValueError("Unknown lateral rule")
         self.rule = lateral
         self.steps = steps
+        if lateral == "conv_oja":
+            # One learnable 3x3 kernel per tau, shared across time and polarity.
+            # Constant initialization preserves the RNG stream of S14 Oja.
+            self.spatial_kernel = torch.nn.Parameter(torch.full((3, 1, 3, 3), 1 / 9))
+
+    def conv_activation(self, a):
+        flat = a.flatten(0, 2)
+        y = F.conv2d(flat, self.spatial_kernel, padding=1, groups=3)
+        # Match count_include_pad=False at initialization, including corners.
+        support = F.avg_pool2d(flat.new_ones(1, 1, *a.shape[-2:]), 3, 1, 1)
+        return (y / support).reshape_as(a)
 
     @staticmethod
     def products(a):
@@ -33,8 +44,13 @@ class LateralPairs(SaturationMeter):
         return torch.stack([(w[:, :, i, j] + w[:, :, j, i])/2
                             for i, j in ((0, 1), (0, 2), (1, 2))], dim=2)
 
-    @torch.no_grad()
     def forward(self, stack):
+        if self.rule == "conv_oja":
+            return self._encode(stack)
+        with torch.no_grad():
+            return self._encode(stack)
+
+    def _encode(self, stack):
         if stack.ndim != 5 or stack.shape[1:3] != (self.steps, 6):
             raise ValueError("Expected N x 4 x 6 x H x W accumulated prefixes")
         n, _, _, h, w = stack.shape
@@ -45,7 +61,9 @@ class LateralPairs(SaturationMeter):
             # A tau can decay while another rises. Products of raw TS cannot
             # represent this counteractivation. The first prefix starts at zero.
             a = torch.diff(levels, dim=1, prepend=torch.zeros_like(levels[:, :1])).tanh()
-            if self.rule in ("spatial", "oja", "lagpair"):
+            if self.rule == "conv_oja":
+                a = self.conv_activation(a)
+            elif self.rule in ("spatial", "oja", "lagpair"):
                 a = F.avg_pool2d(a.flatten(0, 2), 3, stride=1, padding=1,
                                  count_include_pad=False).reshape_as(a)
             if self.rule == "diagonal":
@@ -60,5 +78,5 @@ class LateralPairs(SaturationMeter):
                                      mid[:, 1:]*long[:, :-1]), dim=3)
                 maps = pairs.sum(1)/self.steps
             else:
-                maps = self.nonlinear(a) if self.rule in ("oja", "pixel_oja") else self.products(a).mean(1)
+                maps = self.nonlinear(a) if self.rule in ("oja", "pixel_oja", "conv_oja") else self.products(a).mean(1)
         return torch.cat((stack[:, -1], maps.flatten(1, 2)), dim=1)

@@ -533,6 +533,11 @@ def build():
     diagonal["experiment"] = "step20"
     diagonal["model"]["trace_fusion"]["lateral"] = "diagonal"
     train["s20_01_evflownet-multi-diagonal_w1000_seed0"] = diagonal
+    # S21: learn the spatial kernels immediately before S14's local update.
+    conv_oja = copy.deepcopy(train["s14_04_evflownet-multi-oja_w1000_seed0"])
+    conv_oja["experiment"] = "step21"
+    conv_oja["model"]["trace_fusion"]["lateral"] = "conv_oja"
+    train["s21_01_evflownet-multi-conv-oja_w1000_seed0"] = conv_oja
     return train, evals
 
 

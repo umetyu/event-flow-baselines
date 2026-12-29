@@ -1,13 +1,13 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-29T02:34:31+01:00。56 条件のうち 56 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-29T02:47:54+01:00。57 条件のうち 56 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
 AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。
 
 - **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。
-- **別評価** は従来版では学習lossが最小の重み、S10〜S20では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
+- **別評価** は従来版では学習lossが最小の重み、S10〜S21では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。
 - 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。
 - 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。
 
@@ -176,6 +176,14 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
 | [s20_01_multi-diagonal](configs/s20_01_evflownet-multi-diagonal_w1000_seed0.yml) | [200](metrics/s20_01_evflownet-multi-diagonal_w1000_seed0.csv) | 0.8857 (ep. 200) | 0.8857 | — | completed / pending |
+
+## 学習可能な畳み込みとOja型更新（S21）
+
+[S14 Ojaとの比較方法](../../cluster/kuma/evflow-conv-oja-20261229/) · [同じepochのAEE](matched.csv)
+
+| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
+|:--|:--|--:|--:|--:|:--|
+| [s21_01_multi-conv-oja](configs/s21_01_evflownet-multi-conv-oja_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 

@@ -15,7 +15,7 @@ FOLDERS = (
     "evflow-split-20261225", "evflow-depthtv-20261225",
     "evflow-lateral-20261226", "evflow-lagpair-20261226", "evflow-tied-20261226",
     "evflow-angular-20261227", "evflow-pixel-oja-20261227",
-    "evflow-diagonal-20261228",
+    "evflow-diagonal-20261228", "evflow-conv-oja-20261229",
 )
 SEQS = ["indoor_flying1", "indoor_flying2", "indoor_flying3", "outdoor_day1"]
 
@@ -73,7 +73,7 @@ def collect(root, out):
             measured = [r for r in rows if r["aee_mvsec_dt1"]]
             recent = measured[-1] if measured else {}
             final = next((r for r in measured if int(r["epoch"]) == 199), {})
-            checkpoint = "epoch_0199" if name.startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_")) else "min_train_loss"
+            checkpoint = "epoch_0199" if name.startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_")) else "min_train_loss"
             evalpath = retry/"voxel-results" if voxel else run/"results"
             suite = "MVSEC_dt1_ckpt-epoch_0199" if checkpoint == "epoch_0199" else "MVSEC_dt1"
             detailed = [dict(r,checkpoint=checkpoint) for r in table(evalpath/"runs.csv")
@@ -88,7 +88,7 @@ def collect(root, out):
                                epoch200_mvsec_dt1=final.get("aee_mvsec_dt1",""),
                                eval_checkpoint=checkpoint, **{k:aee.get(k,"") for k in SEQS},
                                eval_mean=sum(aee[k] for k in SEQS)/4 if all(k in aee for k in SEQS) else ""))
-    assert len(set(j["run"] for j in jobs)) == len(jobs) == 56
+    assert len(set(j["run"] for j in jobs)) == len(jobs) == 57
     ids = [j[p+"_id"] for j in jobs for p in ("train","eval")]
     assert len(set(ids)) == len(ids)
     lines = subprocess.check_output(["sacct","-nXP","-j",",".join(ids),"-o","JobIDRaw,State"],text=True)

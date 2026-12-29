@@ -1,0 +1,1 @@
+s21_01_evflownet-multi-conv-oja_w1000_seed0

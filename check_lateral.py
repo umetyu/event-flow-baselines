@@ -29,6 +29,11 @@ def probe(name):
         loss = fn()
         assert fn.num_events == 10000 and torch.isfinite(loss)
         loss.backward()
+        kernel = getattr(model.hebbian, "spatial_kernel", None)
+        if kernel is not None:
+            assert kernel.grad is not None and torch.isfinite(kernel.grad).all()
+            assert (kernel.grad.flatten(1).norm(dim=1) > 0).all()
+            print("CONV_GRAD", step+1, float(kernel.grad.norm()))
         if model.hebbian is None:
             meter.observe(model)
             if step == 3:
@@ -40,13 +45,18 @@ def probe(name):
                 assert out['relative_inverse_depth'].std() > 0
                 meter.flush(None, name, 1)
         elif step == 3:
-            edges = model.hebbian(x)[:, 6:]
+            with torch.no_grad():
+                edges = model.hebbian(x)[:, 6:]
             assert torch.isfinite(edges).all() and edges.max() > 0
             print('PAIRS', name, float(edges.min()), float(edges.max()),
                   int((edges < 0).sum()), model.hebbian.take_counts())
         grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 100, error_if_nonfinite=True)
         print(name[:6], step+1, float(loss.detach()/8), float(grad))
         opt.step()
+        if kernel is not None:
+            delta = float((kernel.detach() - 1/9).abs().max())
+            assert delta > 0
+            print("CONV_DELTA", step+1, delta)
     val = mv(cfg)
     restored = EVFlowNet(val['model'].copy()).to(device).eval()
     restored.load_state_dict(model.state_dict(), strict=True)
