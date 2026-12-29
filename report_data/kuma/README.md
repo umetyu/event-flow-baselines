@@ -1,6 +1,6 @@
 # Kuma 実験一覧
 
-集計日時 2026-12-28T05:26:45+01:00。56 条件のうち 55 条件で200 epoch目のMVSEC AEEを記録済み。
+集計日時 2026-12-29T02:34:31+01:00。56 条件のうち 56 条件で200 epoch目のMVSEC AEEを記録済み。
 
 [数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)
 
@@ -167,7 +167,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s19_01_multi-pixel-oja](configs/s19_01_evflownet-multi-pixel-oja_w1000_seed0.yml) | [200](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.csv) · [飽和率](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.tanh.csv) | 0.8342 (ep. 200) | 0.8342 | — | completed / pending |
+| [s19_01_multi-pixel-oja](configs/s19_01_evflownet-multi-pixel-oja_w1000_seed0.yml) | [200](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.csv) · [飽和率](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.tanh.csv) | 0.8342 (ep. 200) | 0.8342 | 0.8342 | completed / completed |
 
 ## 各τの変化量の二乗（S20）
 
@@ -175,7 +175,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |
 |:--|:--|--:|--:|--:|:--|
-| [s20_01_multi-diagonal](configs/s20_01_evflownet-multi-diagonal_w1000_seed0.yml) | 0 | — | — | — | pending / pending |
+| [s20_01_multi-diagonal](configs/s20_01_evflownet-multi-diagonal_w1000_seed0.yml) | [200](metrics/s20_01_evflownet-multi-diagonal_w1000_seed0.csv) | 0.8857 (ep. 200) | 0.8857 | — | completed / pending |
 
 ## Voxel 5 · Affine K=1 と Affine K=1＋Depth
 

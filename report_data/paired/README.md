@@ -11,9 +11,9 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 
 ## Training results at 200 epochs
 
-All 16 runs in S14–S19 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.
+All 17 runs in S14–S20 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.
 
-- Pixel had the lowest dense OD2 validation AEE (1.9793 px). Lagging the pair update increased validation error at four of five checkpoints. Removing spatial averaging from Oja helped at four checkpoints, but Pixel Oja still trailed Pixel at four. [S20](../../cluster/kuma/evflow-diagonal-20261228/) tests whether per-scale squared changes suffice without cross-scale products.
+- Pixel had the lowest dense OD2 validation AEE (1.9793 px). Lagging the pair update increased validation error at four of five checkpoints. Removing spatial averaging from Oja helped at four checkpoints, but Pixel Oja still trailed Pixel at four. [S20](../../cluster/kuma/evflow-diagonal-20261228/) replaced the cross-scale products in Pixel with squared changes at each scale. Pixel achieved lower OD2 validation AEE at all five checkpoints. At 200 epochs the gap was 0.0337 px (1.67% of S20). The test AEE from the training logs was 0.8581 px for Pixel and 0.8857 px for S20. This comparison supports keeping the cross-scale terms for this seed.
 - Oja had the lowest dense test AEE at epoch 200 (0.8150 px), down 5.36% from Static. At epoch 150 it trailed Static. The final ranking is specific to this checkpoint and seed.
 - For Voxel, Smooth had the lowest validation AEE (2.3136 px). Angular improved on Tied in all five TS 20 ms validation comparisons and in just one Voxel comparison. At epoch 200, Angular trailed Tied on the test set for both inputs.
 - On the ten IF1 frames, Voxel Tied had mean relative inverse-depth MAE 0.3584 versus 0.3722 for uniform depth. Its mean rank correlation was 0.265. These measurements do not establish metric depth accuracy.
