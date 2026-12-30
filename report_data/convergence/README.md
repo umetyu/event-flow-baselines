@@ -10,6 +10,10 @@ These plots diagnose progress. The [primary test comparison](../kuma/min_loss.cs
 
 ![Multi-τ and Hebbian models](direct.png)
 
+![Spatial filters and local update rules](filter_update.png)
+
+The four curves compare fixed and learned spatial filters with either time-averaged pair products or a normalized sequential update. The CNN + pairs run is [S22](../../cluster/kuma/evflow-conv-pair-20261230/). Compare each curve only over epochs observed in both runs.
+
 ![Voxel and fixed time surfaces](fixed.png)
 
 ## Affine motion with depth

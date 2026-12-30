@@ -22,6 +22,19 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 
 The ranking depends on checkpoint selection. S14 Static scored 0.7921 px at its minimum training loss (epoch 197), ahead of S14 Oja at 0.8400 px (epoch 198). At epoch 200 the order reversed, with 0.8612 and 0.8150 px respectively. Static uses products of the final time surfaces. The comparison against the matched fixed-filter control, S14 Spatial, instead favors Oja by 0.0309 px at minimum training loss. These observations cover one seed.
 
+### Spatial filters and local updates
+
+Both S21 and S14 Oja reached their minimum training loss at epoch 198. Replacing the fixed spatial mean with a learned convolution reduced test AEE on all four sequences, from 0.8400 to 0.8102 px on average (3.55%). At the selected checkpoints S21 was 5.11% below Multi-τ (0.8539 px), only 0.0013 px below Pixel (0.8116 px), and 0.0290 px above Voxel (0.7812 px). The comparison with S14 Oja isolates the spatial filter. The comparison with S22 tests the sequential update with learned spatial filters.
+
+### Affine motion with relative inverse depth
+
+| Input | S10 original | S15 Separate | S15 Centered | S15 Smooth | S17 Tied | S18 Angular |
+|---|---:|---:|---:|---:|---:|---:|
+| Voxel | 0.9101 | 0.8812 | 0.8714 | 0.8889 | 0.8832 | 0.9690 |
+| Accumulated TS 20 ms | 1.0215 | 0.9914 | 0.9756 | 1.1491 | 0.9902 | 0.9828 |
+
+At the minimum training loss, Centered reduced test AEE relative to the original depth model by 0.0386 px on Voxel and 0.0460 px on TS 20 ms. The Voxel result was below the affine-only error of 0.9241 px but above direct flow at 0.7812 px. The separate depth check below uses ten IF1 frames at fixed epochs. Its ranking cannot be inferred from flow AEE.
+
 ## Training results at 200 epochs
 
 All 18 runs in S14–S21 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.

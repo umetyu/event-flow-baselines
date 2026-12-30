@@ -42,12 +42,12 @@
 <text x="992" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1651</text>
 <text x="24" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Fixed 80 ms</text>
 <text x="298" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">195</text>
-<text x="412" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.8677</text>
+<text x="528" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.4607</text>
+<text x="644" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.2662</text>
+<text x="760" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6791</text>
 <rect x="767" y="236" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="256" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="256" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">1.0684</text>
 <text x="992" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">3.5680</text>
 <text x="24" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Multi-τ</text>
 <text x="298" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
@@ -132,12 +132,12 @@
 <text x="992" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0390</text>
 <text x="24" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S21 Conv Oja</text>
 <text x="298" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
-<text x="412" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6691</text>
+<text x="528" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0816</text>
+<text x="644" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9114</text>
+<text x="760" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.5788</text>
 <rect x="767" y="516" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="536" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="536" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8102</text>
 <text x="992" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0278</text>
 <text x="24" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S22 Conv pairs</text>
 <text x="298" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
@@ -161,12 +161,12 @@
 <text x="992" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.6020</text>
 <text x="24" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Separate</text>
 <text x="298" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
-<text x="412" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6976</text>
+<text x="528" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.2018</text>
+<text x="644" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9827</text>
+<text x="760" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6426</text>
 <rect x="767" y="640" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="660" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="660" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8812</text>
 <text x="992" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4479</text>
 <text x="24" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Centered</text>
 <text x="298" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
@@ -179,12 +179,12 @@
 <text x="992" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5127</text>
 <text x="24" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Smooth</text>
 <text x="298" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
-<text x="412" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6937</text>
+<text x="528" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.2225</text>
+<text x="644" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9914</text>
+<text x="760" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6481</text>
 <rect x="767" y="696" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="716" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="716" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8889</text>
 <text x="992" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.3676</text>
 <text x="24" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Tied</text>
 <text x="298" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
@@ -217,12 +217,12 @@
 <text x="992" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.9936</text>
 <text x="24" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Separate</text>
 <text x="298" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
-<text x="412" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7959</text>
+<text x="528" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3694</text>
+<text x="644" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1218</text>
+<text x="760" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6786</text>
 <rect x="767" y="848" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="868" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="868" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9914</text>
 <text x="992" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5698</text>
 <text x="24" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Centered</text>
 <text x="298" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
@@ -235,12 +235,12 @@
 <text x="992" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4889</text>
 <text x="24" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Smooth</text>
 <text x="298" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">195</text>
-<text x="412" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="528" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="644" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
-<text x="760" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.8621</text>
+<text x="528" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.7085</text>
+<text x="644" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3754</text>
+<text x="760" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6503</text>
 <rect x="767" y="904" width="119" height="28" fill="#e2f4ef"/>
-<text x="876" y="924" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="876" y="924" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">1.1491</text>
 <text x="992" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.6648</text>
 <text x="24" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Tied</text>
 <text x="298" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
