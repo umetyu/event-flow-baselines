@@ -1,6 +1,10 @@
-# Supplementary S14–S22 matched checkpoints
+# Optical flow and depth comparisons
 
-The [primary comparison](../kuma/min_loss.csv) uses the epoch with the lowest training loss for each model. The plots below show progress at fixed epochs.
+The [primary comparison](../kuma/min_loss.csv) uses the epoch with the lowest training loss for each model. The first table shows each test sequence separately.
+
+![Test and validation AEE at the minimum training loss](min_loss.svg)
+
+## Supplementary S14–S22 matched checkpoints
 
 These figures use the [saved measurements](../kuma/metrics/). A dash indicates a missing measurement or an undefined correlation. Results are provisional and use one seed. Compare measured entries in the same column. The shading spans the observed range in each group and can exaggerate small differences.
 
@@ -12,11 +16,18 @@ These figures use the [saved measurements](../kuma/metrics/). A dash indicates a
 - [S21](../../cluster/kuma/evflow-conv-oja-20261229/) replaces the fixed spatial average in S14 Oja with a trainable 3×3 convolution per time scale. The local Hebbian update takes the convolution outputs as its input. Compare with S14 Oja first and S14 Pixel second.
 - S15 compares Separate, Centered and Smooth with the original S10 affine model for each input. S17 removes three correction coefficients from Centered. [S18 Angular](../../cluster/kuma/evflow-angular-20261227/) keeps the same six outputs as S17 and separates rotation and translation in the flow equation.
 
+## Checkpoint selection and test AEE
+
+[Differences at the minimum training loss](min_loss_deltas.csv) compare each model with its controls at their independently selected epochs. A negative difference favors the candidate. Blank cells indicate pending evaluations. Both epochs and their individual OD2 validation scores are included. The four-sequence test mean gives each MVSEC sequence equal weight.
+
+The ranking depends on checkpoint selection. S14 Static scored 0.7921 px at its minimum training loss (epoch 197), ahead of S14 Oja at 0.8400 px (epoch 198). At epoch 200 the order reversed, with 0.8612 and 0.8150 px respectively. Static uses products of the final time surfaces. The comparison against the matched fixed-filter control, S14 Spatial, instead favors Oja by 0.0309 px at minimum training loss. These observations cover one seed.
+
 ## Training results at 200 epochs
 
-All 17 runs in S14–S20 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.
+All 18 runs in S14–S21 reached epoch 200. The [evaluation table](../kuma/scores.csv) separates the test measurements taken during training from the independent reruns of checkpoint 0199.
 
 - Pixel had the lowest dense OD2 validation AEE (1.9793 px). Lagging the pair update increased validation error at four of five checkpoints. Removing spatial averaging from Oja helped at four checkpoints, but Pixel Oja still trailed Pixel at four. [S20](../../cluster/kuma/evflow-diagonal-20261228/) replaced the cross-scale products in Pixel with squared changes at each scale. Pixel achieved lower OD2 validation AEE at all five checkpoints. At 200 epochs the gap was 0.0337 px (1.67% of S20). The test AEE from the training logs was 0.8581 px for Pixel and 0.8857 px for S20. This comparison supports keeping the cross-scale terms for this seed.
+- S21 improved on S14 Oja at epochs 20 and 50 on OD2, then trailed it at 100, 150 and 200. The final five-epoch means were 2.1065 px for S21 and 2.0700 px for S14 Oja. [S22](../../cluster/kuma/evflow-conv-pair-20261230/) keeps the learned filters and replaces the sequential update with mean pairwise products.
 - Oja had the lowest dense test AEE at epoch 200 (0.8150 px), down 5.36% from Static. At epoch 150 it trailed Static. The final ranking is specific to this checkpoint and seed.
 - For Voxel, Smooth had the lowest validation AEE (2.3136 px). Angular improved on Tied in all five TS 20 ms validation comparisons and in just one Voxel comparison. At epoch 200, Angular trailed Tied on the test set for both inputs.
 - On the ten IF1 frames, Voxel Tied had mean relative inverse-depth MAE 0.3584 versus 0.3722 for uniform depth. Its mean rank correlation was 0.265. These measurements do not establish metric depth accuracy.
@@ -38,7 +49,7 @@ All 15 evaluations across S15, S17 and S18 used the same ten IF1 frames, ground 
 
 S17 Voxel reduced MAE by 2.9–4.1% on all valid pixels and 2.2–4.8% on event pixels. Its mean rank correlation on valid pixels ranged from 0.183 to 0.265. This is a modest, repeatable gain on these frames. S18 Voxel improved by 4.4% at [epoch 150](../kuma/metrics/gt-s18-ep150-summary.csv) and by just 0.1% at [epoch 200](../kuma/metrics/gt-s18-ep200-summary.csv). Its event-pixel MAE exceeded the uniform reference at both checkpoints. For TS 20 ms, S18's improvement over S17 in OD2 flow error did not translate into lower depth error than a uniform prediction on IF1.
 
-After syncing the metrics, run `python3 analysis/flow/paired.py` from the repository root to regenerate both figures and the table.
+After syncing the metrics, run `python3 analysis/flow/paired.py` from the repository root to regenerate the flow and depth figures and the difference tables.
 
 ## Camera motion and inverse depth
 

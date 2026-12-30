@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1061" viewBox="0 0 1024 1061">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="24" y="37" fill="#223b50" font-size="26" font-weight="700" text-anchor="start">Flow error at minimum training loss</text>
+<text x="24" y="65" fill="#223b50" font-size="16" font-weight="400" text-anchor="start">MVSEC dt1  /  AEE in pixels  /  Lower is better  /  Seed 0</text>
+<text x="24" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="start">Method</text>
+<text x="298" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">Epoch</text>
+<text x="412" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">IF1</text>
+<text x="528" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">IF2</text>
+<text x="644" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">IF3</text>
+<text x="760" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">OD1</text>
+<text x="876" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">Test mean</text>
+<text x="992" y="105" fill="#223b50" font-size="16" font-weight="700" text-anchor="end">OD2 val.</text>
+<rect x="14" y="120" width="996" height="30" fill="#e5eef6"/>
+<text x="24" y="141" fill="#223b50" font-size="16" font-weight="700" text-anchor="start">Direct flow</text>
+<text x="24" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Voxel 5</text>
+<text x="298" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">191</text>
+<text x="412" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6079</text>
+<text x="528" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0589</text>
+<text x="644" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.8555</text>
+<text x="760" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6026</text>
+<rect x="767" y="152" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="172" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.7812</text>
+<text x="992" y="172" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="24" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Fixed 5 ms</text>
+<text x="298" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.8827</text>
+<text x="528" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3457</text>
+<text x="644" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1881</text>
+<text x="760" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.5590</text>
+<rect x="767" y="180" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="200" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9939</text>
+<text x="992" y="200" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.3739</text>
+<text x="24" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Fixed 20 ms</text>
+<text x="298" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">193</text>
+<text x="412" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7224</text>
+<text x="528" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1858</text>
+<text x="644" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9862</text>
+<text x="760" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6615</text>
+<rect x="767" y="208" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="228" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8890</text>
+<text x="992" y="228" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1651</text>
+<text x="24" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Fixed 80 ms</text>
+<text x="298" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">195</text>
+<text x="412" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="236" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="256" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="256" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">3.5680</text>
+<text x="24" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Multi-τ</text>
+<text x="298" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6783</text>
+<text x="528" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1246</text>
+<text x="644" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9404</text>
+<text x="760" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6723</text>
+<rect x="767" y="264" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="284" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8539</text>
+<text x="992" y="284" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0925</text>
+<text x="24" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Miconi</text>
+<text x="298" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6509</text>
+<text x="528" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0634</text>
+<text x="644" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9010</text>
+<text x="760" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6338</text>
+<rect x="767" y="292" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="312" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8123</text>
+<text x="992" y="312" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4935</text>
+<text x="24" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S14 Static</text>
+<text x="298" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6550</text>
+<text x="528" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0123</text>
+<text x="644" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.8704</text>
+<text x="760" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6307</text>
+<rect x="767" y="320" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="340" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.7921</text>
+<text x="992" y="340" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1773</text>
+<text x="24" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S14 Pixel</text>
+<text x="298" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">193</text>
+<text x="412" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7028</text>
+<text x="528" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0632</text>
+<text x="644" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9056</text>
+<text x="760" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.5745</text>
+<rect x="767" y="348" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="368" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8116</text>
+<text x="992" y="368" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.9691</text>
+<text x="24" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S14 Spatial</text>
+<text x="298" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7009</text>
+<text x="528" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1441</text>
+<text x="644" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9857</text>
+<text x="760" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6529</text>
+<rect x="767" y="376" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="396" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8709</text>
+<text x="992" y="396" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1037</text>
+<text x="24" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S14 Oja</text>
+<text x="298" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
+<text x="412" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6725</text>
+<text x="528" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1196</text>
+<text x="644" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9556</text>
+<text x="760" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6124</text>
+<rect x="767" y="404" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="424" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8400</text>
+<text x="992" y="424" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1069</text>
+<text x="24" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S16 Lagged pairs</text>
+<text x="298" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6844</text>
+<text x="528" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1659</text>
+<text x="644" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9581</text>
+<text x="760" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.5759</text>
+<rect x="767" y="432" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="452" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8461</text>
+<text x="992" y="452" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.1662</text>
+<text x="24" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S19 Pixel Oja</text>
+<text x="298" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7069</text>
+<text x="528" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1098</text>
+<text x="644" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9432</text>
+<text x="760" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6076</text>
+<rect x="767" y="460" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="480" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8419</text>
+<text x="992" y="480" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0587</text>
+<text x="24" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S20 Diagonal</text>
+<text x="298" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7271</text>
+<text x="528" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1923</text>
+<text x="644" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9996</text>
+<text x="760" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.5669</text>
+<rect x="767" y="488" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="508" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8715</text>
+<text x="992" y="508" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0390</text>
+<text x="24" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S21 Conv Oja</text>
+<text x="298" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
+<text x="412" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="516" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="536" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="536" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.0278</text>
+<text x="24" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">S22 Conv pairs</text>
+<text x="298" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="412" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="544" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="564" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="564" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="14" y="580" width="996" height="30" fill="#e5eef6"/>
+<text x="24" y="601" fill="#223b50" font-size="16" font-weight="700" text-anchor="start">Affine + depth  /  Voxel</text>
+<text x="24" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Original</text>
+<text x="298" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7030</text>
+<text x="528" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.2492</text>
+<text x="644" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0144</text>
+<text x="760" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6736</text>
+<rect x="767" y="612" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="632" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9101</text>
+<text x="992" y="632" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.6020</text>
+<text x="24" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Separate</text>
+<text x="298" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="640" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="660" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="660" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4479</text>
+<text x="24" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Centered</text>
+<text x="298" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">197</text>
+<text x="412" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6912</text>
+<text x="528" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1819</text>
+<text x="644" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9726</text>
+<text x="760" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6400</text>
+<rect x="767" y="668" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="688" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8714</text>
+<text x="992" y="688" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5127</text>
+<text x="24" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Smooth</text>
+<text x="298" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="696" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="716" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="716" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.3676</text>
+<text x="24" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Tied</text>
+<text x="298" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
+<text x="412" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6830</text>
+<text x="528" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1732</text>
+<text x="644" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.9772</text>
+<text x="760" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6992</text>
+<rect x="767" y="724" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="744" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.8832</text>
+<text x="992" y="744" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4800</text>
+<text x="24" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Angular</text>
+<text x="298" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7562</text>
+<text x="528" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3379</text>
+<text x="644" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0789</text>
+<text x="760" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7031</text>
+<rect x="767" y="752" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="772" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9690</text>
+<text x="992" y="772" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5472</text>
+<rect x="14" y="788" width="996" height="30" fill="#e5eef6"/>
+<text x="24" y="809" fill="#223b50" font-size="16" font-weight="700" text-anchor="start">Affine + depth  /  TS 20 ms</text>
+<text x="24" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Original</text>
+<text x="298" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">198</text>
+<text x="412" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7823</text>
+<text x="528" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.4305</text>
+<text x="644" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1483</text>
+<text x="760" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7250</text>
+<rect x="767" y="820" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="840" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">1.0215</text>
+<text x="992" y="840" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.9936</text>
+<text x="24" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Separate</text>
+<text x="298" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="848" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="868" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="868" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5698</text>
+<text x="24" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Centered</text>
+<text x="298" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7801</text>
+<text x="528" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3509</text>
+<text x="644" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1369</text>
+<text x="760" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6343</text>
+<rect x="767" y="876" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="896" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9756</text>
+<text x="992" y="896" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.4889</text>
+<text x="24" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Smooth</text>
+<text x="298" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">195</text>
+<text x="412" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="528" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="644" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<text x="760" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">–</text>
+<rect x="767" y="904" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="924" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">–</text>
+<text x="992" y="924" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.6648</text>
+<text x="24" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Tied</text>
+<text x="298" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">199</text>
+<text x="412" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7446</text>
+<text x="528" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.4079</text>
+<text x="644" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.0870</text>
+<text x="760" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7212</text>
+<rect x="767" y="932" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="952" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9902</text>
+<text x="992" y="952" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.9359</text>
+<text x="24" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="start">Angular</text>
+<text x="298" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">195</text>
+<text x="412" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.7966</text>
+<text x="528" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.3346</text>
+<text x="644" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">1.1347</text>
+<text x="760" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">0.6654</text>
+<rect x="767" y="960" width="119" height="28" fill="#e2f4ef"/>
+<text x="876" y="980" fill="#00634f" font-size="15" font-weight="700" text-anchor="end">0.9828</text>
+<text x="992" y="980" fill="#223b50" font-size="15" font-weight="400" text-anchor="end">2.5151</text>
+<text x="24" y="1015" fill="#223b50" font-size="14" font-weight="400" text-anchor="start">Test mean gives equal weight to Indoor Flying 1–3 and Outdoor Day 1. OD2 validation uses the selected epoch only.</text>
+<text x="24" y="1038" fill="#223b50" font-size="14" font-weight="400" text-anchor="start">Each run selects its first minimum over 200 training epochs. A dash indicates an unavailable measurement.</text>
+</g></svg>

@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-30T02:04:58+01:00 時点で、Voxel基準を含む59条件のうち23条件のテスト結果を確認済みです。
+2026-12-30T03:35:46+01:00 時点で、Voxel基準を含む59条件のうち43条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -15,19 +15,19 @@
 | 入力・手法 | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) |
 |:--|--:|--:|--:|--:|--:|
 | Voxel 5 | 191 | 0.6830 | **0.7812** | — | 0.7849 |
-| 積算TS 5 ms | 197 | 0.6873 | **—** | 2.3739 | 0.9635 |
-| 積算TS 20 ms | 193 | 0.6879 | **—** | 2.1651 | 0.8809 |
+| 積算TS 5 ms | 197 | 0.6873 | **0.9939** | 2.3739 | 0.9635 |
+| 積算TS 20 ms | 193 | 0.6879 | **0.8890** | 2.1651 | 0.8809 |
 | 積算TS 80 ms | 195 | 0.6937 | **—** | 3.5680 | 0.9770 |
-| Multi-τ | 197 | 0.6849 | **—** | 2.0925 | 0.8615 |
-| Miconi | 197 | 0.6857 | **—** | 2.4935 | 0.8395 |
-| S14 Static | 197 | 0.6861 | **—** | 2.1773 | 0.8612 |
-| S14 Pixel | 193 | 0.6853 | **—** | 1.9691 | 0.8581 |
-| S14 Spatial | 197 | 0.6860 | **—** | 2.1037 | 0.8611 |
-| S14 Oja | 198 | 0.6852 | **—** | 2.1069 | 0.8150 |
-| S16 Lag pair | 199 | 0.6842 | **—** | 2.1662 | 0.8965 |
-| S19 Pixel Oja | 199 | 0.6863 | **—** | 2.0587 | 0.8342 |
-| S20 Diagonal | 197 | 0.6851 | **—** | 2.0390 | 0.8857 |
-| S21 CNN + Oja | — | — | **—** | — | — |
+| Multi-τ | 197 | 0.6849 | **0.8539** | 2.0925 | 0.8615 |
+| Miconi | 197 | 0.6857 | **0.8123** | 2.4935 | 0.8395 |
+| S14 Static | 197 | 0.6861 | **0.7921** | 2.1773 | 0.8612 |
+| S14 Pixel | 193 | 0.6853 | **0.8116** | 1.9691 | 0.8581 |
+| S14 Spatial | 197 | 0.6860 | **0.8709** | 2.1037 | 0.8611 |
+| S14 Oja | 198 | 0.6852 | **0.8400** | 2.1069 | 0.8150 |
+| S16 Lag pair | 199 | 0.6842 | **0.8461** | 2.1662 | 0.8965 |
+| S19 Pixel Oja | 199 | 0.6863 | **0.8419** | 2.0587 | 0.8342 |
+| S20 Diagonal | 197 | 0.6851 | **0.8715** | 2.0390 | 0.8857 |
+| S21 CNN + Oja | 198 | 0.6853 | **—** | 2.0278 | 0.8184 |
 | S22 CNN + pairs | — | — | **—** | — | — |
 
 Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。
@@ -38,7 +38,7 @@ Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.cs
 
 | 空間フィルタ | τペアの積平均 | Oja型逐次更新 | 差 (px) |
 |:--|--:|--:|--:|
-| 固定3×3平均 | s14_03 · — | s14_04 · — | — |
+| 固定3×3平均 | s14_03 · 0.8709 | s14_04 · 0.8400 | -0.0309 |
 | 学習可能な3×3 CNN | s22_01 · — | s21_01 · — | — |
 
 ## Reset TS・Affine・Hebbian（従来版）
@@ -70,19 +70,19 @@ Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.cs
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s10_01_ts5-dense](configs/s10_01_evflownet-ts5-dense_w1000_seed0.yml) | [200](metrics/s10_01_evflownet-ts5-dense_w1000_seed0.csv) | 197 | 0.6873 | **—** | 2.3739 | 0.9635 | 評価待ち |
-| [s10_02_ts5-ad1](configs/s10_02_evflownet-ts5-ad1_w1000_seed0.yml) | [200](metrics/s10_02_evflownet-ts5-ad1_w1000_seed0.csv) | 197 | 0.6976 | **—** | 2.7586 | 1.1022 | 評価待ち |
-| [s10_03_ts20-dense](configs/s10_03_evflownet-ts20-dense_w1000_seed0.yml) | [200](metrics/s10_03_evflownet-ts20-dense_w1000_seed0.csv) | 193 | 0.6879 | **—** | 2.1651 | 0.8809 | 評価待ち |
-| [s10_04_ts20-ad1](configs/s10_04_evflownet-ts20-ad1_w1000_seed0.yml) | [200](metrics/s10_04_evflownet-ts20-ad1_w1000_seed0.csv) | 198 | 0.6984 | **—** | 2.9936 | 1.0082 | 評価待ち |
+| [s10_01_ts5-dense](configs/s10_01_evflownet-ts5-dense_w1000_seed0.yml) | [200](metrics/s10_01_evflownet-ts5-dense_w1000_seed0.csv) | 197 | 0.6873 | **0.9939** | 2.3739 | 0.9635 | 取得済み |
+| [s10_02_ts5-ad1](configs/s10_02_evflownet-ts5-ad1_w1000_seed0.yml) | [200](metrics/s10_02_evflownet-ts5-ad1_w1000_seed0.csv) | 197 | 0.6976 | **1.1368** | 2.7586 | 1.1022 | 取得済み |
+| [s10_03_ts20-dense](configs/s10_03_evflownet-ts20-dense_w1000_seed0.yml) | [200](metrics/s10_03_evflownet-ts20-dense_w1000_seed0.csv) | 193 | 0.6879 | **0.8890** | 2.1651 | 0.8809 | 取得済み |
+| [s10_04_ts20-ad1](configs/s10_04_evflownet-ts20-ad1_w1000_seed0.yml) | [200](metrics/s10_04_evflownet-ts20-ad1_w1000_seed0.csv) | 198 | 0.6984 | **1.0215** | 2.9936 | 1.0082 | 取得済み |
 | [s10_05_ts80-dense](configs/s10_05_evflownet-ts80-dense_w1000_seed0.yml) | [200](metrics/s10_05_evflownet-ts80-dense_w1000_seed0.csv) | 195 | 0.6937 | **—** | 3.5680 | 0.9770 | 評価待ち |
 | [s10_06_ts80-ad1](configs/s10_06_evflownet-ts80-ad1_w1000_seed0.yml) | [200](metrics/s10_06_evflownet-ts80-ad1_w1000_seed0.csv) | 199 | 0.7121 | **—** | 2.8894 | 1.1133 | 評価待ち |
-| [s10_07_multi-dense](configs/s10_07_evflownet-multi-dense_w1000_seed0.yml) | [200](metrics/s10_07_evflownet-multi-dense_w1000_seed0.csv) | 197 | 0.6849 | **—** | 2.0925 | 0.8615 | 評価待ち |
+| [s10_07_multi-dense](configs/s10_07_evflownet-multi-dense_w1000_seed0.yml) | [200](metrics/s10_07_evflownet-multi-dense_w1000_seed0.csv) | 197 | 0.6849 | **0.8539** | 2.0925 | 0.8615 | 取得済み |
 | [s10_08_multi-ad1](configs/s10_08_evflownet-multi-ad1_w1000_seed0.yml) | [200](metrics/s10_08_evflownet-multi-ad1_w1000_seed0.csv) | 198 | 0.6911 | **—** | 2.9640 | 1.0726 | 評価待ち |
-| [s10_09_miconi-dense](configs/s10_09_evflownet-miconi-dense_w1000_seed0.yml) | [200](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.csv) · [飽和率](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.tanh.csv) | 197 | 0.6857 | **—** | 2.4935 | 0.8395 | 評価待ち |
+| [s10_09_miconi-dense](configs/s10_09_evflownet-miconi-dense_w1000_seed0.yml) | [200](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.csv) · [飽和率](metrics/s10_09_evflownet-miconi-dense_w1000_seed0.tanh.csv) | 197 | 0.6857 | **0.8123** | 2.4935 | 0.8395 | 取得済み |
 | [s10_10_miconi-ad1](configs/s10_10_evflownet-miconi-ad1_w1000_seed0.yml) | [200](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_10_evflownet-miconi-ad1_w1000_seed0.tanh.csv) | 195 | 0.7013 | **—** | 2.7842 | 0.9031 | 評価待ち |
 | [s10_11_spatial-dense](configs/s10_11_evflownet-spatial-dense_w1000_seed0.yml) | [200](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.csv) · [飽和率](metrics/s10_11_evflownet-spatial-dense_w1000_seed0.tanh.csv) | 197 | 0.6892 | **—** | 4.0939 | 0.9168 | 評価待ち |
 | [s10_12_spatial-ad1](configs/s10_12_evflownet-spatial-ad1_w1000_seed0.yml) | [200](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.csv) · [飽和率](metrics/s10_12_evflownet-spatial-ad1_w1000_seed0.tanh.csv) | 197 | 0.6974 | **—** | 3.9472 | 1.0347 | 評価待ち |
-| [s10_13_voxel5-ad1](configs/s10_13_evflownet-voxel5-ad1_w1000_seed0.yml) | [200](metrics/s10_13_evflownet-voxel5-ad1_w1000_seed0.csv) | 197 | 0.6890 | **—** | 2.6020 | 0.9070 | 評価待ち |
+| [s10_13_voxel5-ad1](configs/s10_13_evflownet-voxel5-ad1_w1000_seed0.yml) | [200](metrics/s10_13_evflownet-voxel5-ad1_w1000_seed0.csv) | 197 | 0.6890 | **0.9101** | 2.6020 | 0.9070 | 取得済み |
 
 ## Depthのゼロ初期化とGroupNorm（S11）
 
@@ -117,10 +117,10 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [200](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 197 | 0.6861 | **—** | 2.1773 | 0.8612 | 評価待ち |
-| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [200](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 193 | 0.6853 | **—** | 1.9691 | 0.8581 | 評価待ち |
-| [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | [200](metrics/s14_03_evflownet-multi-spatial_w1000_seed0.csv) | 197 | 0.6860 | **—** | 2.1037 | 0.8611 | 評価待ち |
-| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [200](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 198 | 0.6852 | **—** | 2.1069 | 0.8150 | 評価待ち |
+| [s14_01_multi-static](configs/s14_01_evflownet-multi-static_w1000_seed0.yml) | [200](metrics/s14_01_evflownet-multi-static_w1000_seed0.csv) | 197 | 0.6861 | **0.7921** | 2.1773 | 0.8612 | 取得済み |
+| [s14_02_multi-pixel](configs/s14_02_evflownet-multi-pixel_w1000_seed0.yml) | [200](metrics/s14_02_evflownet-multi-pixel_w1000_seed0.csv) | 193 | 0.6853 | **0.8116** | 1.9691 | 0.8581 | 取得済み |
+| [s14_03_multi-spatial](configs/s14_03_evflownet-multi-spatial_w1000_seed0.yml) | [200](metrics/s14_03_evflownet-multi-spatial_w1000_seed0.csv) | 197 | 0.6860 | **0.8709** | 2.1037 | 0.8611 | 取得済み |
+| [s14_04_multi-oja](configs/s14_04_evflownet-multi-oja_w1000_seed0.yml) | [200](metrics/s14_04_evflownet-multi-oja_w1000_seed0.csv) · [飽和率](metrics/s14_04_evflownet-multi-oja_w1000_seed0.tanh.csv) | 198 | 0.6852 | **0.8400** | 2.1069 | 0.8150 | 取得済み |
 
 ## Voxelと加算TS 20 msの逆深度（S15）
 
@@ -139,10 +139,10 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
 | [s15_01_voxel5-ad1-separate](configs/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.yml) | [200](metrics/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_01_evflownet-voxel5-ad1-separate_w1000_seed0.depth.csv) | 199 | 0.6901 | **—** | 2.4479 | 0.8789 | 評価待ち |
-| [s15_02_voxel5-ad1-centered](configs/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.yml) | [200](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.depth.csv) | 197 | 0.6868 | **—** | 2.5127 | 0.8738 | 評価待ち |
+| [s15_02_voxel5-ad1-centered](configs/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.yml) | [200](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_02_evflownet-voxel5-ad1-centered_w1000_seed0.depth.csv) | 197 | 0.6868 | **0.8714** | 2.5127 | 0.8738 | 取得済み |
 | [s15_03_voxel5-ad1-smooth](configs/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.yml) | [200](metrics/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_03_evflownet-voxel5-ad1-smooth_w1000_seed0.depth.csv) | 199 | 0.6911 | **—** | 2.3676 | 0.8753 | 評価待ち |
 | [s15_04_ts20-ad1-separate](configs/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.yml) | [200](metrics/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_04_evflownet-ts20-ad1-separate_w1000_seed0.depth.csv) | 199 | 0.7011 | **—** | 2.5698 | 0.9520 | 評価待ち |
-| [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | [200](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.depth.csv) | 199 | 0.6992 | **—** | 2.4889 | 0.9325 | 評価待ち |
+| [s15_05_ts20-ad1-centered](configs/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.yml) | [200](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_05_evflownet-ts20-ad1-centered_w1000_seed0.depth.csv) | 199 | 0.6992 | **0.9756** | 2.4889 | 0.9325 | 取得済み |
 | [s15_06_ts20-ad1-smooth](configs/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.yml) | [200](metrics/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.csv) · [逆深度・勾配](metrics/s15_06_evflownet-ts20-ad1-smooth_w1000_seed0.depth.csv) | 195 | 0.7049 | **—** | 2.6648 | 1.0086 | 評価待ち |
 
 ## τペアの時間差（S16）
@@ -151,7 +151,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [200](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 199 | 0.6842 | **—** | 2.1662 | 0.8965 | 評価待ち |
+| [s16_01_multi-lagpair](configs/s16_01_evflownet-multi-lagpair_w1000_seed0.yml) | [200](metrics/s16_01_evflownet-multi-lagpair_w1000_seed0.csv) | 199 | 0.6842 | **0.8461** | 2.1662 | 0.8965 | 取得済み |
 
 ## Affineの補正3係数を省略（S17）
 
@@ -169,8 +169,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [200](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 198 | 0.6881 | **—** | 2.4800 | 0.8877 | 評価待ち |
-| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [200](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 199 | 0.6989 | **—** | 2.9359 | 0.9529 | 評価待ち |
+| [s17_01_voxel5-ad1-tied](configs/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.yml) | [200](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_01_evflownet-voxel5-ad1-tied_w1000_seed0.depth.csv) | 198 | 0.6881 | **0.8832** | 2.4800 | 0.8877 | 取得済み |
+| [s17_02_ts20-ad1-tied](configs/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.yml) | [200](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.csv) · [逆深度・勾配](metrics/s17_02_evflownet-ts20-ad1-tied_w1000_seed0.depth.csv) | 199 | 0.6989 | **0.9902** | 2.9359 | 0.9529 | 取得済み |
 
 ## 回転と並進を分けるAffine近似（S18）
 
@@ -188,8 +188,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s18_01_voxel5-ad1-angular](configs/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.yml) | [200](metrics/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.csv) · [逆深度・勾配](metrics/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.depth.csv) | 199 | 0.6903 | **—** | 2.5472 | 0.9162 | 評価待ち |
-| [s18_02_ts20-ad1-angular](configs/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.yml) | [200](metrics/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.csv) · [逆深度・勾配](metrics/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.depth.csv) | 195 | 0.7025 | **—** | 2.5151 | 0.9716 | 評価待ち |
+| [s18_01_voxel5-ad1-angular](configs/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.yml) | [200](metrics/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.csv) · [逆深度・勾配](metrics/s18_01_evflownet-voxel5-ad1-angular_w1000_seed0.depth.csv) | 199 | 0.6903 | **0.9690** | 2.5472 | 0.9162 | 取得済み |
+| [s18_02_ts20-ad1-angular](configs/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.yml) | [200](metrics/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.csv) · [逆深度・勾配](metrics/s18_02_evflownet-ts20-ad1-angular_w1000_seed0.depth.csv) | 195 | 0.7025 | **0.9828** | 2.5151 | 0.9716 | 取得済み |
 
 ## 画素ごとのOja型更新（S19）
 
@@ -197,7 +197,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s19_01_multi-pixel-oja](configs/s19_01_evflownet-multi-pixel-oja_w1000_seed0.yml) | [200](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.csv) · [飽和率](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.tanh.csv) | 199 | 0.6863 | **—** | 2.0587 | 0.8342 | 評価待ち |
+| [s19_01_multi-pixel-oja](configs/s19_01_evflownet-multi-pixel-oja_w1000_seed0.yml) | [200](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.csv) · [飽和率](metrics/s19_01_evflownet-multi-pixel-oja_w1000_seed0.tanh.csv) | 199 | 0.6863 | **0.8419** | 2.0587 | 0.8342 | 取得済み |
 
 ## 各τの変化量の二乗（S20）
 
@@ -205,7 +205,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s20_01_multi-diagonal](configs/s20_01_evflownet-multi-diagonal_w1000_seed0.yml) | [200](metrics/s20_01_evflownet-multi-diagonal_w1000_seed0.csv) | 197 | 0.6851 | **—** | 2.0390 | 0.8857 | 評価待ち |
+| [s20_01_multi-diagonal](configs/s20_01_evflownet-multi-diagonal_w1000_seed0.yml) | [200](metrics/s20_01_evflownet-multi-diagonal_w1000_seed0.csv) | 197 | 0.6851 | **0.8715** | 2.0390 | 0.8857 | 取得済み |
 
 ## 学習可能な畳み込みとOja型更新（S21）
 
@@ -213,7 +213,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s21_01_multi-conv-oja](configs/s21_01_evflownet-multi-conv-oja_w1000_seed0.yml) | [197](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.csv) · [飽和率](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
+| [s21_01_multi-conv-oja](configs/s21_01_evflownet-multi-conv-oja_w1000_seed0.yml) | [200](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.csv) · [飽和率](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.tanh.csv) | 198 | 0.6853 | **—** | 2.0278 | 0.8184 | 評価待ち |
 
 ## 学習可能な畳み込みとτペアの積（S22）
 

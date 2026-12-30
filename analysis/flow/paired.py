@@ -154,3 +154,88 @@ plot("flow", "Optical flow at matched checkpoints", ["OD2 validation · last 5 e
 plot("depth", "Relative inverse depth on Indoor Flying 1", ["Mean absolute error ↓", "Spearman correlation ↑"],
      {heading: [("flat", "Uniform")] + group[1:] for heading, group in groups.items() if group != dense},
      depth, "Means over the same 10 frames and valid pixels. Uniform prediction has no rank correlation. Depth ground truth is for reporting only.")
+
+# Each test score comes from that run's minimum training loss, independent of
+# the fixed checkpoints above. Leave missing comparisons blank.
+selected = {r["run"][:6]: r for r in rows(root / "kuma/min_loss.csv")
+            if r["run"].startswith(("s10_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_"))}
+comparisons = {
+    "s14_01": ["s10_07", "s10_09"],
+    "s14_02": ["s14_01", "s10_07", "s10_09"],
+    "s14_03": ["s14_01", "s10_07", "s10_09"],
+    "s14_04": ["s14_01", "s10_07", "s10_09", "s14_03"],
+    "s16_01": ["s14_03"],
+    "s19_01": ["s14_04", "s14_02"],
+    "s20_01": ["s14_02"],
+    "s21_01": ["s14_04", "s14_02", "s22_01", "s10_07"],
+    "s22_01": ["s14_03"],
+}
+for network in (voxel, ts):
+    for i, (key, _) in enumerate(network):
+        if i:
+            comparisons[key] = [ref for ref, _ in network[:min(3, i)]]
+            if i == 5:
+                comparisons[key].append(network[4][0])
+
+with (out / "min_loss_deltas.csv").open("w", newline="") as stream:
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["candidate", "control", "candidate_epoch", "control_epoch",
+                     "candidate_od2_px", "control_od2_px", "candidate_test_px",
+                     "control_test_px", "test_delta_px", "test_change_pct"])
+    for key, controls in comparisons.items():
+        for ref in controls:
+            a, b = selected[key], selected[ref]
+            x, y = a["mvsec_dt1"], b["mvsec_dt1"]
+            diff = pct = ""
+            if x and y:
+                diff = float(x) - float(y)
+                if float(y):
+                    pct = 100 * diff / float(y)
+            writer.writerow([key, ref, a["min_epoch"], b["min_epoch"],
+                             a["od2_dt1"], b["od2_dt1"], x, y, diff, pct])
+
+# The primary plot always uses the raw training-loss criterion. Never fill an
+# unavailable test result with the last checkpoint or with an OD2 observation.
+def primary_figure():
+    book = rows(root / "kuma/min_loss.csv")
+    baselines = [("s5b", "Voxel 5"), ("s10_01", "Fixed 5 ms"), ("s10_03", "Fixed 20 ms"),
+                 ("s10_05", "Fixed 80 ms"), ("s10_07", "Multi-τ"), ("s10_09", "Miconi")]
+    sections = [("Direct flow", baselines + [(k, k[:3].upper()+" "+label) for k,label in dense[2:]]),
+                ("Affine + depth  /  Voxel", voxel), ("Affine + depth  /  TS 20 ms", ts)]
+    columns = ("indoor_flying1","indoor_flying2","indoor_flying3","outdoor_day1","mvsec_dt1","od2_dt1")
+    parts = []
+    def label(x, y, value, size=15, color="#223b50", strong=False, align="end"):
+        parts.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" '
+                     f'font-weight="{700 if strong else 400}" text-anchor="{align}">{escape(str(value))}</text>')
+    label(24,37,"Flow error at minimum training loss",26,strong=True,align="start")
+    label(24,65,"MVSEC dt1  /  AEE in pixels  /  Lower is better  /  Seed 0",16,align="start")
+    label(24,105,"Method",16,strong=True,align="start")
+    label(298,105,"Epoch",16,strong=True)
+    for i,k in enumerate(("IF1","IF2","IF3","OD1","Test mean","OD2 val.")):
+        label(412+i*116,105,k,16,strong=True)
+    y = 120
+    for heading,group in sections:
+        parts.append(f'<rect x="14" y="{y}" width="996" height="30" fill="#e5eef6"/>')
+        label(24,y+21,heading,16,strong=True,align="start")
+        y += 32
+        for tag, name in group:
+            r, = [row for row in book if row["run"].startswith(tag+"_")]
+            label(24,y+20,name,align="start")
+            label(298,y+20,r["min_epoch"] or "–")
+            for i,k in enumerate(columns):
+                if i==4:
+                    parts.append(f'<rect x="767" y="{y}" width="119" height="28" fill="#e2f4ef"/>')
+                label(412+i*116,y+20,f"{float(r[k]):.4f}" if r[k] else "–",15,
+                      "#00634f" if i==4 else "#223b50",i==4)
+            y += 28
+        y += 8
+    label(24,y+19,"Test mean gives equal weight to Indoor Flying 1–3 and Outdoor Day 1. OD2 validation uses the selected epoch only.",14,align="start")
+    label(24,y+42,"Each run selects its first minimum over 200 training epochs. A dash indicates an unavailable measurement.",14,align="start")
+    height = y+65
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="{height}" viewBox="0 0 1024 {height}">',
+           '<rect width="100%" height="100%" fill="white"/>', '<g font-family="Arial, Helvetica, sans-serif">',
+           *parts, '</g></svg>']
+    (out/'min_loss.svg').write_text('\n'.join(svg)+'\n', encoding='utf-8')
+
+
+primary_figure()
