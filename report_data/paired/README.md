@@ -1,4 +1,6 @@
-# S14–S21 matched checkpoints
+# Supplementary S14–S21 matched checkpoints
+
+The [primary comparison](../kuma/min_loss.csv) uses the epoch with the lowest training loss for each model. The plots below show progress at fixed epochs.
 
 These figures use the [saved measurements](../kuma/metrics/). A dash indicates a missing measurement or an undefined correlation. Results are provisional and use one seed. Compare measured entries in the same column. The shading spans the observed range in each group and can exaggerate small differences.
 

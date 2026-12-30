@@ -49,6 +49,7 @@ if (old.keys() | expected) != new.keys() or any(
     raise RuntimeError("Existing results would be lost. Check the source runs.")
 PY
 python3 tools/matched_kuma.py "$temp"
+python3 tools/min_loss_aee.py "$temp"
 python3 tools/index_kuma_results.py "$temp"
 python3 - "$temp" <<'PYTHON'
 import sys

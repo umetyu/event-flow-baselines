@@ -29,13 +29,34 @@ groups = [
     ("各τの変化量の二乗（S20）",lambda s: s["run"].startswith("s20_")),
     ("学習可能な畳み込みとOja型更新（S21）",lambda s: s["run"].startswith("s21_")),
 ]
-lines = ["# Kuma 実験一覧", "", f"集計日時 {stamp}。{len(scores)} 条件のうち {sum(bool(s['epoch200_mvsec_dt1']) for s in scores)} 条件で200 epoch目のMVSEC AEEを記録済み。",
-         "", "[数値一覧](scores.csv) · [ジョブIDと状態](jobs.csv) · [系列ごとの評価](evaluation.csv) · [学習曲線用CSV](metrics/) · [実際の設定](configs/) · [GPUテスト](checks/) · [深度とGT](../depth/)",
-         "", "AEEはIndoor Flying 1〜3とOutdoor Day 1のdt1を各系列で計算し、4系列を等しく平均した値（px）。小さいほど良い。表の実験名から設定、進捗から学習ログを開けます。空欄と「—」は未測定です。",
-         "", "- **200 epoch** は学習ログのepoch列が199の行で測ったAEE。**直近の測定** には測定したepochを併記しています。",
-         "- **別評価** は従来版では学習lossが最小の重み、S10〜S21では200 epochの重みを別ジョブで評価した結果です。評価の対象は scores.csv の eval_checkpoint で確認できます。",
-         "- 学習ログのepochは0始まりです。表と .tanh.csv、.depth.csv のepochは1始まりです。OD2は検証用です。",
-         "- 同じ実験名でも、旧Izar版と再学習後の設定は異なることがあります。旧結果は[以前の記録](../)に保存しています。"]
+from min_loss_aee import VOXEL, build
+if not (base/"min_loss.csv").exists():
+    build(base)
+minimum = {r["run"]:r for r in read("min_loss.csv")}
+assert minimum.keys() == set(jobs) | {VOXEL}
+ready = sum(bool(r["mvsec_dt1"]) for r in minimum.values())
+lines = ["# 学習lossが最小のepochでのAEE", "",
+         f"{stamp} 時点で、Voxel基準を含む{len(minimum)}条件のうち{ready}条件のテスト結果を確認済みです。", "",
+         "[主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)", "",
+         "各モデルで200 epochの学習を終えてから、学習lossが最小になった最初のepochを選びます。選択に検証lossやAEEは使いません。表は1始まり、学習ログは0始まりです。", "",
+         "- **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。",
+         "- **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。",
+         "- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版で最小学習loss、S10以降で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。", "",
+         "## Direct Flow の主な比較", "",
+         "| 入力・手法 | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) |",
+         "|:--|--:|--:|--:|--:|--:|"]
+def cells(r):
+    return (f"{r['min_epoch'] or '—'} | {fmt(r['min_train_loss'])} | **{fmt(r['mvsec_dt1'])}** | "
+            f"{fmt(r['od2_dt1'])} | {fmt(r['epoch200_mvsec_dt1'])}")
+for prefix, label in [
+    ("s5b","Voxel 5"), ("s10_01","積算TS 5 ms"), ("s10_03","積算TS 20 ms"),
+    ("s10_05","積算TS 80 ms"), ("s10_07","Multi-τ"), ("s10_09","Miconi"),
+    ("s14_01","S14 Static"), ("s14_02","S14 Pixel"), ("s14_03","S14 Spatial"),
+    ("s14_04","S14 Oja"), ("s16_01","S16 Lag pair"), ("s19_01","S19 Pixel Oja"),
+    ("s20_01","S20 Diagonal"), ("s21_01","S21 CNN + Oja")]:
+    r, = [r for n,r in minimum.items() if n.startswith(prefix+"_")]
+    lines.append(f"| {label} | {cells(r)} |")
+lines += ["", "Voxel 5は[既存の学習記録](../metrics/"+VOXEL+".csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。"]
 for title, selected in groups:
     lines += ["", "## "+title,""]
     if "S14" in title or "S15" in title:
@@ -62,8 +83,8 @@ for title, selected in groups:
         lines += ["S11と同じ設定で、[Affine 6係数と並進3係数を分けて推定](../../docs/affine-depth-s12.md)します。固定80 msとMiconiをそれぞれS11の同じ入力と比較します。",""]
     if "S11" in title:
         lines += ["S10の06と10を対照とします。4段すべての深度予測で1×1畳み込みの重みとバイアスをゼロにし、その直前にGroupNormを追加しました。Depthの空間標準偏差と勾配を .depth.csv に記録します。",""]
-    lines += ["| 設定 | 学習済みepochとログ | 直近の測定 (px) | 200 epoch (px) | 別評価 (px) | 学習 / 評価 |",
-              "|:--|:--|--:|--:|--:|:--|"]
+    lines += ["| 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |",
+              "|:--|:--|--:|--:|--:|--:|--:|:--|"]
     for s in filter(selected,scores):
         n=s['run']
         j=jobs[n]
@@ -75,11 +96,9 @@ for title, selected in groups:
             record = f"metrics/{n}.{suffix}.csv"
             if (base / record).exists():
                 progress += f" · [{label}]({record})"
-        recent=fmt(s['latest_mvsec_dt1'])
-        if s['latest_test_epoch']:
-            recent+=f" (ep. {s['latest_test_epoch']})"
-        state=" / ".join(j[k].lower() for k in ('train_state','eval_state'))
-        lines.append(f"| [{display}](configs/{n}.yml) | {progress} | {recent} | {fmt(s['epoch200_mvsec_dt1'])} | {fmt(s['eval_mean'])} | {state} |")
+        r = minimum[n]
+        state = {"pending":"評価待ち", "training":"学習中"}.get(r["source"],"取得済み")
+        lines.append(f"| [{display}](configs/{n}.yml) | {progress} | {cells(r)} | {state} |")
 # Earlier Izar checkpoints are not repeated in the resumed run's CSV.
 def mvsec_epochs(rows):
     return {int(r["epoch"])+1: float(r["aee_mvsec_dt1"]) for r in rows if r["aee_mvsec_dt1"]}
@@ -94,7 +113,7 @@ if history.exists():
         plain = mvsec_epochs(r for r in csv.DictReader(f) if r["run"] == voxel)
 plain.update(mvsec_epochs(read(f"metrics/{voxel}.csv")))
 with_depth = mvsec_epochs(read(f"metrics/{depth}.csv"))
-lines += ["", "## Voxel 5 · Affine K=1 と Affine K=1＋Depth", "",
+lines += ["", "## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth", "",
           "MVSEC dt1の4系列平均AEE。両方で測定したepochだけを表示します。改善率は正ならDepthありの方が低誤差です。", "",
           f"Affine単体は[Izarの100 epochまで](../checkpoint_aee.csv)と[Kumaで再開した続き](metrics/{voxel}.csv)をつなぎ、[Depthあり](metrics/{depth}.csv)と比較します。両方ともseed 0です。",
           "固定5 msの旧Affineは最新イベントのみ、新しいDepthありは全イベント積算のため、この比較からは除外しています。", "",
@@ -104,7 +123,6 @@ for epoch in sorted(plain.keys() & with_depth.keys()):
     lines.append(f"| {epoch} | {a:.4f} | {b:.4f} | {100*(1-b/a):+.2f}% |")
 
 lines += ["", "## 再集計", "",
-          "Kumaのプロジェクト所有者の環境で、別ディレクトリに最新のCSVとYAMLを出力できます。実行中のジョブは変更しません。", "",
-          "~~~bash", 'python tools/export_kuma_snapshot.py "/scratch/$USER" /tmp/kuma-snapshot-$$',
-          "python tools/index_kuma_results.py /tmp/kuma-snapshot-$$", "~~~",""]
+          "リポジトリ直下で実行します。学習や評価のジョブは変更しません。", "",
+          "~~~bash", 'KUMA_HOST=umetsu@kuma1.hpc.epfl.ch bash tools/sync_kuma_results.sh', "~~~",""]
 (base/"README.md").write_text("\n".join(lines))

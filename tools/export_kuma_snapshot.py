@@ -116,6 +116,15 @@ def collect(root, out):
                 rows = table(src)
                 assert len(rows) == count and all(int(r['epoch']) == epoch for r in rows)
                 shutil.copyfile(src, out/"metrics"/f"gt-{stage}-ep{epoch:03d}-{kind}.csv")
+    results = []
+    for path in sorted((root/"evflow-minloss-20261230"/"results").glob("s*/score.csv")):
+        row, = table(path)
+        assert list(row) == ["run", "epoch", "loss", *SEQS, "mean", "job_id"]
+        assert row["run"].startswith(path.parent.name+"_") and row["job_id"].isdigit()
+        assert all(math.isfinite(float(row[k])) for k in ("loss", "mean", *SEQS))
+        results.append(row)
+    if results:
+        save(out/"metrics"/"minloss-eval.csv", results)
     save(out/"jobs.csv", jobs)
     save(out/"scores.csv", scores)
     save(out/"evaluation.csv", evaluation)

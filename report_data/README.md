@@ -1,5 +1,6 @@
 # 実験データ
 
+- [主比較のCSV](kuma/min_loss.csv) は各モデルで学習lossが最小になったepochのMVSEC dt1 AEEです。
 - [Kumaの実験一覧](kuma/) から条件ごとの設定、進捗、各epochのlossとAEEを確認できます。
 - [深度マップとGTの比較](depth/) には途中の重みでの分析をまとめました。
 - [過去のAEE表](history/MVSEC-AEE-dt1.xlsx) と [Izarの再開記録](history/Izar-reset12-20261216.csv) も参照できます。
