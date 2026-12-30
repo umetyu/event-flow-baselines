@@ -15,7 +15,7 @@ scores = read("scores.csv")
 assert sorted(jobs)==sorted(s['run'] for s in scores)
 stamp = next(iter(jobs.values()))["as_of"]
 groups = [
-    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_"))),
+    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_"))),
     ("全イベント積算とVoxel（S10）",lambda s: s["run"].startswith("s10_")),
     ("Depthのゼロ初期化とGroupNorm（S11）",lambda s: s["run"].startswith("s11_")),
     ("Affineと並進を分離（S12）",lambda s: s["run"].startswith("s12_")),
@@ -28,6 +28,7 @@ groups = [
     ("画素ごとのOja型更新（S19）",lambda s: s["run"].startswith("s19_")),
     ("各τの変化量の二乗（S20）",lambda s: s["run"].startswith("s20_")),
     ("学習可能な畳み込みとOja型更新（S21）",lambda s: s["run"].startswith("s21_")),
+    ("学習可能な畳み込みとτペアの積（S22）",lambda s: s["run"].startswith("s22_")),
 ]
 from min_loss_aee import VOXEL, build
 if not (base/"min_loss.csv").exists():
@@ -41,7 +42,7 @@ lines = ["# 学習lossが最小のepochでのAEE", "",
          "各モデルで200 epochの学習を終えてから、学習lossが最小になった最初のepochを選びます。選択に検証lossやAEEは使いません。表は1始まり、学習ログは0始まりです。", "",
          "- **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。",
          "- **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。",
-         "- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版で最小学習loss、S10以降で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。", "",
+         "- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。", "",
          "## Direct Flow の主な比較", "",
          "| 入力・手法 | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) |",
          "|:--|--:|--:|--:|--:|--:|"]
@@ -53,10 +54,19 @@ for prefix, label in [
     ("s10_05","積算TS 80 ms"), ("s10_07","Multi-τ"), ("s10_09","Miconi"),
     ("s14_01","S14 Static"), ("s14_02","S14 Pixel"), ("s14_03","S14 Spatial"),
     ("s14_04","S14 Oja"), ("s16_01","S16 Lag pair"), ("s19_01","S19 Pixel Oja"),
-    ("s20_01","S20 Diagonal"), ("s21_01","S21 CNN + Oja")]:
+    ("s20_01","S20 Diagonal"), ("s21_01","S21 CNN + Oja"),
+    ("s22_01","S22 CNN + pairs")]:
     r, = [r for n,r in minimum.items() if n.startswith(prefix+"_")]
     lines.append(f"| {label} | {cells(r)} |")
 lines += ["", "Voxel 5は[既存の学習記録](../metrics/"+VOXEL+".csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。"]
+lines += ["", "## 空間フィルタとOja型更新の比較", "",
+          "[比較の設計と原案用の英文](../../cluster/kuma/evflow-conv-pair-20261230/)。単位はpx。差はOja型から積平均を引いた値で、負ならOja型のテストAEEが低いことを示します。", "",
+          "| 空間フィルタ | τペアの積平均 | Oja型逐次更新 | 差 (px) |",
+          "|:--|--:|--:|--:|"]
+for label, pair, oja in [("固定3×3平均", "s14_03", "s14_04"), ("学習可能な3×3 CNN", "s22_01", "s21_01")]:
+    a,b = [next(r["mvsec_dt1"] for n,r in minimum.items() if n.startswith(key+"_")) for key in (pair,oja)]
+    diff = f"{float(b)-float(a):+.4f}" if a and b else "—"
+    lines.append(f"| {label} | {pair} · {fmt(a)} | {oja} · {fmt(b)} | {diff} |")
 for title, selected in groups:
     lines += ["", "## "+title,""]
     if "S14" in title or "S15" in title:
@@ -65,6 +75,8 @@ for title, selected in groups:
         lines += ["[S15 Centeredとの比較方法](../../cluster/kuma/evflow-tied-20261226/) · [同じepochのAEEと直近5 epochのOD2平均](matched.csv)",""]
     if "S16" in title:
         lines += ["[S14 Spatialとの比較方法](../../cluster/kuma/evflow-lagpair-20261226/) · [同じepochのAEEと直近5 epochのOD2平均](matched.csv)",""]
+    if "S22" in title:
+        lines += ["[S21から逐次更新を外した対照](../../cluster/kuma/evflow-conv-pair-20261230/) · [同じepochのAEE](matched.csv)", ""]
     if "S21" in title:
         lines += ["[S14 Ojaとの比較方法](../../cluster/kuma/evflow-conv-oja-20261229/) · [同じepochのAEE](matched.csv)", ""]
     if "S20" in title:
@@ -98,6 +110,8 @@ for title, selected in groups:
                 progress += f" · [{label}]({record})"
         r = minimum[n]
         state = {"pending":"評価待ち", "training":"学習中"}.get(r["source"],"取得済み")
+        if not int(s["epochs_done"]):
+            state = j["train_state"].lower()
         lines.append(f"| [{display}](configs/{n}.yml) | {progress} | {cells(r)} | {state} |")
 # Earlier Izar checkpoints are not repeated in the resumed run's CSV.
 def mvsec_epochs(rows):

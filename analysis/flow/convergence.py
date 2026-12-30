@@ -38,6 +38,8 @@ def load():
     for r in read(ROOT/'kuma/min_loss.csv'):
         name = r['run']
         folder = ROOT if name.startswith('s5b_') else ROOT/'kuma'
+        if int(r['epochs_done']) == 0:
+            continue
         rows = read(folder/'metrics'/(name+'.csv'))
         n = len(rows)
         assert n == int(r['epochs_done']) and [int(i['epoch']) for i in rows] == list(range(n))
@@ -110,3 +112,7 @@ if __name__=='__main__':
     data = load()
     for group in GROUPS:
         draw(data,*group)
+    if any(n.startswith('s22_') and len(d['loss']) >= 100 for n,d in data.items()):
+        draw(data, 'filter_update', 'Direct flow   /   Spatial filtering and local updates', [
+            ('s14_03', 'Mean + pairs'), ('s14_04', 'Mean + Oja'),
+            ('s22_01', 'CNN + pairs'), ('s21_01', 'CNN + Oja')])

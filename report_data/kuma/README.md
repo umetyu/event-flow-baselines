@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-30T01:49:39+01:00 時点で、Voxel基準を含む58条件のうち23条件のテスト結果を確認済みです。
+2026-12-30T02:04:58+01:00 時点で、Voxel基準を含む59条件のうち23条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -8,7 +8,7 @@
 
 - **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。
 - **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。
-- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版で最小学習loss、S10以降で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
+- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
 
 ## Direct Flow の主な比較
 
@@ -28,8 +28,18 @@
 | S19 Pixel Oja | 199 | 0.6863 | **—** | 2.0587 | 0.8342 |
 | S20 Diagonal | 197 | 0.6851 | **—** | 2.0390 | 0.8857 |
 | S21 CNN + Oja | — | — | **—** | — | — |
+| S22 CNN + pairs | — | — | **—** | — | — |
 
 Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。
+
+## 空間フィルタとOja型更新の比較
+
+[比較の設計と原案用の英文](../../cluster/kuma/evflow-conv-pair-20261230/)。単位はpx。差はOja型から積平均を引いた値で、負ならOja型のテストAEEが低いことを示します。
+
+| 空間フィルタ | τペアの積平均 | Oja型逐次更新 | 差 (px) |
+|:--|--:|--:|--:|
+| 固定3×3平均 | s14_03 · — | s14_04 · — | — |
+| 学習可能な3×3 CNN | s22_01 · — | s21_01 · — | — |
 
 ## Reset TS・Affine・Hebbian（従来版）
 
@@ -203,7 +213,15 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s21_01_multi-conv-oja](configs/s21_01_evflownet-multi-conv-oja_w1000_seed0.yml) | [194](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.csv) · [飽和率](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
+| [s21_01_multi-conv-oja](configs/s21_01_evflownet-multi-conv-oja_w1000_seed0.yml) | [197](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.csv) · [飽和率](metrics/s21_01_evflownet-multi-conv-oja_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
+
+## 学習可能な畳み込みとτペアの積（S22）
+
+[S21から逐次更新を外した対照](../../cluster/kuma/evflow-conv-pair-20261230/) · [同じepochのAEE](matched.csv)
+
+| 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
+|:--|:--|--:|--:|--:|--:|--:|:--|
+| [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
 
 ## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth
 

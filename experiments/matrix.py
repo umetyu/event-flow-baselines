@@ -538,6 +538,11 @@ def build():
     conv_oja["experiment"] = "step21"
     conv_oja["model"]["trace_fusion"]["lateral"] = "conv_oja"
     train["s21_01_evflownet-multi-conv-oja_w1000_seed0"] = conv_oja
+    # S22 completes the fixed/learned spatial filter x pair/Oja comparison.
+    conv_pair = copy.deepcopy(conv_oja)
+    conv_pair["experiment"] = "step22"
+    conv_pair["model"]["trace_fusion"]["lateral"] = "conv_pair"
+    train["s22_01_evflownet-multi-conv-pair_w1000_seed0"] = conv_pair
     return train, evals
 
 

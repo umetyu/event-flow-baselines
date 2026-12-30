@@ -1,4 +1,4 @@
-# Supplementary S14–S21 matched checkpoints
+# Supplementary S14–S22 matched checkpoints
 
 The [primary comparison](../kuma/min_loss.csv) uses the epoch with the lowest training loss for each model. The plots below show progress at fixed epochs.
 
