@@ -56,4 +56,4 @@ s18_01_evflownet-voxel5-ad1-angular_w1000_seed0,200,199,0.6902872382096327,2.547
 s18_02_evflownet-ts20-ad1-angular_w1000_seed0,200,195,0.7025060658321797,2.5151259726897135,,,,,,pending,,0.9716432546152587
 s19_01_evflownet-multi-pixel-oja_w1000_seed0,200,199,0.6862908969106252,2.0586913820727264,,,,,,pending,,0.8342310728837565
 s20_01_evflownet-multi-diagonal_w1000_seed0,200,197,0.6850727197445526,2.0390285753729245,,,,,,pending,,0.8856855733035827
-s21_01_evflownet-multi-conv-oja_w1000_seed0,193,,,,,,,,,training,,
+s21_01_evflownet-multi-conv-oja_w1000_seed0,194,,,,,,,,,training,,

@@ -1,5 +1,6 @@
 # 実験データ
 
+- [学習loss・検証loss・検証AEEの推移](convergence/) と [終盤の20 epochごとの変化](convergence/late_epochs.csv) を確認できます。
 - [主比較のCSV](kuma/min_loss.csv) は各モデルで学習lossが最小になったepochのMVSEC dt1 AEEです。
 - [Kumaの実験一覧](kuma/) から条件ごとの設定、進捗、各epochのlossとAEEを確認できます。
 - [深度マップとGTの比較](depth/) には途中の重みでの分析をまとめました。
