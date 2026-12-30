@@ -15851,6 +15851,8 @@ s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_see
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_seed0,189,od2_dt1_mean5,2.1431051096477924,2.0587243285699404,-4.098692569318674
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_seed0,190,od2_dt1,2.0159396426274707,2.0632897293185035,2.2948830703806378
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_seed0,190,od2_dt1_mean5,2.105056132934599,2.060159381816615,-2.179285326866065
+s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_seed0,191,od2_dt1,2.08673196495598,2.0143618917852804,-3.5927046409004237
+s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_04_evflownet-multi-oja_w1000_seed0,191,od2_dt1_mean5,2.095463562345892,2.0565438832551948,-1.8924798740055815
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,1,od2_dt1,3.5411192189906724,3.2664774708844266,-8.407887412487923
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,1,mvsec_dt1,1.9180991912231689,1.795018681460331,-6.8567815496330065
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,2,od2_dt1,3.252136805905755,3.3156818489374444,1.9165000119674702
@@ -16237,3 +16239,5 @@ s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_s
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,189,od2_dt1_mean5,2.1431051096477924,2.018704029179802,-6.162422954024338
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,190,od2_dt1,2.0159396426274707,2.0235547585045612,0.3763236870702791
 s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,190,od2_dt1_mean5,2.105056132934599,2.0229485106796163,-4.058809298482768
+s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,191,od2_dt1,2.08673196495598,1.9641910201810509,-6.2387488546625125
+s21_01_evflownet-multi-conv-oja_w1000_seed0,s14_02_evflownet-multi-pixel_w1000_seed0,191,od2_dt1_mean5,2.095463562345892,2.023882726596365,-3.536807484389537
