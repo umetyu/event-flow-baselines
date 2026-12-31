@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-30T21:14:21+01:00 時点で、Voxel基準を含む59条件のうち58条件のテスト結果を確認済みです。
+2026-12-31T02:49:15+01:00 時点で、Voxel基準を含む59条件のうち58条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -28,7 +28,7 @@
 | S19 Pixel Oja | 199 | 0.6863 | **0.8419** | 2.0587 | 0.8342 |
 | S20 Diagonal | 197 | 0.6851 | **0.8715** | 2.0390 | 0.8857 |
 | S21 CNN + Oja | 198 | 0.6853 | **0.8102** | 2.0278 | 0.8184 |
-| S22 CNN + pairs | — | — | **—** | — | — |
+| S22 CNN + pairs | 199 | 0.6868 | **—** | 1.9949 | 0.9019 |
 
 Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。
 
@@ -221,7 +221,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | [161](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.csv) · [飽和率](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
+| [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | [200](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.csv) · [飽和率](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.tanh.csv) | 199 | 0.6868 | **—** | 1.9949 | 0.9019 | 評価待ち |
 
 ## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth
 
