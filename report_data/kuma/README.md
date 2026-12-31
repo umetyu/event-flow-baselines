@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-31T02:58:12+01:00 時点で、Voxel基準を含む64条件のうち58条件のテスト結果を確認済みです。
+2026-12-31T04:42:00+01:00 時点で、Voxel基準を含む64条件のうち59条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -39,7 +39,7 @@
 | S19 Pixel Oja | 199 | 0.6863 | **0.8419** | 2.0587 | 0.8342 |
 | S20 Diagonal | 197 | 0.6851 | **0.8715** | 2.0390 | 0.8857 |
 | S21 CNN + Oja | 198 | 0.6853 | **0.8102** | 2.0278 | 0.8184 |
-| S22 CNN + pairs | 199 | 0.6868 | **—** | 1.9949 | 0.9019 |
+| S22 CNN + pairs | 199 | 0.6868 | **0.8230** | 1.9949 | 0.9019 |
 
 Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.csv)を使用しました。以下の各表では実験名から設定、学習済みepoch数からログを開けます。
 
@@ -50,7 +50,7 @@ Voxel 5は[既存の学習記録](../metrics/s5b_evflownet-voxel5_w1000_seed0.cs
 | 空間フィルタ | τペアの積平均 | Oja型逐次更新 | 差 (px) |
 |:--|--:|--:|--:|
 | 固定3×3平均 | s14_03 · 0.8709 | s14_04 · 0.8400 | -0.0309 |
-| 学習可能な3×3 CNN | s22_01 · — | s21_01 · 0.8102 | — |
+| 学習可能な3×3 CNN | s22_01 · 0.8230 | s21_01 · 0.8102 | -0.0127 |
 
 ## Reset TS・Affine・Hebbian（従来版）
 
@@ -232,7 +232,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | [200](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.csv) · [飽和率](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.tanh.csv) | 199 | 0.6868 | **—** | 1.9949 | 0.9019 | 評価待ち |
+| [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | [200](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.csv) · [飽和率](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.tanh.csv) | 199 | 0.6868 | **0.8230** | 1.9949 | 0.9019 | 取得済み |
 
 ## 出力3方式の追加比較（S23）
 
