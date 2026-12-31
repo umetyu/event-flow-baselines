@@ -543,6 +543,20 @@ def build():
     conv_pair["experiment"] = "step22"
     conv_pair["model"]["trace_fusion"]["lateral"] = "conv_pair"
     train["s22_01_evflownet-multi-conv-pair_w1000_seed0"] = conv_pair
+    # S23: fill the five remaining motion heads, preserving the three input pipelines.
+    for i, (source, tag, depth) in enumerate((
+        ("s21_01", "conv-oja-ad1", True), ("s21_01", "conv-oja-aff1", False),
+        ("s10_09", "miconi-aff1", False), ("s10_07", "multi-ad1", True),
+        ("s10_07", "multi-aff1", False),
+    ), 1):
+        base, = [v for k, v in train.items() if k.startswith(source + "_")]
+        run = copy.deepcopy(base)
+        run["experiment"] = "step23"
+        run["model"].update(flow_head="affine_depth" if depth else "affine", affine_k=1)
+        if depth:
+            run["model"].update(depth_gn_zero=True, depth_composition="legacy")
+        run["checkpoints"]["epochs"] = [19, 49, 99, 149, 199]
+        train[f"s23_{i:02d}_evflownet-{tag}_w1000_seed0"] = run
     return train, evals
 
 

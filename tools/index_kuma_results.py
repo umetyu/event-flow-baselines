@@ -15,7 +15,7 @@ scores = read("scores.csv")
 assert sorted(jobs)==sorted(s['run'] for s in scores)
 stamp = next(iter(jobs.values()))["as_of"]
 groups = [
-    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_"))),
+    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_", "s23_"))),
     ("全イベント積算とVoxel（S10）",lambda s: s["run"].startswith("s10_")),
     ("Depthのゼロ初期化とGroupNorm（S11）",lambda s: s["run"].startswith("s11_")),
     ("Affineと並進を分離（S12）",lambda s: s["run"].startswith("s12_")),
@@ -29,6 +29,7 @@ groups = [
     ("各τの変化量の二乗（S20）",lambda s: s["run"].startswith("s20_")),
     ("学習可能な畳み込みとOja型更新（S21）",lambda s: s["run"].startswith("s21_")),
     ("学習可能な畳み込みとτペアの積（S22）",lambda s: s["run"].startswith("s22_")),
+    ("出力3方式の追加比較（S23）",lambda s: s["run"].startswith("s23_")),
 ]
 from min_loss_aee import VOXEL, build
 if not (base/"min_loss.csv").exists():
@@ -42,8 +43,23 @@ lines = ["# 学習lossが最小のepochでのAEE", "",
          "各モデルで200 epochの学習を終えてから、学習lossが最小になった最初のepochを選びます。選択に検証lossやAEEは使いません。表は1始まり、学習ログは0始まりです。", "",
          "- **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。",
          "- **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。",
-         "- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。", "",
-         "## Direct Flow の主な比較", "",
+         "- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22・S23で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。", "",
+         "## 入力ごとの出力方式の比較", "",
+         "[追加5本の設定とジョブID](../../cluster/kuma/evflow-motion5-20261231/)。最小学習lossの重みを使ったMVSEC dt1の平均AEE（px）を示します。未評価の欄は — です。", "",
+         "| 入力 | Direct Flow | Affine (K=1) | Affine (K=1) + Depth |",
+         "|:--|--:|--:|--:|"]
+for label, tags in [
+    ("Voxel 5", ("s5b", "s7_evflownet-voxel5-aff1", "s17_01")),
+    ("Multi-τ", ("s10_07", "s23_05", "s23_04")),
+    ("Miconi", ("s10_09", "s23_03", "s11_10")),
+    ("CNN + Hebbian (Oja)", ("s21_01", "s23_02", "s23_01")),
+]:
+    row = [label]
+    for tag in tags:
+        r, = [v for n, v in minimum.items() if n.startswith(tag + "_")]
+        row.append(fmt(r["mvsec_dt1"]))
+    lines.append("| " + " | ".join(row) + " |")
+lines += ["", "## Direct Flow の主な比較", "",
          "| 入力・手法 | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) |",
          "|:--|--:|--:|--:|--:|--:|"]
 def cells(r):

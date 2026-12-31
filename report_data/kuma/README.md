@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-31T02:49:15+01:00 時点で、Voxel基準を含む59条件のうち58条件のテスト結果を確認済みです。
+2026-12-31T02:58:12+01:00 時点で、Voxel基準を含む64条件のうち58条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -8,7 +8,18 @@
 
 - **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。
 - **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。
-- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
+- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22・S23で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
+
+## 入力ごとの出力方式の比較
+
+[追加5本の設定とジョブID](../../cluster/kuma/evflow-motion5-20261231/)。最小学習lossの重みを使ったMVSEC dt1の平均AEE（px）を示します。未評価の欄は — です。
+
+| 入力 | Direct Flow | Affine (K=1) | Affine (K=1) + Depth |
+|:--|--:|--:|--:|
+| Voxel 5 | 0.7812 | 0.9241 | 0.8832 |
+| Multi-τ | 0.8539 | — | — |
+| Miconi | 0.8123 | — | 0.9319 |
+| CNN + Hebbian (Oja) | 0.8102 | — | — |
 
 ## Direct Flow の主な比較
 
@@ -222,6 +233,16 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
 | [s22_01_multi-conv-pair](configs/s22_01_evflownet-multi-conv-pair_w1000_seed0.yml) | [200](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.csv) · [飽和率](metrics/s22_01_evflownet-multi-conv-pair_w1000_seed0.tanh.csv) | 199 | 0.6868 | **—** | 1.9949 | 0.9019 | 評価待ち |
+
+## 出力3方式の追加比較（S23）
+
+| 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
+|:--|:--|--:|--:|--:|--:|--:|:--|
+| [s23_01_conv-oja-ad1](configs/s23_01_evflownet-conv-oja-ad1_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
+| [s23_02_conv-oja-aff1](configs/s23_02_evflownet-conv-oja-aff1_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
+| [s23_03_miconi-aff1](configs/s23_03_evflownet-miconi-aff1_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
+| [s23_04_multi-ad1](configs/s23_04_evflownet-multi-ad1_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
+| [s23_05_multi-aff1](configs/s23_05_evflownet-multi-aff1_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
 
 ## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth
 
