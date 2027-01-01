@@ -564,6 +564,11 @@ def build():
         run["experiment"] = "step24"
         run["model"]["leaky_affine_output"] = True
         train[f"s24_{i:02d}_evflownet-{tag}-aff1-leaky_w1000_seed0"] = run
+    # S25 changes only the first residual output relative to S24_01.
+    both = copy.deepcopy(train["s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0"])
+    both["experiment"] = "step25"
+    both["model"]["leaky_affine_output"] = "all"
+    train["s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0"] = both
     return train, evals
 
 

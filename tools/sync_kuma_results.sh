@@ -43,6 +43,7 @@ new = rows(temp/"scores.csv")
 expected = set(Path("lateral10.txt").read_text().splitlines()) | set(Path("lagpair.txt").read_text().splitlines()) | set(Path("tied2.txt").read_text().splitlines()) | set(Path("angular2.txt").read_text().splitlines()) | set(Path("pixel_oja.txt").read_text().splitlines()) | set(Path("diagonal.txt").read_text().splitlines()) | set(Path("conv_oja.txt").read_text().splitlines()) | set(Path("conv_pair.txt").read_text().splitlines())
 expected.update(Path("motion5.txt").read_text().splitlines())
 expected.update(Path("affine_retry.txt").read_text().splitlines())
+expected.update(Path("affine_both.txt").read_text().splitlines())
 if (old.keys() | expected) != new.keys() or any(
     int(r["epochs_done"]) > int(new[n]["epochs_done"]) or
     any(r[k] and not new[n][k] for k in ("epoch200_mvsec_dt1", "eval_mean"))

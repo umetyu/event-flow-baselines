@@ -1,4 +1,5 @@
-"""Check both S24 configurations against real training and dt1 data."""
+"""Check S24 or S25 configurations against real training and dt1 data."""
+import argparse
 from pathlib import Path
 
 import torch
@@ -55,12 +56,19 @@ def probe(name):
     with torch.inference_mode():
         b = loader.custom_collate([loader[0]])
         pred = restored(model_input(b, m, device), b['event_cnt'].to(device))
-        assert restored.multires_unet.resblocks[-1].leaky_output
+        blocks = restored.multires_unet.resblocks
+        assert len(blocks) == 2 and blocks[-1].leaky_output
+        assert getattr(blocks[0], 'leaky_output', False) == name.startswith('s25_')
         assert torch.isfinite(pred['flow'][-1]).all()
         print('MVSEC_OK', name)
 
 
 if __name__ == '__main__':
-    for run in Path('affine_retry.txt').read_text().splitlines():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--both', action='store_true')
+    both = parser.parse_args().both
+    runs = Path('affine_both.txt' if both else 'affine_retry.txt').read_text().splitlines()
+    assert len(runs) == (1 if both else 2)
+    for run in runs:
         probe(run)
-    print('S24_OK')
+    print('S25_OK' if both else 'S24_OK')

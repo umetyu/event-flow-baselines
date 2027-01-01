@@ -1,0 +1,1 @@
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0

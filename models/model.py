@@ -518,8 +518,15 @@ class EVFlowNet(BaseModel):
         self.multires_unet = MultiResUNet(unet_kwargs)
         if self.leaky_affine_output:
             if self.flow_head != "affine" or num_motions != 1:
-                raise ValueError("S24 requires a single affine motion")
-            self.multires_unet.resblocks[-1].leaky_output = True
+                raise ValueError("Leaky residual outputs require a single affine motion")
+            blocks = self.multires_unet.resblocks
+            if self.leaky_affine_output == "all":
+                for block in blocks:
+                    block.leaky_output = True
+            elif self.leaky_affine_output is True:
+                blocks[-1].leaky_output = True  # S24
+            else:
+                raise ValueError("Expected false, true (last block), or 'all'")
         if self.depth_gn_zero:
             # Reuse the existing 1x1 convolutions so random initialization
             # of the other layers and the optimizer parameter order stay fixed.
