@@ -22750,6 +22750,10 @@ s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_
 s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,179,od2_dt1_mean5,3.030025268824039,3.0284849076497276,-0.05086243522036682
 s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,180,od2_dt1,3.024188264887648,3.0267421058276236,0.08437590156950003
 s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,180,od2_dt1_mean5,3.0281020445288744,3.027094039089571,-0.03329944251109218
+s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,181,od2_dt1,3.0307882149308214,3.034885932291148,0.13502047364373215
+s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,181,od2_dt1_mean5,3.0291344130207545,3.028923472759002,-0.006964199117254211
+s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,182,od2_dt1,3.138927998251843,3.0336083091202255,-3.4717629436531006
+s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,182,od2_dt1_mean5,3.050666184795119,3.0293221131755987,-0.7045824386481492
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,1,od2_dt1,2.969281809060536,2.987892117793856,0.622857452666703
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,1,mvsec_dt1,1.5453879644127624,1.5494629085653713,0.26299075183295884
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,2,od2_dt1,3.0103464175874413,3.0984036718285943,2.8420200712318433
@@ -23132,6 +23136,10 @@ s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w100
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,187,od2_dt1_mean5,3.5584630740004415,3.022723858435485,-17.72372339173076
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,188,od2_dt1,3.241514996858799,2.973960429178446,-8.99657456956362
 s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,188,od2_dt1_mean5,3.5544707659065176,3.0217162386079837,-17.630858930154147
+s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,189,od2_dt1,2.9499140898788307,3.0321709709199283,2.71280484609816
+s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,189,od2_dt1_mean5,3.39397771293146,3.015281301279051,-12.559239878938321
+s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,190,od2_dt1,3.0854425680896997,3.059775266338259,-0.8388623188708033
+s24_02_evflownet-miconi-aff1-leaky_w1000_seed0,s23_03_evflownet-miconi-aff1_w1000_seed0,190,od2_dt1_mean5,3.292162528689353,3.0235748433573586,-8.88311681525158
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,1,od2_dt1,2.9938920557672852,2.991024061546767,-0.09588669838500596
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,1,mvsec_dt1,1.5583517551607564,1.5558287940117475,-0.162161875311706
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,2,od2_dt1,3.0052233735637497,3.038809621344014,1.1052435645971692
@@ -23140,6 +23148,11 @@ s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,3,mvsec_dt1,1.5357766672324606,1.5560678567834152,1.3040041578198824
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,4,od2_dt1,3.0078346425665075,3.0089000910209984,0.03540989804448058
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,4,mvsec_dt1,1.593715840702665,1.5481850033344235,-2.9409170913152316
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,5,od2_dt1,3.0236767475159776,3.001357259490481,-0.7436464937628173
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,5,mvsec_dt1,1.6614515583477327,1.6622898703853426,0.05043115840052126
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,5,od2_dt1_mean5,3.00871332876319,3.0145751428124603,0.19444909387136278
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,6,od2_dt1,3.096968848998967,3.107526735769505,0.33975208158341097
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s23_02_evflownet-conv-oja-aff1_w1000_seed0,6,od2_dt1_mean5,3.0293286874095267,3.0378756776570084,0.281347597939674
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,1,od2_dt1,2.9938920557672852,3.045589580454892,1.6974553964649752
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,1,mvsec_dt1,1.5583517551607564,1.5875100576323062,1.8367318261301557
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,2,od2_dt1,3.0052233735637497,3.0214626265036757,0.5374633065945766
@@ -23148,3 +23161,8 @@ s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,3,mvsec_dt1,1.5357766672324606,1.5576360175284691,1.4033670286267008
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,4,od2_dt1,3.0078346425665075,3.0052604509821133,-0.0856561894178931
 s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,4,mvsec_dt1,1.593715840702665,1.616445634193231,1.40615885927462
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,5,od2_dt1,3.0236767475159776,3.020316057723977,-0.11126947404747067
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,5,mvsec_dt1,1.6614515583477327,1.6778196277082724,0.9755559590691409
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,5,od2_dt1_mean5,3.00871332876319,3.0294521788549007,0.6845742684589817
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,6,od2_dt1,3.096968848998967,3.1128428627943783,0.5099523006812268
+s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0,s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0,6,od2_dt1_mean5,3.0293286874095267,3.042902835322798,0.44609205905948857
