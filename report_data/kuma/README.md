@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2027-01-01T23:36:03+01:00 時点で、Voxel基準を含む72条件のうち64条件のテスト結果を確認済みです。
+2027-01-02T00:53:04+01:00 時点で、Voxel基準を含む72条件のうち64条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -252,8 +252,8 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s24_01_conv-oja-aff1-leaky](configs/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.yml) | [187](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.csv) · [飽和率](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.affine.csv) | — | — | **—** | — | — | 学習中 |
-| [s24_02_miconi-aff1-leaky](configs/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.yml) | [196](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.csv) · [飽和率](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.affine.csv) | — | — | **—** | — | — | 学習中 |
+| [s24_01_conv-oja-aff1-leaky](configs/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.yml) | [200](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.csv) · [飽和率](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.affine.csv) | 12 | 0.8108 | **—** | 3.0831 | 1.6194 | 評価待ち |
+| [s24_02_miconi-aff1-leaky](configs/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.yml) | [200](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.csv) · [飽和率](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.affine.csv) | 199 | 0.7117 | **—** | 4.1769 | 1.0784 | 評価待ち |
 
 ## 両残差ブロックの出力をLeakyReLUにしたAffine（S25）
 
@@ -261,7 +261,7 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s25_01_conv-oja-aff1-leaky-both](configs/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.yml) | [10](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.csv) · [飽和率](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.affine.csv) | — | — | **—** | — | — | 学習中 |
+| [s25_01_conv-oja-aff1-leaky-both](configs/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.yml) | [26](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.csv) · [飽和率](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.tanh.csv) · [係数と勾配](metrics/s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0.affine.csv) | — | — | **—** | — | — | 学習中 |
 
 ## Hebbianの更新率・競争・相対τとVoxelの空間プーリング（S26）
 
