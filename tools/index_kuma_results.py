@@ -59,7 +59,9 @@ for label, tags in [
         r, = [v for n, v in minimum.items() if n.startswith(tag + "_")]
         row.append(fmt(r["mvsec_dt1"]))
     lines.append("| " + " | ".join(row) + " |")
-lines += ["", "## Direct Flow の主な比較", "",
+lines += ["", "**Affine単体の注意点**　MiconiとCNN＋Hebbianは、学習loss最小時の重みで調べた64窓すべてに各モデル内で同一の6係数を返しました。"
+          "この2本のAEE差には学習の失敗が影響します。[入力を変えた診断結果](../../cluster/kuma/evflow-motion5-20261231/)", "",
+          "## Direct Flow の主な比較", "",
          "| 入力・手法 | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) |",
          "|:--|--:|--:|--:|--:|--:|"]
 def cells(r):
