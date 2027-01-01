@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2026-12-31T21:37:45+01:00 時点で、Voxel基準を含む64条件のうち59条件のテスト結果を確認済みです。
+2027-01-01T02:37:05+01:00 時点で、Voxel基準を含む64条件のうち61条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -17,7 +17,7 @@
 | 入力 | Direct Flow | Affine (K=1) | Affine (K=1) + Depth |
 |:--|--:|--:|--:|
 | Voxel 5 | 0.7812 | 0.9241 | 0.8832 |
-| Multi-τ | 0.8539 | — | — |
+| Multi-τ | 0.8539 | 0.9700 | 0.9709 |
 | Miconi | 0.8123 | — | 0.9319 |
 | CNN + Hebbian (Oja) | 0.8102 | — | — |
 
@@ -238,11 +238,11 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 
 | 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
 |:--|:--|--:|--:|--:|--:|--:|:--|
-| [s23_01_conv-oja-ad1](configs/s23_01_evflownet-conv-oja-ad1_w1000_seed0.yml) | [154](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.csv) · [逆深度・勾配](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.depth.csv) · [飽和率](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
-| [s23_02_conv-oja-aff1](configs/s23_02_evflownet-conv-oja-aff1_w1000_seed0.yml) | [174](metrics/s23_02_evflownet-conv-oja-aff1_w1000_seed0.csv) · [飽和率](metrics/s23_02_evflownet-conv-oja-aff1_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
-| [s23_03_miconi-aff1](configs/s23_03_evflownet-miconi-aff1_w1000_seed0.yml) | [184](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.csv) · [飽和率](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.tanh.csv) | — | — | **—** | — | — | 学習中 |
-| [s23_04_multi-ad1](configs/s23_04_evflownet-multi-ad1_w1000_seed0.yml) | [200](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.csv) · [逆深度・勾配](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.depth.csv) | 189 | 0.6901 | **—** | 2.5943 | 0.9589 | 評価待ち |
-| [s23_05_multi-aff1](configs/s23_05_evflownet-multi-aff1_w1000_seed0.yml) | [200](metrics/s23_05_evflownet-multi-aff1_w1000_seed0.csv) | 198 | 0.7046 | **—** | 2.6821 | 0.9867 | 評価待ち |
+| [s23_01_conv-oja-ad1](configs/s23_01_evflownet-conv-oja-ad1_w1000_seed0.yml) | [200](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.csv) · [逆深度・勾配](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.depth.csv) · [飽和率](metrics/s23_01_evflownet-conv-oja-ad1_w1000_seed0.tanh.csv) | 198 | 0.6903 | **—** | 2.4955 | 0.9972 | 評価待ち |
+| [s23_02_conv-oja-aff1](configs/s23_02_evflownet-conv-oja-aff1_w1000_seed0.yml) | [200](metrics/s23_02_evflownet-conv-oja-aff1_w1000_seed0.csv) · [飽和率](metrics/s23_02_evflownet-conv-oja-aff1_w1000_seed0.tanh.csv) | 12 | 0.8123 | **—** | 3.0941 | 1.6342 | 評価待ち |
+| [s23_03_miconi-aff1](configs/s23_03_evflownet-miconi-aff1_w1000_seed0.yml) | [200](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.csv) · [飽和率](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.tanh.csv) | 12 | 0.8118 | **—** | 3.0783 | 1.6351 | 評価待ち |
+| [s23_04_multi-ad1](configs/s23_04_evflownet-multi-ad1_w1000_seed0.yml) | [200](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.csv) · [逆深度・勾配](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.depth.csv) | 189 | 0.6901 | **0.9709** | 2.5943 | 0.9589 | 取得済み |
+| [s23_05_multi-aff1](configs/s23_05_evflownet-multi-aff1_w1000_seed0.yml) | [200](metrics/s23_05_evflownet-multi-aff1_w1000_seed0.csv) | 198 | 0.7046 | **0.9700** | 2.6821 | 0.9867 | 取得済み |
 
 ## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth
 
