@@ -1,6 +1,6 @@
 # 学習lossが最小のepochでのAEE
 
-2027-01-01T02:37:05+01:00 時点で、Voxel基準を含む64条件のうち61条件のテスト結果を確認済みです。
+2027-01-01T03:03:29+01:00 時点で、Voxel基準を含む66条件のうち61条件のテスト結果を確認済みです。
 
 [主比較と系列別AEE](min_loss.csv) · [重みの選択と再評価](../../cluster/kuma/evflow-minloss-20261230/) · [学習ログ](metrics/) · [設定](configs/) · [深度とGT](../depth/)
 
@@ -8,7 +8,7 @@
 
 - **MVSEC** は選択した重みのテストAEEです。Indoor Flying 1〜3とOutdoor Day 1のdt1を等しく平均します。単位はpxで、小さいほど良い値です。
 - **OD2** は同じepoch単独の検証AEEです。**200** は最終epochのテストAEEで参考値です。未測定は「—」としました。
-- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22・S23で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
+- [従来の集計](scores.csv) と [評価ログ](evaluation.csv) の別評価は従来版とS22〜S24で最小学習loss、S10〜S21で200 epochを使用しています。[元のジョブ](jobs.csv) と追加評価のIDは別です。
 
 ## 入力ごとの出力方式の比較
 
@@ -245,6 +245,15 @@ S12の学習損失に[逆深度の空間差分](../../cluster/kuma/evflow-deptht
 | [s23_03_miconi-aff1](configs/s23_03_evflownet-miconi-aff1_w1000_seed0.yml) | [200](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.csv) · [飽和率](metrics/s23_03_evflownet-miconi-aff1_w1000_seed0.tanh.csv) | 12 | 0.8118 | **—** | 3.0783 | 1.6351 | 評価待ち |
 | [s23_04_multi-ad1](configs/s23_04_evflownet-multi-ad1_w1000_seed0.yml) | [200](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.csv) · [逆深度・勾配](metrics/s23_04_evflownet-multi-ad1_w1000_seed0.depth.csv) | 189 | 0.6901 | **0.9709** | 2.5943 | 0.9589 | 取得済み |
 | [s23_05_multi-aff1](configs/s23_05_evflownet-multi-aff1_w1000_seed0.yml) | [200](metrics/s23_05_evflownet-multi-aff1_w1000_seed0.csv) | 198 | 0.7046 | **0.9700** | 2.6821 | 0.9867 | 取得済み |
+
+## Affine単体の再学習（S24）
+
+[S24の設定と係数の診断方法](../../cluster/kuma/evflow-affine-relu-20270101/)。元のS23は上表に残し、最後の残差ブロックの出力だけをLeakyReLUに変更した再学習を別に示します。
+
+| 設定 | 学習済みepoch | 選択epoch | 学習loss | MVSEC (px) | OD2 (px) | 参考 200 (px) | 最小loss評価 |
+|:--|:--|--:|--:|--:|--:|--:|:--|
+| [s24_01_conv-oja-aff1-leaky](configs/s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
+| [s24_02_miconi-aff1-leaky](configs/s24_02_evflownet-miconi-aff1-leaky_w1000_seed0.yml) | 0 | — | — | **—** | — | — | pending |
 
 ## 参考 · 同じepochでのVoxel 5 · Affine K=1 と Affine K=1＋Depth
 

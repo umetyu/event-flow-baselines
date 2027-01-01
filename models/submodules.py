@@ -305,7 +305,9 @@ class ResidualBlock(nn.Module):
             residual = self.downsample(x)
 
         out2 += residual
-        if self.activation is not None:
+        if getattr(self, "leaky_output", False):
+            out2 = torch.nn.functional.leaky_relu(out2, negative_slope=0.01)
+        elif self.activation is not None:
             out2 = self.activation(out2)
 
         return out2, out1

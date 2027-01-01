@@ -1,0 +1,2 @@
+s24_01_evflownet-conv-oja-aff1-leaky_w1000_seed0
+s24_02_evflownet-miconi-aff1-leaky_w1000_seed0

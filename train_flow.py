@@ -356,6 +356,10 @@ def train(args, config_parser):
     optimizer = eval(config["optimizer"]["name"])(model.parameters(), lr=config["optimizer"]["lr"])
     optimizer.zero_grad()
 
+    affine_meter = None
+    if getattr(model, "leaky_affine_output", False):
+        from models.affine_meter import AffineMeter
+        affine_meter = AffineMeter()
     depth_meter = None
     if getattr(model, "depth_gn_zero", False):
         from models.depth_meter import DepthMeter
@@ -477,6 +481,8 @@ def train(args, config_parser):
                     print("Depth TV", data.epoch+1, mean_tv, "weighted", tv_weight * mean_tv, flush=True)
                 mlflow.log_metric("epoch_time_s", epoch_time, step=data.epoch)
                 flush_meter("train",data.epoch)
+                if affine_meter is not None:
+                    affine_meter.flush(os.environ.get("EVFLOW_METRICS_DIR"), args.run_name, data.epoch+1)
                 if depth_meter is not None:
                     depth_meter.flush(os.environ.get("EVFLOW_METRICS_DIR"), args.run_name, data.epoch+1)
                 val_text = ""
@@ -592,6 +598,8 @@ def train(args, config_parser):
                 data.samples += config["loader"]["batch_size"]
 
                 loss.backward()
+                if affine_meter is not None:
+                    affine_meter.observe(model)
                 if depth_meter is not None:
                     depth_meter.observe(model)
 

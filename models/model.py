@@ -514,7 +514,12 @@ class EVFlowNet(BaseModel):
             if self.encoding not in ("voxel", "ts") or self.norm_input:
                 raise ValueError("Duration input requires voxel or TS with norm_input=False")
             unet_kwargs["num_bins"] += 1
+        self.leaky_affine_output = unet_kwargs.pop("leaky_affine_output", False)
         self.multires_unet = MultiResUNet(unet_kwargs)
+        if self.leaky_affine_output:
+            if self.flow_head != "affine" or num_motions != 1:
+                raise ValueError("S24 requires a single affine motion")
+            self.multires_unet.resblocks[-1].leaky_output = True
         if self.depth_gn_zero:
             # Reuse the existing 1x1 convolutions so random initialization
             # of the other layers and the optimizer parameter order stay fixed.

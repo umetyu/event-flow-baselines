@@ -557,6 +557,13 @@ def build():
             run["model"].update(depth_gn_zero=True, depth_composition="legacy")
         run["checkpoints"]["epochs"] = [19, 49, 99, 149, 199]
         train[f"s23_{i:02d}_evflownet-{tag}_w1000_seed0"] = run
+    # S24 retries only the two S23 runs with input-independent coefficients.
+    for i, tag in enumerate(("conv-oja", "miconi"), 1):
+        base = train[f"s23_{i+1:02d}_evflownet-{tag}-aff1_w1000_seed0"]
+        run = copy.deepcopy(base)
+        run["experiment"] = "step24"
+        run["model"]["leaky_affine_output"] = True
+        train[f"s24_{i:02d}_evflownet-{tag}-aff1-leaky_w1000_seed0"] = run
     return train, evals
 
 
