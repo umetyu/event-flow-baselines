@@ -15,7 +15,7 @@ scores = read("scores.csv")
 assert sorted(jobs)==sorted(s['run'] for s in scores)
 stamp = next(iter(jobs.values()))["as_of"]
 groups = [
-    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_", "s23_", "s24_", "s25_"))),
+    ("Reset TS・Affine・Hebbian（従来版）",lambda s: not s["run"].startswith(("s10_", "s11_", "s12_", "s13_", "s14_", "s15_", "s16_", "s17_", "s18_", "s19_", "s20_", "s21_", "s22_", "s23_", "s24_", "s25_", "s26_"))),
     ("全イベント積算とVoxel（S10）",lambda s: s["run"].startswith("s10_")),
     ("Depthのゼロ初期化とGroupNorm（S11）",lambda s: s["run"].startswith("s11_")),
     ("Affineと並進を分離（S12）",lambda s: s["run"].startswith("s12_")),
@@ -32,6 +32,7 @@ groups = [
     ("出力3方式の追加比較（S23）",lambda s: s["run"].startswith("s23_")),
     ("Affine単体の再学習（S24）",lambda s: s["run"].startswith("s24_")),
     ("両残差ブロックの出力をLeakyReLUにしたAffine（S25）",lambda s: s["run"].startswith("s25_")),
+    ("Hebbianの更新率・競争・相対τとVoxelの空間プーリング（S26）",lambda s: s["run"].startswith("s26_")),
 ]
 from min_loss_aee import VOXEL, build
 if not (base/"min_loss.csv").exists():

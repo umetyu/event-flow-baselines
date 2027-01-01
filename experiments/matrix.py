@@ -569,6 +569,22 @@ def build():
     both["experiment"] = "step25"
     both["model"]["leaky_affine_output"] = "all"
     train["s25_01_evflownet-conv-oja-aff1-leaky-both_w1000_seed0"] = both
+    # S26: one change per run relative to the S21 or S17 Voxel baseline.
+    for i, (tag, change) in enumerate([
+        ("eta05", {"eta": 0.5}), ("competition", {"competition_beta": 10.0}),
+        ("relative", {}),
+    ], 1):
+        run = copy.deepcopy(conv_oja)
+        run["experiment"] = "step26"
+        run["model"]["trace_fusion"].update(change)
+        if tag == "relative":
+            run["model"].update(ts_mode="rel", ts_taus=[0.25, 1.0, 4.0])
+        train[f"s26_{i:02d}_evflownet-conv-oja-{tag}_w1000_seed0"] = run
+    for i, grid in enumerate((2, 4), 4):
+        run = copy.deepcopy(train["s17_01_evflownet-voxel5-ad1-tied_w1000_seed0"])
+        run["experiment"] = "step26"
+        run["model"]["affine_grid"] = grid
+        train[f"s26_{i:02d}_evflownet-voxel5-ad1-grid{grid}_w1000_seed0"] = run
     return train, evals
 
 

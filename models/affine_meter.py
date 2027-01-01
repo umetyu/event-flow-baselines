@@ -14,7 +14,8 @@ class AffineMeter:
     def observe(self, model):
         z = model.multires_unet.bottleneck.detach()
         fc = model.affine.fc
-        a = fc(z.mean((2, 3))).tanh()
+        pooled = model.affine.pool_features(z) if hasattr(model.affine, 'pool_features') else z.mean((2, 3))
+        a = fc(pooled).tanh()
         spread = (a.amax(0) - a.amin(0)).amax()
         dead = (z.flatten(1).abs().amax(1) == 0).float().mean()
         stats = torch.stack((dead, (spread == 0).float(), spread, fc.weight.grad.norm(),

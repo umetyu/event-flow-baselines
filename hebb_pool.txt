@@ -1,0 +1,5 @@
+s26_01_evflownet-conv-oja-eta05_w1000_seed0
+s26_02_evflownet-conv-oja-competition_w1000_seed0
+s26_03_evflownet-conv-oja-relative_w1000_seed0
+s26_04_evflownet-voxel5-ad1-grid2_w1000_seed0
+s26_05_evflownet-voxel5-ad1-grid4_w1000_seed0

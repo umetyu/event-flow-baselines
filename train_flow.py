@@ -266,9 +266,11 @@ def update_ts_stats(stats, inputs, config, num_passes=500):
         split = config["model"].get("ts_split_polarity", False)
         labels = (["pos"] * len(taus) + ["neg"] * len(taus)) if split else [""] * len(taus)
         for i, (tau, label) in enumerate(zip(list(taus) * (2 if split else 1), labels)):
+            tau_label = ("{:g} x dt".format(tau) if config["model"].get("ts_mode") == "rel"
+                         else "{:7.1f} ms".format(1000 * tau))
             print(
-                "  tau {:7.1f} ms {:3s} | mean |value| {:.3f} | >0.05 {:.3f} | >0.95 {:.3f}".format(
-                    1000 * tau,
+                "  tau {} {:3s} | mean |value| {:.3f} | >0.05 {:.3f} | >0.95 {:.3f}".format(
+                    tau_label,
                     label,
                     stats["mean"][i].item() / num_passes,
                     stats["above_0.05"][i].item() / num_passes,
@@ -357,7 +359,7 @@ def train(args, config_parser):
     optimizer.zero_grad()
 
     affine_meter = None
-    if getattr(model, "leaky_affine_output", False):
+    if getattr(model, "leaky_affine_output", False) or getattr(model, "affine_grid", 1) > 1:
         from models.affine_meter import AffineMeter
         affine_meter = AffineMeter()
     depth_meter = None

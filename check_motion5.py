@@ -10,7 +10,7 @@ def probe(name):
     torch.manual_seed(0)
     cfg = YAMLParser("configs/exp/" + name + ".yml").config
     m = cfg['model']
-    depth = m['flow_head'] == 'affine_depth'
+    depth = m.get('flow_head') == 'affine_depth'
     model = EVFlowNet(m.copy()).to(device).train()
     ds = H5Loader(cfg, m['num_bins'])
     batches = iter(torch.utils.data.DataLoader(ds, batch_size=8, collate_fn=ds.custom_collate))
@@ -34,7 +34,11 @@ def probe(name):
         if depth:
             meter.observe(model)
         if step == 3:
-            assert model.affine.fc.weight.grad.norm() > 0
+            if model.affine is not None:
+                assert model.affine.fc.weight.grad.norm() > 0
+                if getattr(model, 'affine_grid', 1) > 1:
+                    from models.affine_meter import AffineMeter
+                    assert AffineMeter().observe(model) > 0
             if kernel is not None:
                 assert kernel.grad is not None and (kernel.grad.flatten(1).norm(dim=1) > 0).all()
                 print("CONV_GRAD", name, float(kernel.grad.norm()))

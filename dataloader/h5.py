@@ -12,13 +12,17 @@ from .utils import ProgressBar
 from .encodings import binary_search_array
 
 
-def sum_surfaces(xs, ys, ts_raw, ps, resolution, taus, steps=1):
+def sum_surfaces(xs, ys, ts_raw, ps, resolution, taus, steps=1, *, relative=False):
     """Each event contributes once per cumulative prefix. Raw time in seconds, reset per call."""
     h,w = resolution
     size = h*w
     ids = (ps.numpy() <= 0).astype(np.int64)*size + ys.numpy().astype(np.int64)*w + xs.numpy().astype(np.int64)
     out = np.zeros((steps,2,len(taus),size),dtype=np.float32)
     times = np.asarray(ts_raw,dtype=np.float64)
+    if relative and len(times):
+        # One common duration for all four prefixes. Equal timestamps imply zero age.
+        dt = times[-1] - times[0]
+        taus = np.asarray(taus, dtype=np.float64) * (dt if dt > 0 else 1.)
     for k in range(steps):
         end = len(times)*(k+1)//steps
         if not end:
@@ -330,10 +334,11 @@ class H5Loader(BaseDataLoader):
             event_mask = self.create_mask_encoding(xs, ys, ps)
             summed = self.config["model"].get("ts_accumulate", False)
             if summed:
-                if self.ts_memory or not self.ts_split or self.ts_mode != 'exp':
+                if self.ts_memory or not self.ts_split or self.ts_mode not in ("exp", "rel"):
                     raise ValueError("Accumulated TS requires polarity-split reset exponential surfaces")
                 stack = sum_surfaces(xs,ys,ts_raw,ps,self.config["loader"]["resolution"],
-                                     self.ts_taus,self.config["model"].get("trace_fusion",{}).get("steps",1))
+                                     self.ts_taus,self.config["model"].get("trace_fusion",{}).get("steps",1),
+                                     relative=self.ts_mode == "rel")
                 event_voxel = stack[-1]
             elif self.ts_taus is not None:
                 event_voxel = self.create_ts_encoding(xs, ys, ts_raw, ps, batch)  # fed through the voxel slot

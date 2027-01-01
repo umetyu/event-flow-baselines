@@ -130,10 +130,13 @@ def smooth_logits(z, factor):
 
 
 class DepthAffineHead(AffineFlowHead):
-    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False, centered=False, angular=False):
+    def __init__(self, in_channels, num_motions, quadratic=False, *, separate_translation=False, centered=False, angular=False, grid=1):
         if num_motions != 1 or quadratic:
             raise ValueError("Depth head requires a single affine motion")
-        super().__init__(in_channels, num_motions)
+        if grid not in (1, 2, 4) or (grid != 1 and (separate_translation or centered or angular)):
+            raise ValueError("A spatial grid requires tied affine + depth")
+        super().__init__(in_channels * grid * grid, num_motions)
+        self.grid = grid
         if angular and (separate_translation or centered):
             raise ValueError("Angular motion has no extra translation head")
         self.angular = angular
@@ -146,8 +149,13 @@ class DepthAffineHead(AffineFlowHead):
             torch.nn.init.zeros_(self.translation.weight)
             torch.nn.init.zeros_(self.translation.bias)
 
+    def pool_features(self, z):
+        if self.grid == 1:
+            return z.mean((2, 3))
+        return torch.nn.functional.adaptive_avg_pool2d(z, (self.grid, self.grid)).flatten(1)
+
     def forward(self, bottleneck, logits):
-        pooled = bottleneck.mean((2, 3))
+        pooled = self.pool_features(bottleneck)
         params = self.fc(pooled).tanh().view(-1, 1, 2, 3)
         translation = None if self.translation is None else self.translation(pooled).tanh()
         fields = [relative_depth_flow(params, z, translation, centered=self.centered, angular=self.angular) for z in logits]
@@ -472,14 +480,16 @@ class EVFlowNet(BaseModel):
             raise ValueError("Choose only one time-surface frontend")
         if hebbian is not None or trace is not None:
             taus = unet_kwargs.get("ts_taus", [])
+            relative = (unet_kwargs.get("ts_mode") == "rel" and trace is not None
+                        and trace.get("lateral") == "conv_oja")
             if (self.encoding != "ts" or not unet_kwargs.get("ts_split_polarity")
-                    or unet_kwargs.get("ts_memory", True) or unet_kwargs.get("ts_mode") != "exp"
+                    or unet_kwargs.get("ts_memory", True) or (not relative and unet_kwargs.get("ts_mode") != "exp")
                     or self.num_bins != 2 * len(taus) or self.norm_input or "input_dt_ref" in unet_kwargs):
                 raise ValueError("HebbianTS requires unnormalized, polarity-split reset exponential TS")
             if trace is not None and "lateral" in trace:
                 if not unet_kwargs.get("ts_accumulate"):
                     raise ValueError("Lateral updates require summed time surfaces")
-                self.hebbian = LateralPairs(taus, **trace)
+                self.hebbian = LateralPairs(taus, relative=relative, **trace)
                 unet_kwargs["num_bins"] = 12
             elif trace is not None:
                 fusion = SpatialFusion if trace.get("spatial_fixed",False) else TraceFusion
@@ -489,6 +499,9 @@ class EVFlowNet(BaseModel):
                 self.hebbian = HebbianTS(len(taus), **hebbian)
                 unet_kwargs["num_bins"] = 2 * self.hebbian.outputs
 
+        self.affine_grid = unet_kwargs.pop("affine_grid", 1)
+        if self.affine_grid != 1 and self.flow_head != "affine_depth":
+            raise ValueError("Only affine_depth supports a spatial readout")
         composition = unet_kwargs.pop("depth_composition", "legacy")
         if composition not in ("legacy", "separate_translation", "centered", "angular"):
             raise ValueError(f"Unknown depth_composition: {composition}")
@@ -542,7 +555,7 @@ class EVFlowNet(BaseModel):
         if self.flow_head == "affine_depth":
             self.affine = DepthAffineHead(
                 channels, num_motions, separate_translation=composition in ("separate_translation", "centered"),
-                centered=composition == "centered", angular=composition == "angular"
+                centered=composition == "centered", angular=composition == "angular", grid=self.affine_grid
             )
         elif self.flow_head == "dense":
             self.affine = None

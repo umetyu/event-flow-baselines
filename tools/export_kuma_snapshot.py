@@ -17,6 +17,7 @@ FOLDERS = (
     "evflow-angular-20261227", "evflow-pixel-oja-20261227",
     "evflow-diagonal-20261228", "evflow-conv-oja-20261229", "evflow-conv-pair-20261230",
     "evflow-motion5-20261231", "evflow-affine-relu-20270101", "evflow-affine-both-20270101",
+    "evflow-hebb-pool-20270101",
 )
 SEQS = ["indoor_flying1", "indoor_flying2", "indoor_flying3", "outdoor_day1"]
 
@@ -89,7 +90,7 @@ def collect(root, out):
                                epoch200_mvsec_dt1=final.get("aee_mvsec_dt1",""),
                                eval_checkpoint=checkpoint, **{k:aee.get(k,"") for k in SEQS},
                                eval_mean=sum(aee[k] for k in SEQS)/4 if all(k in aee for k in SEQS) else ""))
-    assert len(set(j["run"] for j in jobs)) == len(jobs) == 66
+    assert len(set(j["run"] for j in jobs)) == len(jobs) == 71
     ids = [j[p+"_id"] for j in jobs for p in ("train","eval")]
     assert len(set(ids)) == len(ids)
     lines = subprocess.check_output(["sacct","-nXP","-j",",".join(ids),"-o","JobIDRaw,State"],text=True)
